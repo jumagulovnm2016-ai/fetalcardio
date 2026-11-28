@@ -264,7 +264,14 @@ class Viewer {
       out[k] = segs;
       // отдельные контуры сечения (у изогнутого сосуда их бывает несколько): номер — в центре каждого крупного
       const loops = splitLoops(segs), big = loops[0].len;
-      loopsOut[k] = loops.filter(l => l.len >= Math.max(3, big * .3)).map(l => l.c);
+      // после деления общей поверхности по меткам контур структуры бывает разбит на куски
+      // замкнутые контуры — каждый свой номер; незамкнутые куски (стык с соседним сегментом) — номер только у самого длинного
+      const picked = [];
+      const far = l => picked.every(c => Math.hypot(c[0] - l.c[0], c[1] - l.c[1]) > 6);
+      loops.filter(l => l.closed && l.len >= 3).forEach(l => far(l) && picked.push(l.c));
+      const open = loops.find(l => !l.closed && l.len >= 3);
+      if (open && (far(open) || !picked.length)) picked.push(open.c);
+      loopsOut[k] = picked;
       centers[k] = new THREE.Vector3(loops[0].c[0], y, loops[0].c[1]);
     }
     this.slice = out; this.sliceCenters = centers; this.sliceLoops = loopsOut;
@@ -313,19 +320,21 @@ class Viewer {
   }
 }
 
-/* разбивает отрезки сечения на связные контуры; возвращает [{len, c:[x,z]}] по убыванию длины */
+/* разбивает отрезки сечения на связные контуры; возвращает [{len, closed, c:[x,z]}] по убыванию длины */
 function splitLoops(segs) {
   const key = p => Math.round(p[0] * 1e3) + "," + Math.round(p[1] * 1e3);
   const parent = new Map(), find = a => { while (parent.get(a) !== a) { parent.set(a, parent.get(parent.get(a))); a = parent.get(a); } return a; };
   const add = a => { if (!parent.has(a)) parent.set(a, a); };
   segs.forEach(([p, q]) => { const a = key(p), b = key(q); add(a); add(b); const ra = find(a), rb = find(b); if (ra !== rb) parent.set(ra, rb); });
-  const acc = new Map();
+  const acc = new Map(), deg = new Map();
+  segs.forEach(([p, q]) => { for (const k of [key(p), key(q)]) deg.set(k, (deg.get(k) || 0) + 1); });
   segs.forEach(([p, q]) => {
     const r = find(key(p)), L = Math.hypot(q[0] - p[0], q[1] - p[1]);
-    const o = acc.get(r) || { len: 0, sx: 0, sz: 0 };
+    const o = acc.get(r) || { len: 0, sx: 0, sz: 0, closed: true };
+    if (deg.get(key(p)) === 1 || deg.get(key(q)) === 1) o.closed = false;
     o.len += L; o.sx += (p[0] + q[0]) / 2 * L; o.sz += (p[1] + q[1]) / 2 * L; acc.set(r, o);
   });
-  return [...acc.values()].filter(o => o.len > 0).map(o => ({ len: o.len, c: [o.sx / o.len, o.sz / o.len] })).sort((a, b) => b.len - a.len);
+  return [...acc.values()].filter(o => o.len > 0).map(o => ({ len: o.len, closed: o.closed, c: [o.sx / o.len, o.sz / o.len] })).sort((a, b) => b.len - a.len);
 }
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
