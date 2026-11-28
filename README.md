@@ -25,7 +25,7 @@
 | `img/` | Сами эхограммы (статьи открытого доступа CC BY, Wikimedia Commons) |
 | `data/heart3d.js`, `heart3d.js` | 3D-сердце плода: структуры, плоскости срезов, просмотрщик (Three.js) |
 | `models/heart-normal.glb` | 3D-модель нормы из атласа KCL (CC0), собирается `tools/heart3d/build_glb.py` |
-| `vendor/three/` | Three.js 0.170 (MIT) и модули OrbitControls, GLTFLoader |
+| `vendor/three/` | Three.js 0.170 (MIT) и модули OrbitControls, GLTFLoader, RoomEnvironment |
 | `atlas/*.svg` | Подробные анатомические SVG-схемы (оригинальные рисунки, слои `layer-*`, структуры `data-s`) |
 | `app.js`, `style.css`, `index.html` | Интерфейс |
 | `sw.js`, `manifest.json` | Офлайн-режим и установка |

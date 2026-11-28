@@ -309,16 +309,24 @@
         </div>
         <div class="h3-stage" data-h3-canvas>
           <div class="h3-labels" data-h3-labels></div>
-          <div class="atlas-loading" data-h3-status>Загрузка 3D-модели (~1 МБ)…</div>
+          <div class="atlas-loading" data-h3-status>Загрузка 3D-модели (~2 МБ)…</div>
           <div class="h3-views" role="group" aria-label="Вид">
             ${[["front", "Спереди"], ["left", "Слева"], ["right", "Справа"], ["back", "Сзади"], ["top", "Сверху"]].map(([k, t]) => `<button class="btn ghost" type="button" data-h3view="${k}">${t}</button>`).join("")}
             <button class="btn ghost" type="button" data-h3labels="1" aria-pressed="true">Номера</button>
           </div>
+          <div class="h3-modes chips" role="group" aria-label="Окраска модели">
+            <button class="chip on" type="button" data-h3mode="scheme" title="Условные цвета, миокард полупрозрачный">Схема</button>
+            <button class="chip" type="button" data-h3mode="anatomy" title="Цвета ближе к препарату, миокард непрозрачный">Анатомия</button>
+          </div>
         </div>
         <div class="h3-info small" data-h3-info><span class="muted">Нажмите на структуру или номер — появится название.</span></div>
         <figure class="h3-slice" data-h3-slicebox hidden>
+          <div class="h3-slicebar chips" role="group" aria-label="Вид сечения">
+            <button class="chip on" type="button" data-h3slicemode="scheme">Схема</button>
+            <button class="chip" type="button" data-h3slicemode="echo" title="Условная имитация: кровь — тёмная, миокард — светлый">Как на УЗИ</button>
+          </div>
           <canvas data-h3-slice></canvas>
-          <figcaption class="small"><span data-h3-slicecap></span> Сечение модели плоскостью: верх — кпереди, левая сторона плода — справа, как в схемах срезов.</figcaption>
+          <figcaption class="small"><span data-h3-slicecap></span> Сечение модели плоскостью: верх — кпереди, левая сторона плода — справа, как в схемах срезов. «Как на УЗИ» — условная имитация по модели, а не эхограмма.</figcaption>
         </figure>
       </section>
       <p class="small muted">${esc(H3.credit)}</p>
@@ -512,6 +520,14 @@
     if (t.dataset.h3pick) { h3 && h3.select(t.dataset.h3pick); }
     else if (t.dataset.h3plane !== undefined) setH3Plane(t.dataset.h3plane);
     else if (t.dataset.h3view) { h3 && h3.view(t.dataset.h3view); }
+    else if (t.dataset.h3mode) {
+      document.querySelectorAll("[data-h3mode]").forEach(b => b.classList.toggle("on", b === t));
+      h3 && h3.setMode(t.dataset.h3mode);
+    }
+    else if (t.dataset.h3slicemode) {
+      document.querySelectorAll("[data-h3slicemode]").forEach(b => b.classList.toggle("on", b === t));
+      h3 && h3.setSliceMode(t.dataset.h3slicemode);
+    }
     else if (t.dataset.h3labels) {
       const on = t.getAttribute("aria-pressed") !== "true"; t.setAttribute("aria-pressed", on);
       if (h3) { h3.setLabels(on); h3.drawSlice(); }

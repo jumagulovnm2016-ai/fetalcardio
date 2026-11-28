@@ -2,7 +2,7 @@
    Важно: на домене *.github.io кэши общие для всех приложений автора,
    поэтому удаляются ТОЛЬКО кэши с префиксом "fetalcardio-". */
 const PREFIX = "fetalcardio-";
-const VERSION = "v40";
+const VERSION = "v41";
 const APP_CACHE = `${PREFIX}app-${VERSION}`;
 const FONT_CACHE = `${PREFIX}fonts-v1`;
 /* Эхограммы (img/) не входят в предзагрузку (~17 МБ): кэшируются при первом просмотре
@@ -12,7 +12,7 @@ const KEEP = [APP_CACHE, FONT_CACHE, IMG_CACHE];
 const FILES = [
   "./", "index.html", "style.css", "app.js", "schemes.js", "search.js", "validate.js", "progress.js",
   "data/meta.js", "data/references.js", "data/views.js", "data/algorithms.js", "data/pathologies.js", "data/quiz.js", "data/anatomy.js", "data/images.js", "data/heart3d.js",
-  "heart3d.js", "models/heart-normal.glb", "vendor/three/three.module.min.js", "vendor/three/OrbitControls.js", "vendor/three/GLTFLoader.js", "vendor/three/BufferGeometryUtils.js",
+  "heart3d.js", "models/heart-normal.glb", "vendor/three/three.module.min.js", "vendor/three/OrbitControls.js", "vendor/three/GLTFLoader.js", "vendor/three/BufferGeometryUtils.js", "vendor/three/RoomEnvironment.js",
   "atlas/4cv-normal.svg",
   "atlas/situs-normal.svg", "atlas/lvot-normal.svg", "atlas/rvot-normal.svg", "atlas/3vv-normal.svg", "atlas/3vt-normal.svg",
   "atlas/vsd-types.svg", "atlas/vsd-4cv.svg", "atlas/vsd-5cv.svg",
