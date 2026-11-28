@@ -1,7 +1,7 @@
 (() => {
   const { META, CATS, VIEWS, ALGOS, CHD, QUIZ, REFS } = FC;
   const ATLAS = FC.ATLAS || [];
-  const H3 = FC.HEART3D || null;
+  const H3S = FC.HEART3D || [], H3N = H3S.find(h => h.id === "normal") || null;
   const IMAGES = FC.IMAGES || [], IMAGE_GROUPS = FC.IMAGE_GROUPS || [];
   const check = FC.validate ? FC.validate(FC) : { errors: [] };
   if (check.errors.length) console.error("FetalCardio: ошибки контента", check.errors);
@@ -139,8 +139,8 @@
       <span><h3>Библиотека эхограмм</h3><span class="small muted">${IMAGES.length} снимков и рисунков из открытых источников с указанием автора и лицензии.</span></span></a>` : ""}
     ${ATLAS.length ? `<a class="card feature" href="#/atlas"><span class="tile">${I.views}</span>
       <span><h3>Анатомический атлас</h3><span class="small muted">Подробные анатомические схемы срезов с подписями и легендой. Черновики — на экспертной проверке.</span></span></a>` : ""}
-    ${H3 ? `<a class="card feature" href="#/heart3d"><span class="tile red">3D</span>
-      <span><h3>3D-сердце плода</h3><span class="small muted">Вращайте модель нормы и смотрите, как проходят плоскости 4CV, 3VV и 3VT. Черновик — на экспертной проверке.</span></span></a>` : ""}
+    ${H3S.length ? `<a class="card feature" href="#/heart3d"><span class="tile red">3D</span>
+      <span><h3>3D-сердце плода</h3><span class="small muted">Норма и аномалии дуги аорты: вращайте модель и смотрите, как проходят плоскости 4CV, 3VV и 3VT. Черновик — на экспертной проверке.</span></span></a>` : ""}
     <div class="card">
       <div class="row between"><h3 style="margin:0">Мой прогресс</h3><span class="small muted">${done} из ${total}</span></div>
       <p class="small muted" style="margin:.4em 0 .8em">Прогресс хранится только в этом браузере. Сохраните его в файл, чтобы перенести на другое устройство.</p>
@@ -171,7 +171,8 @@
       <div>${statusBadge(v.status)}</div>
       <figure class="scheme">${SCHEMES[id] ? SCHEMES[id]() : ""}<figcaption>Схема нормы, приближенная к анатомии поперечного среза; проверена автором ${id === "lvot" ? "14.11.2026" : "12.11.2026"}, пропорции условны. Верх — кпереди, низ — позвоночник, левая сторона плода — справа.</figcaption></figure>
       ${ATLAS.filter(t => t.view === id && !t.chd && !t.lesion).map(t => item(`#/atlas/${t.id}`, esc(t.abbr), "Подробная анатомическая схема среза", `Атлас: ${t.structures.length} структур с подписями и легендой · ${t.status === "approved" ? "проверено" : "черновик"}`, "t_" + t.id)).join("")}
-      ${H3 && H3.planes.some(pl => pl.view === id) ? item(`#/heart3d?plane=${H3.planes.find(pl => pl.view === id).id}`, "3D", "Этот срез на 3D-модели сердца", `Плоскость ${esc(v.abbr)} на объёмной модели нормы · ${H3.status === "approved" ? "проверено" : "черновик"}`, "h3_" + id) : ""}
+      ${H3N && H3N.planes.some(pl => pl.view === id) ? item(`#/heart3d/normal?plane=${H3N.planes.find(pl => pl.view === id).id}`, "3D", "Этот срез на 3D-модели сердца", `Плоскость ${esc(v.abbr)} на объёмной модели нормы · ${H3N.status === "approved" ? "проверено" : "черновик"}`, "h3_" + id) : ""}
+      ${H3S.filter(h => h.view === id).map(h => item(`#/heart3d/${h.id}?plane=${id}`, "3D", h.short, `3D-модель порока · плоскость ${esc(v.abbr)} · ${h.status === "approved" ? "проверено" : "черновик"}`, "h3m_" + h.id, "red")).join("")}
       ${ATLAS.some(t => t.view === id && (t.chd || t.lesion)) ? `<h2>Пороки на этом срезе</h2>${ATLAS.filter(t => t.view === id && (t.chd || t.lesion)).map(atlasItem).join("")}` : ""}
       <h2>Как получить</h2><ol class="steps">${v.how.map(x => `<li>${esc(x)}</li>`).join("")}</ol>
       <h2>Что оценить в норме</h2><ul class="check">${v.check.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
@@ -289,21 +290,31 @@
   }
 
   /* ---------- 3D-сердце ---------- */
-  let h3 = null;
-  function heart3dPage() {
-    if (!H3) return notFound();
-    const legend = H3.groups.map(g => `<li class="h3-group"><label><input type="checkbox" data-h3group="${g.id}" checked> <b>${esc(g.name)}</b></label>
-      <ol class="legend">${H3.structures.filter(s => s.group === g.id).map(s => `<li><button type="button" data-h3pick="${esc(s.key)}" aria-pressed="false">
-        <span class="n" style="background:${esc(s.color)}">${s.n}</span><span><b>${esc(s.name)}</b> (${esc(s.abbr)})</span></button></li>`).join("")}</ol></li>`).join("");
+  let h3 = null, h3model = null;
+  const h3Item = h => item(`#/heart3d/${h.id}`, "3D", h.short, `${esc(h.cohort)}<br>${h.structures.length} структур · ${h.status === "approved" ? "проверено" : "черновик"}`, "h3m_" + h.id, h.id === "normal" ? "" : "red");
+  function heart3dList() {
     return `<div class="crumb"><a href="#/atlas">Атлас</a> / 3D</div>
-      <h1>${esc(H3.title)}</h1>
-      <div class="row">${statusBadge(H3.status)} ${H3.status !== "approved" ? '<span class="badge review">DRAFT · REQUIRE EXPERT REVIEW</span>' : ""}</div>
-      <div class="note info small">${esc(H3.orientation)}</div>
+      <h1>3D-сердце плода</h1>
+      <p class="subtitle">Объёмные модели из популяционных МРТ-атласов III триместра. Вращайте модель, включайте плоскости 4CV, 3VV, 3VT и сравнивайте норму с аномалиями дуги аорты. Все модели — черновики на экспертной проверке.</p>
+      <h2>Норма</h2>${H3S.filter(h => h.id === "normal").map(h3Item).join("")}
+      <h2>Аномалии дуги аорты</h2>${H3S.filter(h => h.id !== "normal").map(h3Item).join("")}${foot()}`;
+  }
+  function heart3dPage(id) {
+    const H = byId(H3S, id); if (!H) return notFound();
+    const c = H.chd ? byId(CHD, H.chd) : null;
+    const legend = H.groups.map(g => `<li class="h3-group"><label><input type="checkbox" data-h3group="${g.id}" checked> <b>${esc(g.name)}</b></label>
+      <ol class="legend">${H.structures.filter(s => s.group === g.id).map(s => `<li><button type="button" data-h3pick="${esc(s.key)}" aria-pressed="false">
+        <span class="n" style="background:${esc(s.color)}">${s.n}</span><span><b>${esc(s.name)}</b> (${esc(s.abbr)})</span></button></li>`).join("")}</ol></li>`).join("");
+    return `<div class="crumb"><a href="#/atlas">Атлас</a> / <a href="#/heart3d">3D</a>${c ? ` / <a href="#/chd/${c.id}">${esc(c.abbr)}</a>` : ""}</div>
+      <h1>${esc(H.title)}</h1>
+      <div class="row">${statusBadge(H.status)} ${H.status !== "approved" ? '<span class="badge review">DRAFT · REQUIRE EXPERT REVIEW</span>' : ""}</div>
+      <div class="chips h3-models" role="group" aria-label="Модель">${H3S.map(m => `<a class="chip ${m.id === id ? "on" : ""}" href="#/heart3d/${m.id}" data-h3model="${m.id}"${m.id === id ? ' aria-current="page"' : ""}>${esc(m.short)}</a>`).join("")}</div>
+      <div class="note info small">${esc(H.cohort)} ${esc(H.orientation)}</div>
       <section class="h3" id="h3">
         <div class="h3-bar">
           <div class="chips" role="group" aria-label="Срез">
             <button class="chip on" type="button" data-h3plane="">Без среза</button>
-            ${H3.planes.map(pl => `<button class="chip" type="button" data-h3plane="${pl.id}" title="${esc(pl.name)}">${esc(pl.abbr)}</button>`).join("")}
+            ${H.planes.map(pl => `<button class="chip" type="button" data-h3plane="${pl.id}" title="${esc(pl.name)}">${esc(pl.abbr)}</button>`).join("")}
           </div>
           <label class="h3-range small" hidden data-h3rangebox>Уровень среза <input type="range" min="-25" max="35" step="0.5" value="0" data-h3range aria-label="Уровень плоскости среза"></label>
         </div>
@@ -319,35 +330,51 @@
         <figure class="h3-slice" data-h3-slicebox hidden>
           <canvas data-h3-slice></canvas>
           <figcaption class="small"><span data-h3-slicecap></span> Сечение модели плоскостью: верх — кпереди, левая сторона плода — справа, как в схемах срезов.</figcaption>
+          <div class="h3-compare" data-h3-compare></div>
         </figure>
       </section>
-      <p class="small muted">${esc(H3.credit)}</p>
+      <p class="small muted">${esc(H.credit)}</p>
       <h2>Структуры</h2>
       <p class="small muted">Снимите отметку с группы, чтобы скрыть её на модели.</p>
       <ul class="h3-groups">${legend}</ul>
-      <h2>Что увидеть на модели</h2><ul class="check">${H3.normal.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
-      <h2>${H3.status === "approved" ? "Принятые упрощения модели" : "Требует экспертной проверки"}</h2><ul class="err">${H3.review.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
-      ${refsBlock(H3.references)}${foot()}`;
+      <h2>${id === "normal" ? "Что увидеть на модели" : "Ключевые признаки на модели"}</h2><ul class="check">${H.keys.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+      <h2>${H.status === "approved" ? "Принятые упрощения модели" : "Требует экспертной проверки"}</h2><ul class="err">${H.review.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+      ${refsBlock(H.references)}
+      ${c ? `<div class="pager"><a class="card" href="#/chd/${c.id}"><small>← Порок</small><b>${esc(c.name)}</b></a></div>` : ""}${foot()}`;
   }
 
-  function mountHeart3d(plane) {
+  function mountHeart3d(H, plane) {
     const root = document.getElementById("h3"); if (!root) return;
+    h3model = H;
     import("./heart3d.js").then(m => {
       if (document.getElementById("h3") !== root) return;
-      h3 = m.mount(root);
+      h3 = m.mount(root, H);
       root.addEventListener("h3ready", () => plane && setH3Plane(plane), { once: true });
     }).catch(() => {
       const st = root.querySelector("[data-h3-status]");
       if (st) st.textContent = "Не удалось загрузить 3D-просмотрщик.";
     });
   }
+  /* рядом с сечением: схема атласа этого среза и эхограммы, подобранные к схеме (и к карточке порока) */
+  function h3Compare(pl) {
+    const box = document.querySelector("[data-h3-compare]"); if (!box) return;
+    const c = pl && h3model.compare && h3model.compare[pl.id], t = c && byId(ATLAS, c.atlas);
+    if (!t) { box.innerHTML = ""; return; }
+    const ids = [...(t.images || []), ...(h3model.chd && !c.norm ? IMAGES.filter(im => im.cards.includes("chd:" + h3model.chd)).map(im => im.id) : [])];
+    const imgs = [...new Set(ids)].map(x => byId(IMAGES, x)).filter(Boolean);
+    box.innerHTML = `<h3>Сравните со схемой${imgs.length ? " и эхограммами" : ""}</h3>
+      <p class="small muted">${statusBadge("draft")} Подбор схемы и снимков к модели не проверен автором.${c.norm ? " Для этой модели показана схема <b>нормы</b> — для сравнения." : ""}</p>
+      <a class="h3-scheme" href="#/atlas/${esc(t.id)}"><img src="${esc(t.svg)}" alt="${esc(t.title)}" loading="lazy"><span class="small"><b>${esc(t.title)}</b> · ${t.status === "approved" ? "проверено" : "черновик"} · открыть схему с легендой →</span></a>
+      ${imgs.length ? thumbs(imgs) : ""}`;
+  }
   function setH3Plane(id) {
-    const pl = H3.planes.find(x => x.id === id) || null;
+    const pl = h3model && h3model.planes.find(x => x.id === id) || null;
     document.querySelectorAll("[data-h3plane]").forEach(b => b.classList.toggle("on", b.dataset.h3plane === (pl ? pl.id : "")));
     const rb = document.querySelector("[data-h3rangebox]"), r = document.querySelector("[data-h3range]"), cap = document.querySelector("[data-h3-slicecap]");
     if (rb) rb.hidden = !pl;
     if (pl && r) r.value = pl.y;
     if (cap) cap.textContent = pl ? `${pl.abbr} — ${pl.name}.` : "";
+    h3Compare(pl);
     if (h3) h3.setPlane(pl ? pl.y : null, true);
   }
 
@@ -395,6 +422,7 @@
       <div><span class="badge">${esc(c.level)}</span>${statusBadge(c.status)}</div>
       <nav class="toc">${sec.map(([k, t]) => `<a href="javascript:void(0)" data-jump="${k}">${t}</a>`).join("")}</nav>
       ${c.normal4cv ? `<div class="note"><b>Четырёхкамерный срез часто нормальный.</b> Порок выявляется в выходных трактах и 3VV/3VT.</div>` : ""}
+      ${H3S.filter(h => h.chd === id).map(h => item(`#/heart3d/${h.id}`, "3D", "3D-модель порока", `Объёмная модель из МРТ-атласа, плоскости 4CV и 3VT · ${h.status === "approved" ? "проверено" : "черновик"}`, "h3m_" + h.id, "red")).join("")}
       <h2 id="s-def">Суть</h2><p>${esc(c.def)}</p><p class="small muted">${esc(c.freq)}</p>
       <h2 id="s-keys">Ключевые критерии</h2><ul class="check">${c.keys.map(k => `<li>${esc(k)}</li>`).join("")}</ul>
       <h2 id="s-views">По срезам</h2><table class="vt">${Object.entries(c.views).map(([k, t]) => `<tr><td>${esc(k)}</td><td>${esc(t)}</td></tr>`).join("")}</table>
@@ -491,22 +519,28 @@
       case "algo": html = algoPage(id); nav = "algos"; break;
       case "chd": html = id ? chdPage(id) : chdList(); break;
       case "atlas": html = id ? atlasPage(id) : atlasList(); nav = id && (byId(ATLAS, id)?.chd || byId(ATLAS, id)?.lesion) ? "chd" : "views"; break;
-      case "heart3d": html = heart3dPage(); nav = "views"; break;
+      case "heart3d": html = id ? heart3dPage(id) : heart3dList(); nav = id && id !== "normal" ? "chd" : "views"; break;
       case "images": html = imagesList(); nav = ""; break;
       case "img": html = imagePage(id); nav = ""; break;
       case "quiz": html = quizPage(); break;
       case "search": html = searchPage(decodeURIComponent((qs || "").replace(/^q=/, ""))); nav = ""; break;
       default: html = notFound();
     }
-    if (h3 && p !== "heart3d") { h3.dispose(); h3 = null; }
+    if (h3 && !(p === "heart3d" && id)) { h3.dispose(); h3 = null; }
     $app.innerHTML = html;
     $app.style.animation = "none"; void $app.offsetWidth; $app.style.animation = "";
     document.querySelectorAll("#nav a").forEach(a => a.classList.toggle("active", a.dataset.nav === nav));
     if (p === "atlas" && id) mountAtlas();
-    if (p === "heart3d" && H3) mountHeart3d(new URLSearchParams(qs || "").get("plane"));
+    if (p === "heart3d" && id && byId(H3S, id)) mountHeart3d(byId(H3S, id), new URLSearchParams(qs || "").get("plane"));
   }
 
   $app.addEventListener("click", e => {
+    const sw = e.target.closest("a[data-h3model]");
+    if (sw) {
+      const on = document.querySelector("[data-h3plane].on"), pl = on && on.dataset.h3plane;
+      if (pl && byId(H3S, sw.dataset.h3model).planes.some(x => x.id === pl)) { e.preventDefault(); location.hash = `#/heart3d/${sw.dataset.h3model}?plane=${pl}`; }
+      return;
+    }
     const t = e.target.closest("button, a[data-jump]");
     if (!t) return;
     if (t.dataset.h3pick) { h3 && h3.select(t.dataset.h3pick); }
@@ -582,6 +616,7 @@
     if (t.dataset.h3range !== undefined && h3) {
       document.querySelectorAll("[data-h3plane]").forEach(b => b.classList.remove("on"));
       const cap = document.querySelector("[data-h3-slicecap]"); if (cap) cap.textContent = `Уровень ${(+t.value).toFixed(1)} мм.`;
+      h3Compare(null);
       h3.setPlane(+t.value, false);
     }
     if (t.dataset.h3group && h3) h3.setGroup(t.dataset.h3group, t.checked);

@@ -2,10 +2,11 @@
    Важно: на домене *.github.io кэши общие для всех приложений автора,
    поэтому удаляются ТОЛЬКО кэши с префиксом "fetalcardio-". */
 const PREFIX = "fetalcardio-";
-const VERSION = "v40";
+const VERSION = "v41";
 const APP_CACHE = `${PREFIX}app-${VERSION}`;
 const FONT_CACHE = `${PREFIX}fonts-v1`;
-/* Эхограммы (img/) не входят в предзагрузку (~17 МБ): кэшируются при первом просмотре
+/* 3D-модели пороков (models/heart-coa|raa|daa.glb) не входят в предзагрузку: сеть, затем кэш приложения.
+   Эхограммы (img/) не входят в предзагрузку (~17 МБ): кэшируются при первом просмотре
    в отдельный кэш, который не сбрасывается при обновлении версии приложения. */
 const IMG_CACHE = `${PREFIX}img-v1`;
 const KEEP = [APP_CACHE, FONT_CACHE, IMG_CACHE];

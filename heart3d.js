@@ -1,5 +1,5 @@
 /* FetalCardio — 3D-просмотрщик сердца плода (ES-модуль, подгружается со страницы #/heart3d).
-   Данные о структурах — FC.HEART3D (data/heart3d.js), геометрия — models/heart-normal.glb.
+   Данные о структурах — элемент FC.HEART3D (data/heart3d.js), геометрия — models/heart-<id>.glb.
    Оси модели: X — к левой стороне плода, Y — краниально, Z — кпереди (мм). */
 import * as THREE from "./vendor/three/three.module.min.js";
 import { OrbitControls } from "./vendor/three/OrbitControls.js";
@@ -7,17 +7,17 @@ import { GLTFLoader } from "./vendor/three/GLTFLoader.js";
 
 let current = null; // активный просмотрщик (один на страницу)
 
-export function mount(root) {
+export function mount(root, model) {
   if (current) current.dispose();
-  current = new Viewer(root);
+  current = new Viewer(root, model);
   globalThis.__fcH3 = current; // для автотестов
   return current;
 }
 
 class Viewer {
-  constructor(root) {
+  constructor(root, model) {
     this.root = root;
-    this.H = globalThis.FC.HEART3D;
+    this.H = model;
     this.byKey = Object.fromEntries(this.H.structures.map(s => [s.key, s]));
     this.canvasBox = root.querySelector("[data-h3-canvas]");
     this.labelsBox = root.querySelector("[data-h3-labels]");
@@ -242,7 +242,7 @@ class Viewer {
   computeSlice() {
     this.slice = null; this.sliceCenters = null;
     if (this.planeY === null) return;
-    const y = this.planeY, out = {}, centers = {};
+    const y = this.planeY, out = {}, centers = {}, loopsOut = {};
     const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
     for (const [k, o] of Object.entries(this.meshes)) {
       if (!o.visible) continue;
@@ -262,10 +262,12 @@ class Viewer {
       }
       if (!segs.length) continue;
       out[k] = segs;
-      let sx = 0, sz = 0; segs.forEach(([p]) => { sx += p[0]; sz += p[1]; });
-      centers[k] = new THREE.Vector3(sx / segs.length, y, sz / segs.length);
+      // отдельные контуры сечения (у изогнутого сосуда их бывает несколько): номер — в центре каждого крупного
+      const loops = splitLoops(segs), big = loops[0].len;
+      loopsOut[k] = loops.filter(l => l.len >= Math.max(3, big * .3)).map(l => l.c);
+      centers[k] = new THREE.Vector3(loops[0].c[0], y, loops[0].c[1]);
     }
-    this.slice = out; this.sliceCenters = centers;
+    this.slice = out; this.sliceCenters = centers; this.sliceLoops = loopsOut;
   }
 
   /* 2D-вид сечения: верх — передняя стенка (Z+), левая сторона плода (X+) — справа */
@@ -289,9 +291,9 @@ class Viewer {
       const col = "#" + this.meshes[k].userData.base.getHexString();
       g.strokeStyle = col; g.lineWidth = this.selected === k ? 3.2 : 2; g.globalAlpha = this.selected && this.selected !== k ? .3 : 1;
       g.beginPath(); segs.forEach(([p, q]) => { g.moveTo(X(p[0]), Y(p[1])); g.lineTo(X(q[0]), Y(q[1])); }); g.stroke();
-      const sc = this.sliceCenters[k], s3 = this.byKey[k];
+      const s3 = this.byKey[k];
       g.globalAlpha = 1; g.fillStyle = fg; g.font = "700 12px Inter, system-ui, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
-      if (this.showLabels) g.fillText(String(s3.n), X(sc.x), Y(sc.z));
+      if (this.showLabels) this.sliceLoops[k].forEach(c => g.fillText(String(s3.n), X(c[0]), Y(c[1])));
     }
     g.globalAlpha = .7; g.fillStyle = fg; g.font = "600 11px Inter, system-ui, sans-serif";
     g.textAlign = "center"; g.fillText("кпереди", W / 2, 10); g.fillText("кзади", W / 2, Hh - 9);
@@ -309,6 +311,21 @@ class Viewer {
     this.labelsBox && this.labelsBox.replaceChildren();
     if (this.renderer) { this.renderer.dispose(); this.renderer.forceContextLoss(); }
   }
+}
+
+/* разбивает отрезки сечения на связные контуры; возвращает [{len, c:[x,z]}] по убыванию длины */
+function splitLoops(segs) {
+  const key = p => Math.round(p[0] * 1e3) + "," + Math.round(p[1] * 1e3);
+  const parent = new Map(), find = a => { while (parent.get(a) !== a) { parent.set(a, parent.get(parent.get(a))); a = parent.get(a); } return a; };
+  const add = a => { if (!parent.has(a)) parent.set(a, a); };
+  segs.forEach(([p, q]) => { const a = key(p), b = key(q); add(a); add(b); const ra = find(a), rb = find(b); if (ra !== rb) parent.set(ra, rb); });
+  const acc = new Map();
+  segs.forEach(([p, q]) => {
+    const r = find(key(p)), L = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    const o = acc.get(r) || { len: 0, sx: 0, sz: 0 };
+    o.len += L; o.sx += (p[0] + q[0]) / 2 * L; o.sz += (p[1] + q[1]) / 2 * L; acc.set(r, o);
+  });
+  return [...acc.values()].filter(o => o.len > 0).map(o => ({ len: o.len, c: [o.sx / o.len, o.sz / o.len] })).sort((a, b) => b.len - a.len);
 }
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));

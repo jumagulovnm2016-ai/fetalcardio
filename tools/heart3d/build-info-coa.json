@@ -1,198 +1,197 @@
 {
  "planesY": {
-  "4cv": -1.8,
-  "3vv": 10.8,
-  "3vt": 15.6
+  "4cv": -0.9,
+  "3vt": 15.9
  },
  "structures": {
   "ra": {
    "label": 21,
    "faces": 6000,
-   "volume_cm3": 3.25,
+   "volume_cm3": 4.44,
    "centroid": [
-    -8.8,
-    -3.2,
-    5.2
+    -8.1,
+    -3.0,
+    5.9
    ]
   },
   "rv": {
    "label": 20,
    "faces": 6000,
-   "volume_cm3": 2.8,
+   "volume_cm3": 4.25,
    "centroid": [
-    1.1,
-    0.3,
-    15.8
+    2.5,
+    0.5,
+    15.6
    ]
   },
   "la": {
    "label": 19,
-   "faces": 6000,
-   "volume_cm3": 1.63,
+   "faces": 5068,
+   "volume_cm3": 1.01,
    "centroid": [
-    0.9,
-    -0.3,
-    -6.4
+    0.8,
+    0.5,
+    -6.6
    ]
   },
   "lv": {
    "label": 18,
-   "faces": 6000,
-   "volume_cm3": 2.38,
+   "faces": 5864,
+   "volume_cm3": 1.28,
    "centroid": [
     9.2,
-    -5.2,
-    5.7
+    -3.9,
+    4.0
    ]
   },
   "aoarch": {
    "label": 5,
-   "faces": 2500,
-   "volume_cm3": 0.61,
+   "faces": 3584,
+   "volume_cm3": 0.4,
    "centroid": [
     -1.7,
-    14.2,
-    -3.6
+    15.2,
+    -3.2
    ]
   },
   "dao": {
    "label": 7,
    "faces": 6000,
-   "volume_cm3": 1.16,
+   "volume_cm3": 1.14,
    "centroid": [
-    -2.2,
-    -8.6,
-    -20.0
+    -2.1,
+    -9.0,
+    -20.5
    ]
   },
   "lsa": {
    "label": 9,
-   "faces": 700,
-   "volume_cm3": 0.05,
+   "faces": 764,
+   "volume_cm3": 0.06,
    "centroid": [
-    5.6,
+    5.7,
     24.8,
-    -10.0
+    -10.8
    ]
   },
   "bca": {
    "label": 10,
-   "faces": 1360,
-   "volume_cm3": 0.11,
+   "faces": 1240,
+   "volume_cm3": 0.1,
    "centroid": [
-    -4.3,
-    26.8,
-    -2.7
+    -5.1,
+    27.9,
+    -2.9
    ]
   },
   "lcca": {
    "label": 11,
-   "faces": 648,
+   "faces": 652,
    "volume_cm3": 0.05,
    "centroid": [
-    3.2,
-    25.6,
-    -5.7
+    3.3,
+    27.1,
+    -5.3
    ]
   },
   "mpa": {
    "label": 8,
-   "faces": 2332,
-   "volume_cm3": 0.44,
+   "faces": 2500,
+   "volume_cm3": 0.58,
    "centroid": [
-    4.2,
-    11.9,
-    2.8
+    4.4,
+    13.6,
+    2.6
    ]
   },
   "rpa": {
    "label": 4,
-   "faces": 2144,
-   "volume_cm3": 0.17,
+   "faces": 2332,
+   "volume_cm3": 0.2,
    "centroid": [
-    -8.2,
-    6.8,
-    -7.7
+    -8.7,
+    7.5,
+    -8.3
    ]
   },
   "lpa": {
    "label": 3,
-   "faces": 2160,
-   "volume_cm3": 0.2,
+   "faces": 2396,
+   "volume_cm3": 0.23,
    "centroid": [
-    6.7,
-    6.6,
-    -10.4
+    6.4,
+    7.5,
+    -10.3
    ]
   },
   "duct": {
    "label": 6,
-   "faces": 1860,
-   "volume_cm3": 0.21,
+   "faces": 2268,
+   "volume_cm3": 0.32,
    "centroid": [
-    4.3,
-    13.6,
-    -8.7
+    3.7,
+    14.9,
+    -8.4
    ]
   },
   "svc": {
    "label": 2,
    "faces": 2500,
-   "volume_cm3": 0.38,
+   "volume_cm3": 0.44,
    "centroid": [
-    -10.1,
-    17.3,
-    -1.0
+    -10.3,
+    19.3,
+    -0.4
    ]
   },
   "ivc": {
    "label": 1,
    "faces": 2500,
-   "volume_cm3": 0.31,
+   "volume_cm3": 0.27,
    "centroid": [
-    -10.0,
-    -18.9,
-    -5.0
+    -9.7,
+    -18.7,
+    -5.6
    ]
   },
   "innv": {
    "label": 14,
-   "faces": 1708,
-   "volume_cm3": 0.17,
+   "faces": 1860,
+   "volume_cm3": 0.19,
    "centroid": [
-    1.4,
-    22.4,
-    0.2
+    1.6,
+    23.4,
+    0.4
    ]
   },
   "azv": {
    "label": 13,
-   "faces": 1524,
-   "volume_cm3": 0.11,
+   "faces": 1584,
+   "volume_cm3": 0.12,
    "centroid": [
-    -6.8,
-    11.7,
-    -14.4
+    -6.9,
+    11.8,
+    -14.9
    ]
   },
   "pv": {
    "label": 12,
-   "faces": 1612,
-   "volume_cm3": 0.13,
+   "faces": 2484,
+   "volume_cm3": 0.21,
    "centroid": [
-    -2.5,
-    -1.1,
-    -11.5
+    -4.0,
+    -0.5,
+    -11.1
    ]
   },
   "trachea": {
    "label": 22,
    "faces": 2500,
-   "volume_cm3": 0.38,
+   "volume_cm3": 0.35,
    "centroid": [
     -4.0,
-    17.3,
-    -8.4
+    18.0,
+    -8.8
    ]
   }
  }
