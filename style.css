@@ -284,3 +284,33 @@ figure.imgfig .cap-en{font-size:.8rem;color:var(--muted);margin:4px 0 8px}
 figure.imgfig .cap-en summary{cursor:pointer;font-weight:600}
 figure.imgfig .cap-en p{margin:6px 0 0}
 .badge.wrap{white-space:normal;display:inline-block;line-height:1.35}
+
+/* ---------- 3D-сердце ---------- */
+.h3{margin:14px 0 6px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);overflow:hidden;color:var(--text)}
+.h3-bar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line)}
+.h3-bar .chips{margin:0}
+.h3-range{display:flex;align-items:center;gap:8px;flex:1 1 220px}
+.h3-range input{flex:1;accent-color:var(--accent)}
+.h3-stage{position:relative;height:min(62vh,520px);min-height:320px;touch-action:none;
+  background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--accent) 7%,var(--surface)),var(--surface) 70%)}
+.h3-stage canvas{display:block;width:100%;height:100%}
+.h3-stage .atlas-loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted)}
+.h3-labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.h3-num{all:unset;position:absolute;left:0;top:0;pointer-events:auto;cursor:pointer;display:grid;place-items:center;
+  min-width:20px;height:20px;padding:0 3px;box-sizing:border-box;border-radius:10px;font:700 11px/1 Inter,system-ui,sans-serif;
+  background:color-mix(in srgb,var(--surface) 88%,transparent);color:var(--text);border:1px solid var(--line-strong);box-shadow:var(--shadow)}
+.h3-num.on{background:var(--text);color:var(--surface)}
+.h3-num.dim{opacity:.35}
+.h3-num:focus-visible{outline:2px solid var(--accent)}
+.h3-views{position:absolute;left:8px;right:8px;bottom:8px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;pointer-events:none}
+.h3-views .btn{pointer-events:auto;padding:5px 10px;font-size:.8rem;background:color-mix(in srgb,var(--surface) 85%,transparent)}
+.h3-views .btn[aria-pressed="false"]{opacity:.6}
+.h3-info{padding:9px 12px;border-top:1px solid var(--line);min-height:1.4em}
+.h3-slice{margin:0;padding:10px 12px 12px;border-top:1px solid var(--line)}
+.h3-slice canvas{display:block;width:100%;max-width:420px;aspect-ratio:1;margin:0 auto;background:var(--bg);border-radius:var(--r-sm)}
+.h3-slice figcaption{margin-top:6px;color:var(--muted);text-align:center}
+.h3-groups{list-style:none;padding:0;margin:.4em 0 1em}
+.h3-group>label{display:flex;gap:8px;align-items:center;margin:12px 0 4px;cursor:pointer}
+.h3-group .legend .n{color:#fff}
+.h3-num.behind:not(.on){opacity:.3}
+.h3-num[hidden]{display:none}

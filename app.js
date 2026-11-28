@@ -1,6 +1,7 @@
 (() => {
   const { META, CATS, VIEWS, ALGOS, CHD, QUIZ, REFS } = FC;
   const ATLAS = FC.ATLAS || [];
+  const H3 = FC.HEART3D || null;
   const IMAGES = FC.IMAGES || [], IMAGE_GROUPS = FC.IMAGE_GROUPS || [];
   const check = FC.validate ? FC.validate(FC) : { errors: [] };
   if (check.errors.length) console.error("FetalCardio: ошибки контента", check.errors);
@@ -138,6 +139,8 @@
       <span><h3>Библиотека эхограмм</h3><span class="small muted">${IMAGES.length} снимков и рисунков из открытых источников с указанием автора и лицензии.</span></span></a>` : ""}
     ${ATLAS.length ? `<a class="card feature" href="#/atlas"><span class="tile">${I.views}</span>
       <span><h3>Анатомический атлас</h3><span class="small muted">Подробные анатомические схемы срезов с подписями и легендой. Черновики — на экспертной проверке.</span></span></a>` : ""}
+    ${H3 ? `<a class="card feature" href="#/heart3d"><span class="tile red">3D</span>
+      <span><h3>3D-сердце плода</h3><span class="small muted">Вращайте модель нормы и смотрите, как проходят плоскости 4CV, 3VV и 3VT. Черновик — на экспертной проверке.</span></span></a>` : ""}
     <div class="card">
       <div class="row between"><h3 style="margin:0">Мой прогресс</h3><span class="small muted">${done} из ${total}</span></div>
       <p class="small muted" style="margin:.4em 0 .8em">Прогресс хранится только в этом браузере. Сохраните его в файл, чтобы перенести на другое устройство.</p>
@@ -168,6 +171,7 @@
       <div>${statusBadge(v.status)}</div>
       <figure class="scheme">${SCHEMES[id] ? SCHEMES[id]() : ""}<figcaption>Схема нормы, приближенная к анатомии поперечного среза; проверена автором ${id === "lvot" ? "14.11.2026" : "12.11.2026"}, пропорции условны. Верх — кпереди, низ — позвоночник, левая сторона плода — справа.</figcaption></figure>
       ${ATLAS.filter(t => t.view === id && !t.chd && !t.lesion).map(t => item(`#/atlas/${t.id}`, esc(t.abbr), "Подробная анатомическая схема среза", `Атлас: ${t.structures.length} структур с подписями и легендой · ${t.status === "approved" ? "проверено" : "черновик"}`, "t_" + t.id)).join("")}
+      ${H3 && H3.planes.some(pl => pl.view === id) ? item(`#/heart3d?plane=${H3.planes.find(pl => pl.view === id).id}`, "3D", "Этот срез на 3D-модели сердца", `Плоскость ${esc(v.abbr)} на объёмной модели нормы · ${H3.status === "approved" ? "проверено" : "черновик"}`, "h3_" + id) : ""}
       ${ATLAS.some(t => t.view === id && (t.chd || t.lesion)) ? `<h2>Пороки на этом срезе</h2>${ATLAS.filter(t => t.view === id && (t.chd || t.lesion)).map(atlasItem).join("")}` : ""}
       <h2>Как получить</h2><ol class="steps">${v.how.map(x => `<li>${esc(x)}</li>`).join("")}</ol>
       <h2>Что оценить в норме</h2><ul class="check">${v.check.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
@@ -282,6 +286,69 @@
     } catch {
       box.innerHTML = `<img src="${esc(t.svg)}" alt="${esc(t.title)}" >`;
     }
+  }
+
+  /* ---------- 3D-сердце ---------- */
+  let h3 = null;
+  function heart3dPage() {
+    if (!H3) return notFound();
+    const legend = H3.groups.map(g => `<li class="h3-group"><label><input type="checkbox" data-h3group="${g.id}" checked> <b>${esc(g.name)}</b></label>
+      <ol class="legend">${H3.structures.filter(s => s.group === g.id).map(s => `<li><button type="button" data-h3pick="${esc(s.key)}" aria-pressed="false">
+        <span class="n" style="background:${esc(s.color)}">${s.n}</span><span><b>${esc(s.name)}</b> (${esc(s.abbr)})</span></button></li>`).join("")}</ol></li>`).join("");
+    return `<div class="crumb"><a href="#/atlas">Атлас</a> / 3D</div>
+      <h1>${esc(H3.title)}</h1>
+      <div class="row">${statusBadge(H3.status)} ${H3.status !== "approved" ? '<span class="badge review">DRAFT · REQUIRE EXPERT REVIEW</span>' : ""}</div>
+      <div class="note info small">${esc(H3.orientation)}</div>
+      <section class="h3" id="h3">
+        <div class="h3-bar">
+          <div class="chips" role="group" aria-label="Срез">
+            <button class="chip on" type="button" data-h3plane="">Без среза</button>
+            ${H3.planes.map(pl => `<button class="chip" type="button" data-h3plane="${pl.id}" title="${esc(pl.name)}">${esc(pl.abbr)}</button>`).join("")}
+          </div>
+          <label class="h3-range small" hidden data-h3rangebox>Уровень среза <input type="range" min="-25" max="35" step="0.5" value="0" data-h3range aria-label="Уровень плоскости среза"></label>
+        </div>
+        <div class="h3-stage" data-h3-canvas>
+          <div class="h3-labels" data-h3-labels></div>
+          <div class="atlas-loading" data-h3-status>Загрузка 3D-модели (~1 МБ)…</div>
+          <div class="h3-views" role="group" aria-label="Вид">
+            ${[["front", "Спереди"], ["left", "Слева"], ["right", "Справа"], ["back", "Сзади"], ["top", "Сверху"]].map(([k, t]) => `<button class="btn ghost" type="button" data-h3view="${k}">${t}</button>`).join("")}
+            <button class="btn ghost" type="button" data-h3labels="1" aria-pressed="true">Номера</button>
+          </div>
+        </div>
+        <div class="h3-info small" data-h3-info><span class="muted">Нажмите на структуру или номер — появится название.</span></div>
+        <figure class="h3-slice" data-h3-slicebox hidden>
+          <canvas data-h3-slice></canvas>
+          <figcaption class="small"><span data-h3-slicecap></span> Сечение модели плоскостью: верх — кпереди, левая сторона плода — справа, как в схемах срезов.</figcaption>
+        </figure>
+      </section>
+      <p class="small muted">${esc(H3.credit)}</p>
+      <h2>Структуры</h2>
+      <p class="small muted">Снимите отметку с группы, чтобы скрыть её на модели.</p>
+      <ul class="h3-groups">${legend}</ul>
+      <h2>Что увидеть на модели</h2><ul class="check">${H3.normal.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+      <h2>${H3.status === "approved" ? "Принятые упрощения модели" : "Требует экспертной проверки"}</h2><ul class="err">${H3.review.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+      ${refsBlock(H3.references)}${foot()}`;
+  }
+
+  function mountHeart3d(plane) {
+    const root = document.getElementById("h3"); if (!root) return;
+    import("./heart3d.js").then(m => {
+      if (document.getElementById("h3") !== root) return;
+      h3 = m.mount(root);
+      root.addEventListener("h3ready", () => plane && setH3Plane(plane), { once: true });
+    }).catch(() => {
+      const st = root.querySelector("[data-h3-status]");
+      if (st) st.textContent = "Не удалось загрузить 3D-просмотрщик.";
+    });
+  }
+  function setH3Plane(id) {
+    const pl = H3.planes.find(x => x.id === id) || null;
+    document.querySelectorAll("[data-h3plane]").forEach(b => b.classList.toggle("on", b.dataset.h3plane === (pl ? pl.id : "")));
+    const rb = document.querySelector("[data-h3rangebox]"), r = document.querySelector("[data-h3range]"), cap = document.querySelector("[data-h3-slicecap]");
+    if (rb) rb.hidden = !pl;
+    if (pl && r) r.value = pl.y;
+    if (cap) cap.textContent = pl ? `${pl.abbr} — ${pl.name}.` : "";
+    if (h3) h3.setPlane(pl ? pl.y : null, true);
   }
 
   function algosList() {
@@ -424,22 +491,32 @@
       case "algo": html = algoPage(id); nav = "algos"; break;
       case "chd": html = id ? chdPage(id) : chdList(); break;
       case "atlas": html = id ? atlasPage(id) : atlasList(); nav = id && (byId(ATLAS, id)?.chd || byId(ATLAS, id)?.lesion) ? "chd" : "views"; break;
+      case "heart3d": html = heart3dPage(); nav = "views"; break;
       case "images": html = imagesList(); nav = ""; break;
       case "img": html = imagePage(id); nav = ""; break;
       case "quiz": html = quizPage(); break;
       case "search": html = searchPage(decodeURIComponent((qs || "").replace(/^q=/, ""))); nav = ""; break;
       default: html = notFound();
     }
+    if (h3 && p !== "heart3d") { h3.dispose(); h3 = null; }
     $app.innerHTML = html;
     $app.style.animation = "none"; void $app.offsetWidth; $app.style.animation = "";
     document.querySelectorAll("#nav a").forEach(a => a.classList.toggle("active", a.dataset.nav === nav));
     if (p === "atlas" && id) mountAtlas();
+    if (p === "heart3d" && H3) mountHeart3d(new URLSearchParams(qs || "").get("plane"));
   }
 
   $app.addEventListener("click", e => {
     const t = e.target.closest("button, a[data-jump]");
     if (!t) return;
-    if (t.dataset.done) { toggleDone(t.dataset.done); render(); }
+    if (t.dataset.h3pick) { h3 && h3.select(t.dataset.h3pick); }
+    else if (t.dataset.h3plane !== undefined) setH3Plane(t.dataset.h3plane);
+    else if (t.dataset.h3view) { h3 && h3.view(t.dataset.h3view); }
+    else if (t.dataset.h3labels) {
+      const on = t.getAttribute("aria-pressed") !== "true"; t.setAttribute("aria-pressed", on);
+      if (h3) { h3.setLabels(on); h3.drawSlice(); }
+    }
+    else if (t.dataset.done) { toggleDone(t.dataset.done); render(); }
     else if (t.dataset.hl) highlight(t.dataset.hl);
     else if (t.dataset.labels) {
       const fig = document.getElementById("atlasFig"), off = fig.classList.toggle("nolabels");
@@ -499,6 +576,16 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     toast("Прогресс сохранён в файл");
   }
+
+  $app.addEventListener("input", e => {
+    const t = e.target;
+    if (t.dataset.h3range !== undefined && h3) {
+      document.querySelectorAll("[data-h3plane]").forEach(b => b.classList.remove("on"));
+      const cap = document.querySelector("[data-h3-slicecap]"); if (cap) cap.textContent = `Уровень ${(+t.value).toFixed(1)} мм.`;
+      h3.setPlane(+t.value, false);
+    }
+    if (t.dataset.h3group && h3) h3.setGroup(t.dataset.h3group, t.checked);
+  });
 
   $app.addEventListener("change", async e => {
     if (e.target.id !== "importFile" || !e.target.files[0]) return;

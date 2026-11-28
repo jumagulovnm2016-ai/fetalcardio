@@ -7,6 +7,14 @@
    соответствие конкретным утверждениям НЕ сверено (verified: false) — это делает автор при рецензии. */
 var FC = globalThis.FC = globalThis.FC || {};
 FC.REFS = {
+  "uus-2022-fetal-heart-atlas": {
+    title: "3D black blood cardiovascular magnetic resonance atlases of congenital aortic arch anomalies and the normal fetal heart: application to automated multi-label segmentation",
+    authors: "Uus AU, van Poppel MPM, Steinweg JK, et al.",
+    journal: "J Cardiovasc Magn Reson",
+    year: 2022, volume: "24", issue: "1", pages: "71",
+    doi: "10.1186/s12968-022-00902-z", pmid: "36517850",
+    url: "https://doi.org/10.1186/s12968-022-00902-z"
+  },
   "isuog-2023-screening": {
     organization: "International Society of Ultrasound in Obstetrics and Gynecology (ISUOG)",
     title: "ISUOG Practice Guidelines (updated): fetal cardiac screening",

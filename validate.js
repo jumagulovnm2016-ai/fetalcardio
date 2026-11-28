@@ -189,8 +189,25 @@ var FC = globalThis.FC = globalThis.FC || {};
     (D.ATLAS || []).forEach(t => !t.view && !t.chd && err(`ATLAS[${t.id}]`, "нужна привязка: view или chd"));
     (D.ATLAS || []).forEach(t => t.lesion && !t.view && err(`ATLAS[${t.id}]`, "схеме порока без карточки (lesion) нужна привязка к срезу (view)"));
     (D.CHD || []).forEach(c => (c.ddx || []).forEach(d => d.id === c.id && err(`CHD[${c.id}].ddx`, "порок ссылается сам на себя")));
+    if (D.HEART3D !== undefined) {
+      const h = D.HEART3D;
+      if (!h || !Array.isArray(h.structures) || !h.structures.length) err("HEART3D", "нужен список структур");
+      else {
+        const keys = new Set(), groups = new Set((h.groups || []).map(g => g.id));
+        h.structures.forEach((s, i) => {
+          if (!isStr(s.key) || keys.has(s.key)) err(`HEART3D.structures[${i}]`, "ключ пустой или повторяется"); keys.add(s.key);
+          if (s.n !== i + 1) err(`HEART3D.structures[${i}].n`, "номера по порядку с 1");
+          if (!groups.has(s.group)) err(`HEART3D.structures[${i}].group`, "неизвестная группа");
+        });
+        (h.planes || []).forEach((p, i) => { if (!ids.VIEWS.has(p.view)) err(`HEART3D.planes[${i}].view`, "нет такого среза"); });
+      }
+      check("HEART3D.references", h && h.references, "refs");
+      if (h && h.status === "approved" && (!h.reviewedBy || !h.reviewedAt)) err("HEART3D", "status approved требует reviewedBy и reviewedAt");
+      if (h && h.status === "draft") warnings.push("HEART3D: черновик");
+    }
     const used = new Set();
     ["VIEWS", "ALGOS", "CHD", "ATLAS"].forEach(n => (D[n] || []).forEach(x => (x.references || []).forEach(r => used.add(r.source))));
+    ((D.HEART3D || {}).references || []).forEach(r => used.add(r.source));
     ids.REFS.forEach(id => !used.has(id) && warnings.push(`REFS[${id}]: источник нигде не используется`));
 
     return { errors, warnings, ok: errors.length === 0 };

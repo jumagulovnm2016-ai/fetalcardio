@@ -115,3 +115,18 @@ test("доступ: секретный ключ не попал в файлы с
   for (const f of ["account.js", "account.html", "teacher.html", "app.js"])
     assert.doesNotMatch(fs.readFileSync(path.join(ROOT, f), "utf8"), /sb_secret_[A-Za-z0-9]|service_role["']?\s*[:=]\s*["']ey/, f);
 });
+
+test("3D-сердце: модель, просмотрщик и three.js в кэше, структуры и срезы согласованы", () => {
+  const sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
+  const H = FC.HEART3D;
+  for (const f of ["heart3d.js", H.model, "vendor/three/three.module.min.js", "vendor/three/OrbitControls.js", "vendor/three/GLTFLoader.js", "vendor/three/BufferGeometryUtils.js"]) {
+    assert.ok(sw.includes(`"${f}"`), `sw.js: ${f}`);
+    assert.ok(fs.existsSync(path.join(ROOT, f)), `файл ${f}`);
+  }
+  const glb = fs.readFileSync(path.join(ROOT, H.model));
+  const json = JSON.parse(glb.subarray(20, 20 + glb.readUInt32LE(12)).toString("utf8"));
+  const nodes = new Set(json.nodes.map(n => n.name));
+  for (const s of H.structures) assert.ok(nodes.has(s.key), `в модели нет узла ${s.key}`);
+  for (const p of H.planes) assert.ok(FC.VIEWS.some(v => v.id === p.view), `срез ${p.view}`);
+  assert.equal(H.status, "draft");
+});
