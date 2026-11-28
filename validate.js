@@ -208,6 +208,12 @@ var FC = globalThis.FC = globalThis.FC || {};
           if (!/^#[0-9a-f]{6}$/i.test(s.color || "")) err(`${W}.structures[${i}].color`, "цвет #rrggbb");
         });
         (h.planes || []).forEach((p, i) => { if (!ids.VIEWS.has(p.view)) err(`${W}.planes[${i}].view`, "нет такого среза"); });
+        Object.entries(h.compare || {}).forEach(([pl, c]) => {
+          if (!(h.planes || []).some(p => p.id === pl)) err(`${W}.compare.${pl}`, "нет такой плоскости у модели");
+          const t = (D.ATLAS || []).find(x => x.id === c.atlas);
+          if (!t) err(`${W}.compare.${pl}.atlas`, "нет такой схемы атласа");
+          else if (t.view !== (h.planes.find(p => p.id === pl) || {}).view) err(`${W}.compare.${pl}.atlas`, "схема другого среза");
+        });
         check(W + ".references", h.references, "refs");
         if (h.status === "approved" && (!h.reviewedBy || !h.reviewedAt)) err(W, "status approved требует reviewedBy и reviewedAt");
         if (h.status === "draft") warnings.push(`${W}: черновик`);

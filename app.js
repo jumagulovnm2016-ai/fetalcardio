@@ -330,6 +330,7 @@
         <figure class="h3-slice" data-h3-slicebox hidden>
           <canvas data-h3-slice></canvas>
           <figcaption class="small"><span data-h3-slicecap></span> Сечение модели плоскостью: верх — кпереди, левая сторона плода — справа, как в схемах срезов.</figcaption>
+          <div class="h3-compare" data-h3-compare></div>
         </figure>
       </section>
       <p class="small muted">${esc(H.credit)}</p>
@@ -354,6 +355,18 @@
       if (st) st.textContent = "Не удалось загрузить 3D-просмотрщик.";
     });
   }
+  /* рядом с сечением: схема атласа этого среза и эхограммы, подобранные к схеме (и к карточке порока) */
+  function h3Compare(pl) {
+    const box = document.querySelector("[data-h3-compare]"); if (!box) return;
+    const c = pl && h3model.compare && h3model.compare[pl.id], t = c && byId(ATLAS, c.atlas);
+    if (!t) { box.innerHTML = ""; return; }
+    const ids = [...(t.images || []), ...(h3model.chd && !c.norm ? IMAGES.filter(im => im.cards.includes("chd:" + h3model.chd)).map(im => im.id) : [])];
+    const imgs = [...new Set(ids)].map(x => byId(IMAGES, x)).filter(Boolean);
+    box.innerHTML = `<h3>Сравните со схемой${imgs.length ? " и эхограммами" : ""}</h3>
+      <p class="small muted">${statusBadge("draft")} Подбор схемы и снимков к модели не проверен автором.${c.norm ? " Для этой модели показана схема <b>нормы</b> — для сравнения." : ""}</p>
+      <a class="h3-scheme" href="#/atlas/${esc(t.id)}"><img src="${esc(t.svg)}" alt="${esc(t.title)}" loading="lazy"><span class="small"><b>${esc(t.title)}</b> · ${t.status === "approved" ? "проверено" : "черновик"} · открыть схему с легендой →</span></a>
+      ${imgs.length ? thumbs(imgs) : ""}`;
+  }
   function setH3Plane(id) {
     const pl = h3model && h3model.planes.find(x => x.id === id) || null;
     document.querySelectorAll("[data-h3plane]").forEach(b => b.classList.toggle("on", b.dataset.h3plane === (pl ? pl.id : "")));
@@ -361,6 +374,7 @@
     if (rb) rb.hidden = !pl;
     if (pl && r) r.value = pl.y;
     if (cap) cap.textContent = pl ? `${pl.abbr} — ${pl.name}.` : "";
+    h3Compare(pl);
     if (h3) h3.setPlane(pl ? pl.y : null, true);
   }
 
@@ -602,6 +616,7 @@
     if (t.dataset.h3range !== undefined && h3) {
       document.querySelectorAll("[data-h3plane]").forEach(b => b.classList.remove("on"));
       const cap = document.querySelector("[data-h3-slicecap]"); if (cap) cap.textContent = `Уровень ${(+t.value).toFixed(1)} мм.`;
+      h3Compare(null);
       h3.setPlane(+t.value, false);
     }
     if (t.dataset.h3group && h3) h3.setGroup(t.dataset.h3group, t.checked);
