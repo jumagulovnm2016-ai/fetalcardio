@@ -1,0 +1,199 @@
+{
+ "planesY": {
+  "4cv": -1.8,
+  "3vv": 10.8,
+  "3vt": 15.6
+ },
+ "structures": {
+  "ra": {
+   "label": 21,
+   "faces": 6000,
+   "volume_cm3": 3.25,
+   "centroid": [
+    -8.8,
+    -3.2,
+    5.2
+   ]
+  },
+  "rv": {
+   "label": 20,
+   "faces": 6000,
+   "volume_cm3": 2.8,
+   "centroid": [
+    1.1,
+    0.3,
+    15.8
+   ]
+  },
+  "la": {
+   "label": 19,
+   "faces": 6000,
+   "volume_cm3": 1.63,
+   "centroid": [
+    0.9,
+    -0.3,
+    -6.4
+   ]
+  },
+  "lv": {
+   "label": 18,
+   "faces": 6000,
+   "volume_cm3": 2.38,
+   "centroid": [
+    9.2,
+    -5.2,
+    5.7
+   ]
+  },
+  "aoarch": {
+   "label": 5,
+   "faces": 2500,
+   "volume_cm3": 0.61,
+   "centroid": [
+    -1.7,
+    14.2,
+    -3.6
+   ]
+  },
+  "dao": {
+   "label": 7,
+   "faces": 6000,
+   "volume_cm3": 1.16,
+   "centroid": [
+    -2.2,
+    -8.6,
+    -20.0
+   ]
+  },
+  "lsa": {
+   "label": 9,
+   "faces": 700,
+   "volume_cm3": 0.05,
+   "centroid": [
+    5.6,
+    24.8,
+    -10.0
+   ]
+  },
+  "bca": {
+   "label": 10,
+   "faces": 1360,
+   "volume_cm3": 0.11,
+   "centroid": [
+    -4.3,
+    26.8,
+    -2.7
+   ]
+  },
+  "lcca": {
+   "label": 11,
+   "faces": 648,
+   "volume_cm3": 0.05,
+   "centroid": [
+    3.2,
+    25.6,
+    -5.7
+   ]
+  },
+  "mpa": {
+   "label": 8,
+   "faces": 2332,
+   "volume_cm3": 0.44,
+   "centroid": [
+    4.2,
+    11.9,
+    2.8
+   ]
+  },
+  "rpa": {
+   "label": 4,
+   "faces": 2144,
+   "volume_cm3": 0.17,
+   "centroid": [
+    -8.2,
+    6.8,
+    -7.7
+   ]
+  },
+  "lpa": {
+   "label": 3,
+   "faces": 2160,
+   "volume_cm3": 0.2,
+   "centroid": [
+    6.7,
+    6.6,
+    -10.4
+   ]
+  },
+  "duct": {
+   "label": 6,
+   "faces": 1860,
+   "volume_cm3": 0.21,
+   "centroid": [
+    4.3,
+    13.6,
+    -8.7
+   ]
+  },
+  "svc": {
+   "label": 2,
+   "faces": 2500,
+   "volume_cm3": 0.38,
+   "centroid": [
+    -10.1,
+    17.3,
+    -1.0
+   ]
+  },
+  "ivc": {
+   "label": 1,
+   "faces": 2500,
+   "volume_cm3": 0.31,
+   "centroid": [
+    -10.0,
+    -18.9,
+    -5.0
+   ]
+  },
+  "innv": {
+   "label": 14,
+   "faces": 1708,
+   "volume_cm3": 0.17,
+   "centroid": [
+    1.4,
+    22.4,
+    0.2
+   ]
+  },
+  "azv": {
+   "label": 13,
+   "faces": 1524,
+   "volume_cm3": 0.11,
+   "centroid": [
+    -6.8,
+    11.7,
+    -14.4
+   ]
+  },
+  "pv": {
+   "label": 12,
+   "faces": 1612,
+   "volume_cm3": 0.13,
+   "centroid": [
+    -2.5,
+    -1.1,
+    -11.5
+   ]
+  },
+  "trachea": {
+   "label": 22,
+   "faces": 2500,
+   "volume_cm3": 0.38,
+   "centroid": [
+    -4.0,
+    17.3,
+    -8.4
+   ]
+  }
+ }
+}
