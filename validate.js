@@ -190,24 +190,32 @@ var FC = globalThis.FC = globalThis.FC || {};
     (D.ATLAS || []).forEach(t => t.lesion && !t.view && err(`ATLAS[${t.id}]`, "схеме порока без карточки (lesion) нужна привязка к срезу (view)"));
     (D.CHD || []).forEach(c => (c.ddx || []).forEach(d => d.id === c.id && err(`CHD[${c.id}].ddx`, "порок ссылается сам на себя")));
     if (D.HEART3D !== undefined) {
-      const h = D.HEART3D;
-      if (!h || !Array.isArray(h.structures) || !h.structures.length) err("HEART3D", "нужен список структур");
-      else {
+      if (!Array.isArray(D.HEART3D) || !D.HEART3D.length) err("HEART3D", "ожидается непустой массив моделей");
+      const mids = new Set();
+      (Array.isArray(D.HEART3D) ? D.HEART3D : []).forEach((h, mi) => {
+        const W = `HEART3D[${h && h.id || mi}]`;
+        if (!h || !SLUG.test(h.id || "") || mids.has(h.id)) { err(W, "id: латиница, цифры, дефис; без повторов"); return; }
+        mids.add(h.id);
+        if (!isStr(h.model) || !/^models\/[a-z0-9-]+\.glb$/.test(h.model)) err(W + ".model", "ожидается models/<имя>.glb");
+        if (h.chd && !ids.CHD.has(h.chd)) err(W + ".chd", "нет такой карточки порока");
+        if (h.view && !ids.VIEWS.has(h.view)) err(W + ".view", "нет такого среза");
+        if (!Array.isArray(h.structures) || !h.structures.length) { err(W, "нужен список структур"); return; }
         const keys = new Set(), groups = new Set((h.groups || []).map(g => g.id));
         h.structures.forEach((s, i) => {
-          if (!isStr(s.key) || keys.has(s.key)) err(`HEART3D.structures[${i}]`, "ключ пустой или повторяется"); keys.add(s.key);
-          if (s.n !== i + 1) err(`HEART3D.structures[${i}].n`, "номера по порядку с 1");
-          if (!groups.has(s.group)) err(`HEART3D.structures[${i}].group`, "неизвестная группа");
+          if (!isStr(s.key) || keys.has(s.key)) err(`${W}.structures[${i}]`, "ключ пустой или повторяется"); keys.add(s.key);
+          if (s.n !== i + 1) err(`${W}.structures[${i}].n`, "номера по порядку с 1");
+          if (!groups.has(s.group)) err(`${W}.structures[${i}].group`, "неизвестная группа");
+          if (!/^#[0-9a-f]{6}$/i.test(s.color || "")) err(`${W}.structures[${i}].color`, "цвет #rrggbb");
         });
-        (h.planes || []).forEach((p, i) => { if (!ids.VIEWS.has(p.view)) err(`HEART3D.planes[${i}].view`, "нет такого среза"); });
-      }
-      check("HEART3D.references", h && h.references, "refs");
-      if (h && h.status === "approved" && (!h.reviewedBy || !h.reviewedAt)) err("HEART3D", "status approved требует reviewedBy и reviewedAt");
-      if (h && h.status === "draft") warnings.push("HEART3D: черновик");
+        (h.planes || []).forEach((p, i) => { if (!ids.VIEWS.has(p.view)) err(`${W}.planes[${i}].view`, "нет такого среза"); });
+        check(W + ".references", h.references, "refs");
+        if (h.status === "approved" && (!h.reviewedBy || !h.reviewedAt)) err(W, "status approved требует reviewedBy и reviewedAt");
+        if (h.status === "draft") warnings.push(`${W}: черновик`);
+      });
     }
     const used = new Set();
     ["VIEWS", "ALGOS", "CHD", "ATLAS"].forEach(n => (D[n] || []).forEach(x => (x.references || []).forEach(r => used.add(r.source))));
-    ((D.HEART3D || {}).references || []).forEach(r => used.add(r.source));
+    (Array.isArray(D.HEART3D) ? D.HEART3D : []).forEach(h => (h.references || []).forEach(r => used.add(r.source)));
     ids.REFS.forEach(id => !used.has(id) && warnings.push(`REFS[${id}]: источник нигде не используется`));
 
     return { errors, warnings, ok: errors.length === 0 };
