@@ -305,6 +305,11 @@ figure.imgfig .cap-en p{margin:6px 0 0}
 .h3-views{position:absolute;left:8px;right:8px;bottom:8px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;pointer-events:none}
 .h3-views .btn{pointer-events:auto;padding:5px 10px;font-size:.8rem;background:color-mix(in srgb,var(--surface) 85%,transparent)}
 .h3-views .btn[aria-pressed="false"]{opacity:.6}
+.h3-modes{position:absolute;top:8px;right:8px;display:flex;gap:6px;margin:0;padding:0}
+.h3-modes .chip{padding:5px 11px;font-size:.8rem;background:color-mix(in srgb,var(--surface) 85%,transparent)}
+.h3-modes .chip.on{background:var(--text);color:var(--bg)}
+.h3-slicebar{display:flex;justify-content:center;gap:6px;margin:0 0 8px;padding:0}
+.h3-slice canvas.echo{background:#0b0b0b}
 .h3-info{padding:9px 12px;border-top:1px solid var(--line);min-height:1.4em}
 .h3-slice{margin:0;padding:10px 12px 12px;border-top:1px solid var(--line)}
 .h3-slice canvas{display:block;width:100%;max-width:420px;aspect-ratio:1;margin:0 auto;background:var(--bg);border-radius:var(--r-sm)}

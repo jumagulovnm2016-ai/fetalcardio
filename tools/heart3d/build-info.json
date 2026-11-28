@@ -4,10 +4,15 @@
   "3vv": 10.8,
   "3vt": 15.6
  },
+ "myo": {
+  "t2_threshold": 1000.0,
+  "cap_vent_mm": 4.8,
+  "cap_atr_mm": 2.4
+ },
  "structures": {
   "ra": {
    "label": 21,
-   "faces": 6000,
+   "faces": 10020,
    "volume_cm3": 3.25,
    "centroid": [
     -8.8,
@@ -17,7 +22,7 @@
   },
   "rv": {
    "label": 20,
-   "faces": 6000,
+   "faces": 8704,
    "volume_cm3": 2.8,
    "centroid": [
     1.1,
@@ -27,7 +32,7 @@
   },
   "la": {
    "label": 19,
-   "faces": 6000,
+   "faces": 6248,
    "volume_cm3": 1.63,
    "centroid": [
     0.9,
@@ -37,17 +42,17 @@
   },
   "lv": {
    "label": 18,
-   "faces": 6000,
+   "faces": 8196,
    "volume_cm3": 2.38,
    "centroid": [
     9.2,
     -5.2,
-    5.7
+    5.6
    ]
   },
   "aoarch": {
    "label": 5,
-   "faces": 2500,
+   "faces": 4000,
    "volume_cm3": 0.61,
    "centroid": [
     -1.7,
@@ -57,7 +62,7 @@
   },
   "dao": {
    "label": 7,
-   "faces": 6000,
+   "faces": 6656,
    "volume_cm3": 1.16,
    "centroid": [
     -2.2,
@@ -70,7 +75,7 @@
    "faces": 700,
    "volume_cm3": 0.05,
    "centroid": [
-    5.6,
+    5.5,
     24.8,
     -10.0
    ]
@@ -137,17 +142,17 @@
   },
   "svc": {
    "label": 2,
-   "faces": 2500,
+   "faces": 2700,
    "volume_cm3": 0.38,
    "centroid": [
     -10.1,
-    17.3,
+    17.4,
     -1.0
    ]
   },
   "ivc": {
    "label": 1,
-   "faces": 2500,
+   "faces": 2948,
    "volume_cm3": 0.31,
    "centroid": [
     -10.0,
@@ -187,12 +192,22 @@
   },
   "trachea": {
    "label": 22,
-   "faces": 2500,
+   "faces": 3876,
    "volume_cm3": 0.38,
    "centroid": [
     -4.0,
     17.3,
-    -8.4
+    -8.5
+   ]
+  },
+  "myo": {
+   "label": "derived",
+   "faces": 30000,
+   "volume_cm3": 12.87,
+   "centroid": [
+    1.6,
+    -2.3,
+    7.2
    ]
   }
  }

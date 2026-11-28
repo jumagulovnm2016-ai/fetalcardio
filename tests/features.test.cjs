@@ -119,7 +119,7 @@ test("доступ: секретный ключ не попал в файлы с
 test("3D-сердце: модель, просмотрщик и three.js в кэше, структуры и срезы согласованы", () => {
   const sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
   const H = FC.HEART3D;
-  for (const f of ["heart3d.js", H.model, "vendor/three/three.module.min.js", "vendor/three/OrbitControls.js", "vendor/three/GLTFLoader.js", "vendor/three/BufferGeometryUtils.js"]) {
+  for (const f of ["heart3d.js", H.model, "vendor/three/three.module.min.js", "vendor/three/OrbitControls.js", "vendor/three/GLTFLoader.js", "vendor/three/BufferGeometryUtils.js", "vendor/three/RoomEnvironment.js"]) {
     assert.ok(sw.includes(`"${f}"`), `sw.js: ${f}`);
     assert.ok(fs.existsSync(path.join(ROOT, f)), `файл ${f}`);
   }
