@@ -11,9 +11,11 @@ const ANAT = {
   myo: "#a9473f", ra: "#6e1f24", rv: "#6e1f24", la: "#7d2226", lv: "#7d2226",
   aoarch: "#dcb0a4", dao: "#dcb0a4", bca: "#dcb0a4", lcca: "#dcb0a4", lsa: "#dcb0a4",
   mpa: "#d3a9a6", rpa: "#d3a9a6", lpa: "#d3a9a6", duct: "#d8b48e",
-  svc: "#8a6f96", ivc: "#8a6f96", innv: "#8a6f96", azv: "#8a6f96", pv: "#b67c80", trachea: "#e9ddc9"
+  svc: "#8a6f96", ivc: "#8a6f96", innv: "#8a6f96", azv: "#8a6f96", pv: "#b67c80", trachea: "#e9ddc9",
+  tvalve: "#f1e7d6", mvalve: "#f1e7d6", pvalve: "#f1e7d6", avalve: "#f1e7d6"
 };
 const MYO_SCHEME_OPACITY = .32;
+const VALVES = new Set(["tvalve", "mvalve", "pvalve", "avalve"]);
 
 let current = null; // активный просмотрщик (один на страницу)
 
@@ -326,18 +328,21 @@ class Viewer {
     const fg = echo ? "#ffe27a" : getComputedStyle(this.root).color;
     const path = ls => { const p = new Path2D(); ls.forEach(l => { l.forEach(([x, z], i) => i ? p.lineTo(X(x), Y(z)) : p.moveTo(X(x), Y(z))); p.closePath(); }); return p; };
     // миокард — первым: его кольцо (внешний контур минус полости) под остальными структурами
-    const order = Object.keys(this.slice).sort((a, b) => (b === "myo") - (a === "myo"));
+    // клапаны — последними, поверх полостей
+    const rank = k => (k === "myo" ? 0 : VALVES.has(k) ? 2 : 1);
+    const order = Object.keys(this.slice).sort((a, b) => rank(a) - rank(b));
     if (echo) this.echoBackground(g, W, Hh);
     for (const k of order) {
       const p = path(this.slice[k]), dim = this.selected && this.selected !== k;
       g.globalAlpha = dim ? .3 : 1;
       if (echo) {
         if (k === "myo") { g.fillStyle = "#b9b5ae"; g.fill(p, "evenodd"); this.speckle(g, p, W, Hh); }
+        else if (VALVES.has(k)) { g.fillStyle = "#f4f2ec"; g.fill(p, "nonzero"); g.strokeStyle = "#f4f2ec"; g.lineWidth = 1.4; g.stroke(p); }
         else { g.fillStyle = k === "trachea" ? "#1a1a1a" : "#050505"; g.fill(p, "evenodd"); }
         if (this.selected === k) { g.strokeStyle = fg; g.lineWidth = 2.5; g.stroke(p); }
       } else {
         const col = "#" + this.meshes[k].userData.base.getHexString();
-        g.fillStyle = col; g.globalAlpha = (dim ? .3 : 1) * (k === "myo" ? .55 : .28); g.fill(p, "evenodd");
+        g.fillStyle = VALVES.has(k) ? "#c99a2e" : col; g.globalAlpha = (dim ? .3 : 1) * (k === "myo" ? .55 : VALVES.has(k) ? .9 : .28); g.fill(p, VALVES.has(k) ? "nonzero" : "evenodd");
         g.globalAlpha = dim ? .3 : 1; g.strokeStyle = col; g.lineWidth = this.selected === k ? 3.2 : k === "myo" ? 1.2 : 2; g.stroke(p);
       }
     }

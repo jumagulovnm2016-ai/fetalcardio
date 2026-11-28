@@ -209,6 +209,78 @@
     -2.3,
     7.2
    ]
+  },
+  "tvalve": {
+   "label": "schematic",
+   "faces": 4788,
+   "center": [
+    -5.8,
+    -2.3,
+    11.1
+   ],
+   "normal": [
+    0.72,
+    0.3,
+    0.63
+   ],
+   "annulus_mm": [
+    9.9,
+    9.4
+   ]
+  },
+  "mvalve": {
+   "label": "schematic",
+   "faces": 3672,
+   "center": [
+    4.4,
+    -3.2,
+    -1.5
+   ],
+   "normal": [
+    0.39,
+    -0.22,
+    0.89
+   ],
+   "annulus_mm": [
+    8.3,
+    6.2
+   ]
+  },
+  "pvalve": {
+   "label": "schematic",
+   "faces": 4884,
+   "center": [
+    4.5,
+    10.3,
+    7.8
+   ],
+   "normal": [
+    0.07,
+    0.16,
+    -0.98
+   ],
+   "annulus_mm": [
+    7.1,
+    5.6
+   ]
+  },
+  "avalve": {
+   "label": "schematic",
+   "faces": 4884,
+   "center": [
+    -1.2,
+    4.8,
+    2.5
+   ],
+   "normal": [
+    -0.56,
+    0.81,
+    0.19
+   ],
+   "annulus_mm": [
+    5.7,
+    4.1
+   ]
   }
  }
 }
