@@ -4,15 +4,34 @@
   "3vv": 10.8,
   "3vt": 15.6
  },
+ "schematic": {
+  "fo_radius_mm": 2.99,
+  "tvalve": {
+   "annulus_diameter_mm": 9.0,
+   "contact_points": 274
+  },
+  "mvalve": {
+   "annulus_diameter_mm": 6.8,
+   "contact_points": 127
+  },
+  "pvalve": {
+   "annulus_diameter_mm": 6.2,
+   "contact_points": 90
+  },
+  "avalve": {
+   "annulus_diameter_mm": 4.9,
+   "contact_points": 89
+  }
+ },
  "structures": {
   "ra": {
    "label": 21,
-   "faces": 8970,
+   "faces": 8776,
    "volume_cm3": 3.25,
    "centroid": [
-    -8.9,
+    -9.0,
     -2.9,
-    5.0
+    5.1
    ]
   },
   "rv": {
@@ -27,12 +46,12 @@
   },
   "la": {
    "label": 19,
-   "faces": 5715,
+   "faces": 5509,
    "volume_cm3": 1.63,
    "centroid": [
-    0.6,
+    0.7,
     -0.3,
-    -6.5
+    -6.6
    ]
   },
   "lv": {
@@ -197,17 +216,17 @@
   },
   "myo": {
    "label": 101,
-   "faces": 25249,
-   "volume_cm3": 11.31,
+   "faces": 25112,
+   "volume_cm3": 11.32,
    "centroid": [
-    0.8,
+    0.7,
     -1.7,
     6.7
    ]
   },
   "ivs": {
    "label": 102,
-   "faces": 1735,
+   "faces": 1706,
    "volume_cm3": 0.93,
    "centroid": [
     3.2,
@@ -217,12 +236,62 @@
   },
   "ias": {
    "label": 103,
-   "faces": 3016,
-   "volume_cm3": 0.77,
+   "faces": 3182,
+   "volume_cm3": 0.72,
    "centroid": [
-    -5.3,
-    -0.7,
+    -5.2,
+    -0.8,
     -3.5
+   ]
+  },
+  "tvalve": {
+   "label": 200,
+   "faces": 1308,
+   "volume_cm3": 0.0,
+   "centroid": [
+    -5.8,
+    -2.5,
+    10.9
+   ]
+  },
+  "mvalve": {
+   "label": 201,
+   "faces": 1328,
+   "volume_cm3": 0.0,
+   "centroid": [
+    4.3,
+    -3.3,
+    -1.5
+   ]
+  },
+  "pvalve": {
+   "label": 202,
+   "faces": 1308,
+   "volume_cm3": 0.0,
+   "centroid": [
+    4.6,
+    10.2,
+    7.8
+   ]
+  },
+  "avalve": {
+   "label": 203,
+   "faces": 1308,
+   "volume_cm3": 0.0,
+   "centroid": [
+    -1.2,
+    4.9,
+    2.4
+   ]
+  },
+  "foflap": {
+   "label": 210,
+   "faces": 560,
+   "volume_cm3": 0.0,
+   "centroid": [
+    -3.2,
+    -1.3,
+    -4.2
    ]
   }
  }
