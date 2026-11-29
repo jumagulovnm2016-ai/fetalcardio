@@ -3,13 +3,32 @@
   "4cv": -0.9,
   "3vt": 15.9
  },
+ "schematic": {
+  "fo_radius_mm": 2.87,
+  "tvalve": {
+   "annulus_diameter_mm": 12.6,
+   "contact_points": 561
+  },
+  "mvalve": {
+   "annulus_diameter_mm": 5.3,
+   "contact_points": 82
+  },
+  "pvalve": {
+   "annulus_diameter_mm": 8.4,
+   "contact_points": 218
+  },
+  "avalve": {
+   "annulus_diameter_mm": 3.9,
+   "contact_points": 58
+  }
+ },
  "structures": {
   "ra": {
    "label": 21,
-   "faces": 10927,
+   "faces": 10769,
    "volume_cm3": 4.44,
    "centroid": [
-    -8.4,
+    -8.5,
     -2.8,
     5.5
    ]
@@ -26,12 +45,12 @@
   },
   "la": {
    "label": 19,
-   "faces": 4679,
+   "faces": 4441,
    "volume_cm3": 1.01,
    "centroid": [
-    0.7,
+    0.8,
     0.6,
-    -6.5
+    -6.6
    ]
   },
   "lv": {
@@ -192,6 +211,86 @@
     -3.9,
     17.5,
     -8.9
+   ]
+  },
+  "myo": {
+   "label": 101,
+   "faces": 25611,
+   "volume_cm3": 11.99,
+   "centroid": [
+    0.6,
+    -1.6,
+    7.5
+   ]
+  },
+  "ivs": {
+   "label": 102,
+   "faces": 1690,
+   "volume_cm3": 0.92,
+   "centroid": [
+    4.0,
+    0.5,
+    6.9
+   ]
+  },
+  "ias": {
+   "label": 103,
+   "faces": 2699,
+   "volume_cm3": 0.69,
+   "centroid": [
+    -3.9,
+    0.1,
+    -3.9
+   ]
+  },
+  "tvalve": {
+   "label": 200,
+   "faces": 1308,
+   "volume_cm3": 0.0,
+   "centroid": [
+    -5.0,
+    -2.8,
+    11.9
+   ]
+  },
+  "mvalve": {
+   "label": 201,
+   "faces": 1328,
+   "volume_cm3": 0.0,
+   "centroid": [
+    4.1,
+    -2.5,
+    -1.9
+   ]
+  },
+  "pvalve": {
+   "label": 202,
+   "faces": 1308,
+   "volume_cm3": 0.0,
+   "centroid": [
+    4.9,
+    11.9,
+    6.8
+   ]
+  },
+  "avalve": {
+   "label": 203,
+   "faces": 1308,
+   "volume_cm3": 0.0,
+   "centroid": [
+    -0.4,
+    5.4,
+    2.3
+   ]
+  },
+  "foflap": {
+   "label": 210,
+   "faces": 560,
+   "volume_cm3": 0.0,
+   "centroid": [
+    -1.8,
+    -0.5,
+    -4.6
    ]
   }
  }

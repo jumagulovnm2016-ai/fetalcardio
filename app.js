@@ -320,7 +320,7 @@
         </div>
         <div class="h3-stage" data-h3-canvas>
           <div class="h3-labels" data-h3-labels></div>
-          <div class="atlas-loading" data-h3-status>Загрузка 3D-модели (~1,5 МБ)…</div>
+          <div class="atlas-loading" data-h3-status>Загрузка 3D-модели (~2 МБ)…</div>
           <div class="h3-views" role="group" aria-label="Вид">
             ${[["front", "Спереди"], ["left", "Слева"], ["right", "Справа"], ["back", "Сзади"], ["top", "Сверху"]].map(([k, t]) => `<button class="btn ghost" type="button" data-h3view="${k}">${t}</button>`).join("")}
             <button class="btn ghost" type="button" data-h3labels="1" aria-pressed="true">Номера</button>

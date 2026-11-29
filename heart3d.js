@@ -71,14 +71,18 @@ class Viewer {
     found.forEach(o => {
       const k = o.name in this.byKey ? o.name : o.parent && o.parent.name in this.byKey ? o.parent.name : null;
       if (!k) return;
+      const wall = this.byKey[k].group === "walls";
       o.material = new THREE.MeshStandardMaterial({
-        color: new THREE.Color(this.byKey[k].color), roughness: .55, metalness: 0, side: THREE.FrontSide,
-        clippingPlanes: [this.clip], clipShadows: true
+        color: new THREE.Color(this.byKey[k].color), roughness: wall ? .7 : .55, metalness: 0, side: THREE.FrontSide,
+        clippingPlanes: [this.clip], clipShadows: true,
+        // стенка почти совпадает с поверхностью полостей: сдвиг глубины убирает мерцание на стыке
+        polygonOffset: wall, polygonOffsetFactor: wall ? 2 : 0, polygonOffsetUnits: wall ? 2 : 0
       });
       if (!o.geometry.attributes.normal) o.geometry.computeVertexNormals();
       // внутренняя сторона поверхности — темнее: на срезе полость читается как сечение
       const back = new THREE.Mesh(o.geometry, new THREE.MeshBasicMaterial({
-        color: new THREE.Color(this.byKey[k].color).multiplyScalar(.55), side: THREE.BackSide, clippingPlanes: [this.clip]
+        color: new THREE.Color(this.byKey[k].color).multiplyScalar(.55), side: THREE.BackSide, clippingPlanes: [this.clip],
+        polygonOffset: wall, polygonOffsetFactor: wall ? 2 : 0, polygonOffsetUnits: wall ? 2 : 0
       }));
       back.raycast = () => {};
       o.add(back); o.userData.back = back;
@@ -294,9 +298,11 @@ class Viewer {
     const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
     const X = x => W / 2 + (x - cx) * s, Y = z => Hh / 2 - (z - cz) * s;
     const fg = getComputedStyle(this.root).color;
-    for (const [k, segs] of Object.entries(this.slice)) {
-      const col = "#" + this.meshes[k].userData.base.getHexString();
-      g.strokeStyle = col; g.lineWidth = this.selected === k ? 3.2 : 2; g.globalAlpha = this.selected && this.selected !== k ? .3 : 1;
+    // стенки — первыми и тоньше: контуры полостей ложатся поверх внутреннего контура стенки
+    const order = Object.entries(this.slice).sort(([a], [b]) => (this.byKey[b].group === "walls") - (this.byKey[a].group === "walls"));
+    for (const [k, segs] of order) {
+      const col = "#" + this.meshes[k].userData.base.getHexString(), wall = this.byKey[k].group === "walls";
+      g.strokeStyle = col; g.lineWidth = this.selected === k ? 3.2 : wall ? 1.4 : 2.2; g.globalAlpha = this.selected && this.selected !== k ? .3 : 1;
       g.beginPath(); segs.forEach(([p, q]) => { g.moveTo(X(p[0]), Y(p[1])); g.lineTo(X(q[0]), Y(q[1])); }); g.stroke();
       const s3 = this.byKey[k];
       g.globalAlpha = 1; g.fillStyle = fg; g.font = "700 12px Inter, system-ui, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";

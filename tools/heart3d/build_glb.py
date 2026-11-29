@@ -58,6 +58,44 @@ CONTINUOUS = {
 }
 TRACHEA = 22
 
+# Миокард и перегородки — по МРТ-изображению атласа (t2w-atlas-<ATLAS>-06.nii.gz): на black-blood T2w полости
+# тёмные, миокард серый, лёгкие светлые. Ткань = воксели вне просветов, темнее порога, не дальше MYO_MAX_MM
+# от камер и связанные с ними. Перегородки — ткань, лежащая ближе MYO_MAX_MM к обеим камерам пары.
+# Яркость атласов в разных единицах, поэтому порог относительный: доля пути от медианы полостей камер
+# до медианы ткани в 6–8 мм от камер (лёгкие). У нормы (полости ~240, лёгкие ~1360) доля 0,68 даёт ~1000.
+MYO_MODELS = {"normal", "coa", "raa", "daa"}
+MYO_THR_FRAC = 0.68
+MYO_MAX_MM = 4.2
+MYO_KEYS = {1: ("myo", "#c48a7c"), 2: ("ivs", "#b0675c"), 3: ("ias", "#b0675c")}
+
+def myocardium(T, d, vox_mm):
+    ch = np.isin(d, [18, 19, 20, 21]); blood = d > 0
+    dist = ndimage.distance_transform_edt(~ch) * vox_mm
+    lo = np.median(T[ch]); hi = np.median(T[(dist > 6) & (dist <= 8) & ~blood])
+    thr = lo + MYO_THR_FRAC * (hi - lo)
+    m = (dist <= MYO_MAX_MM) & ~blood & (T < thr)
+    lab, _ = ndimage.label(m | ch)
+    m &= np.isin(lab, np.unique(lab[ch]))
+    m = ndimage.binary_closing(m | ch, iterations=2) & ~blood
+    m = ndimage.binary_opening(m, iterations=1)
+    m = ndimage.binary_fill_holes(m | ch) & ~blood
+    dd = {l: ndimage.distance_transform_edt(d != l) * vox_mm for l in (18, 19, 20, 21)}
+    out = np.zeros(d.shape, np.int16); out[m] = 1
+    out[m & (dd[18] < MYO_MAX_MM) & (dd[20] < MYO_MAX_MM)] = 2      # МЖП: между ЛЖ и ПЖ
+    out[m & (dd[19] < MYO_MAX_MM) & (dd[21] < MYO_MAX_MM)] = 3      # МПП: между ЛП и ПП
+    return out, dd
+
+def label_wall_faces(mesh, dd, A, M, center):
+    """Грань стенки → МЖП / МПП, если её центр ближе MYO_MAX_MM (+1 воксель) к обеим камерам пары, иначе миокард."""
+    Minv = np.linalg.inv(M); Ainv = np.linalg.inv(A)
+    ijk = np.rint(((mesh.triangles_center + center) @ Minv.T) @ Ainv[:3, :3].T + Ainv[:3, 3]).astype(int)
+    ijk = tuple(np.clip(ijk, 0, np.array(dd[18].shape) - 1).T)
+    lim = MYO_MAX_MM + 0.6
+    lab = np.ones(len(mesh.faces), np.int16)
+    lab[(dd[18][ijk] < lim) & (dd[20][ijk] < lim)] = 2
+    lab[(dd[19][ijk] < lim) & (dd[21][ijk] < lim)] = 3
+    return lab
+
 def separate(d, keep):
     """Обнуляет воксели касания несвязанных меток (у большей по объёму метки)."""
     d = d.copy()
@@ -74,10 +112,10 @@ def separate(d, keep):
             x[bad] = 0
     return d
 
-def surface(mask, A, M, center, faces):
+def surface(mask, A, M, center, faces, level=0.45):
     """Маска → сглаженная замкнутая поверхность в осях модели (мм)."""
     pad = np.pad(mask, 3).astype(np.float32)
-    v, f, _, _ = measure.marching_cubes(ndimage.gaussian_filter(pad, 0.9), 0.45)
+    v, f, _, _ = measure.marching_cubes(ndimage.gaussian_filter(pad, 0.9), level)
     vox = v - 3
     mesh = trimesh.Trimesh((vox @ A[:3, :3].T + A[:3, 3]) @ M.T - center, f[:, ::-1], process=True)
     trimesh.smoothing.filter_taubin(mesh, iterations=15)
@@ -86,7 +124,124 @@ def surface(mask, A, M, center, faces):
     mesh.fix_normals()
     return mesh
 
-def main(path, out_glb, out_json, extra=None, planes_k=None):
+def label_faces(mesh, vol, A, M, center):
+    """Каждой грани — метка ближайшего ненулевого вокселя vol; затем сглаживание границ (большинство соседей)."""
+    _, idx = ndimage.distance_transform_edt(vol == 0, return_indices=True)
+    Minv = np.linalg.inv(M); Ainv = np.linalg.inv(A)
+    cen = (mesh.triangles_center + center) @ Minv.T
+    ijk = np.rint(cen @ Ainv[:3, :3].T + Ainv[:3, 3]).astype(int)
+    ijk = np.clip(ijk, 0, np.array(vol.shape) - 1)
+    flab = vol[tuple(idx[:, ijk[:, 0], ijk[:, 1], ijk[:, 2]])]
+    adj = mesh.face_adjacency
+    for _ in range(2):
+        nb = [[] for _ in range(len(flab))]
+        for a, b in adj: nb[a].append(flab[b]); nb[b].append(flab[a])
+        new = flab.copy()
+        for i, n in enumerate(nb):
+            if len(n) >= 2 and n.count(n[0]) == len(n) and n[0] != flab[i]: new[i] = n[0]
+        flab = new
+    return flab
+
+def face_part(mesh, flab, lid):
+    """Грани с меткой lid как отдельная сетка; нормали — от общей поверхности (без ступенек освещения на стыках)."""
+    fi = np.where(flab == lid)[0]
+    if not len(fi): raise SystemExit(f"метка {lid} не получила граней")
+    used = np.unique(mesh.faces[fi])
+    remap = np.full(len(mesh.vertices), -1); remap[used] = np.arange(len(used))
+    return trimesh.Trimesh(mesh.vertices[used], remap[mesh.faces[fi]], vertex_normals=mesh.vertex_normals[used], process=False)
+
+# ---------- Схематичные клапаны и овальное окно ----------
+# Клапанов на МРТ «чёрная кровь» не видно. Положение и размер кольца берутся из разметки: стык двух меток
+# (например ПП и ПЖ) — плоскость кольца (главные оси точек стыка), радиус = 2·√(средняя дисперсия в плоскости).
+# Створки — условные секторы диска (закрытый клапан), число створок по анатомии; ориентация комиссур условная.
+VALVES = [  # (ключ, метка выше по току, метка ниже по току, число створок, цвет)
+    ("tvalve", 21, 20, 3, "#efe3c2"), ("mvalve", 19, 18, 2, "#efe3c2"),
+    ("pvalve", 20, 8, 3, "#efe3c2"), ("avalve", 18, 5, 3, "#efe3c2"),
+]
+FO_KEY, FO_COLOR = "foflap", "#efe3c2"
+FO_HOLE_FRAC = 0.3      # радиус отверстия — доля радиуса МПП (условно)
+
+def plane_fit(pts):
+    c = pts.mean(0); w, v = np.linalg.eigh(np.cov((pts - c).T))
+    return c, v[:, 0], v[:, 1], v[:, 2], 2 * np.sqrt(max((w[1] + w[2]) / 2, 1e-6))
+
+def contact_points(d, p, q, A, M, center):
+    pts = []
+    for ax in range(3):
+        a = np.moveaxis(d, ax, 0)
+        for x, y in [(a[:-1], a[1:]), (a[1:], a[:-1])]:
+            idx = np.argwhere((x == p) & (y == q)).astype(float)
+            if not len(idx): continue
+            idx[:, 0] += .5                                   # середина между соседними вокселями
+            idx = np.insert(np.delete(idx, 0, 1), ax, idx[:, 0], 1)
+            pts.append(idx)
+    if not pts: return None
+    v = np.vstack(pts)
+    return (v @ A[:3, :3].T + A[:3, 3]) @ M.T - center
+
+def disk_valve(c, n, e1, e2, R, leaflets, dome=0.15, thick=0.35, gap_deg=5, ring=True):
+    """Закрытый клапан: n — направление тока; створки — секторы диска с куполом против тока + кольцо."""
+    parts = []
+    seg = 28 // leaflets * leaflets
+    for k in range(leaflets):
+        a0 = 2 * np.pi * k / leaflets + np.radians(gap_deg) / 2
+        a1 = 2 * np.pi * (k + 1) / leaflets - np.radians(gap_deg) / 2
+        rs = np.linspace(0, .94 * R, 6)[1:]; ang = np.linspace(a0, a1, max(4, seg // leaflets))
+        top = [c - n * dome * R]
+        for r in rs:
+            for t in ang:
+                top.append(c + r * (np.cos(t) * e1 + np.sin(t) * e2) - n * dome * R * (1 - (r / R) ** 2))
+        top = np.array(top); bot = top + n * thick
+        na = len(ang); F = []
+        def vid(ri, ai): return 1 + ri * na + ai
+        for ai in range(na - 1): F.append([0, vid(0, ai), vid(0, ai + 1)])
+        for ri in range(len(rs) - 1):
+            for ai in range(na - 1):
+                a_, b_, c_, d_ = vid(ri, ai), vid(ri, ai + 1), vid(ri + 1, ai), vid(ri + 1, ai + 1)
+                F += [[a_, c_, b_], [b_, c_, d_]]
+        F = np.array(F); nv = len(top)
+        V = np.vstack([top, bot]); F2 = np.vstack([F, F[:, ::-1] + nv])
+        # боковые стенки по контуру сектора
+        rim = [0] + [vid(ri, 0) for ri in range(len(rs))] + [vid(len(rs) - 1, ai) for ai in range(1, na)] + [vid(ri, na - 1) for ri in range(len(rs) - 2, -1, -1)] + [0]
+        side = []
+        for u, w in zip(rim[:-1], rim[1:]):
+            side += [[u, w, w + nv], [u, w + nv, u + nv]]
+        parts.append(trimesh.Trimesh(V, np.vstack([F2, side]), process=True))
+    if ring:
+        t = np.linspace(0, 2 * np.pi, 48, endpoint=False); ph = np.linspace(0, 2 * np.pi, 8, endpoint=False)
+        rr = 0.3
+        V = []
+        for ti in t:
+            radial = np.cos(ti) * e1 + np.sin(ti) * e2
+            for pi in ph:
+                V.append(c + (R + rr * np.cos(pi)) * radial + rr * np.sin(pi) * n)
+        V = np.array(V); F = []
+        for i in range(len(t)):
+            for j in range(len(ph)):
+                a_ = i * len(ph) + j; b_ = i * len(ph) + (j + 1) % len(ph)
+                c_ = ((i + 1) % len(t)) * len(ph) + j; d_ = ((i + 1) % len(t)) * len(ph) + (j + 1) % len(ph)
+                F += [[a_, c_, b_], [b_, c_, d_]]
+        parts.append(trimesh.Trimesh(V, np.array(F), process=True))
+    m = trimesh.util.concatenate(parts); m.fix_normals()
+    return m
+
+def foramen_ovale(wl, d, A, M, center, vox_mm):
+    """Схематичное овальное окно: отверстие в центре МПП (воксели стенки → кровь ближайшего предсердия) и клапан со стороны ЛП."""
+    ias = np.argwhere(wl == 3)
+    if len(ias) < 20: return None
+    pts = (ias @ A[:3, :3].T + A[:3, 3]) @ M.T - center
+    c, n, e1, e2, R = plane_fit(pts)
+    ra = (np.argwhere(d == 21).mean(0) @ A[:3, :3].T + A[:3, 3]) @ M.T - center
+    la = (np.argwhere(d == 19).mean(0) @ A[:3, :3].T + A[:3, 3]) @ M.T - center
+    if np.dot(la - ra, n) < 0: n = -n                         # нормаль от ПП к ЛП
+    r = FO_HOLE_FRAC * R
+    world = (np.argwhere(wl > 0) @ A[:3, :3].T + A[:3, 3]) @ M.T - center
+    rel = world - c; inplane = rel - np.outer(rel @ n, n)
+    hole = (np.linalg.norm(inplane, axis=1) < r) & (np.abs(rel @ n) < 3)
+    hv = np.argwhere(wl > 0)[hole]
+    return {"c": c, "n": n, "e1": e1, "e2": e2, "r": r, "voxels": hv}
+
+def main(path, out_glb, out_json, extra=None, planes_k=None, myo_img=None):
     labels = {**LABELS, **(extra or {})}
     img = nib.load(path)
     d = np.asarray(img.dataobj).astype(np.int16)
@@ -98,53 +253,66 @@ def main(path, out_glb, out_json, extra=None, planes_k=None):
     present = set(np.unique(d).tolist()) - {0}
     if present != set(labels):
         raise SystemExit(f"метки атласа {sorted(present)} не совпадают со списком {sorted(labels)}")
+    vox_mm = float(img.header.get_zooms()[0])
     vox_cm3 = float(np.prod(img.header.get_zooms()[:3])) / 1000
+    info = {}
 
-    blood = separate(np.where(d == TRACHEA, 0, d), CONTINUOUS)
+    wl = fo = None; blood_src = np.where(d == TRACHEA, 0, d); cont = set(CONTINUOUS)
+    if myo_img is not None:
+        T = np.asarray(nib.load(myo_img).dataobj).astype(float)
+        if T.shape != d.shape or not np.allclose(nib.load(myo_img).affine, A): raise SystemExit("изображение атласа не совпадает с разметкой")
+        wl, dd = myocardium(T, d, vox_mm)
+        fo = foramen_ovale(wl, d, A, M, center, vox_mm)
+        if fo is not None:
+            # отверстие: воксели стенки в окне становятся кровью ближайшего предсердия; ПП–ЛП сообщаются только здесь
+            hv = tuple(fo["voxels"].T); wl[hv] = 0
+            near = np.where(dd[21][hv] <= dd[19][hv], 21, 19)
+            blood_src = blood_src.copy(); blood_src[hv] = near
+            cont.add(frozenset((19, 21)))
+            info["fo_radius_mm"] = round(float(fo["r"]), 2)
+
+    blood = separate(blood_src, cont)
     pool = surface(blood > 0, A, M, center, 70000)
-    # каждой грани — метка ближайшего вокселя исходной разметки
-    _, idx = ndimage.distance_transform_edt(blood == 0, return_indices=True)
-    Minv = np.linalg.inv(M); Ainv = np.linalg.inv(A)
-    cen = (pool.triangles_center + center) @ Minv.T
-    ijk = np.rint(cen @ Ainv[:3, :3].T + Ainv[:3, 3]).astype(int)
-    ijk = np.clip(ijk, 0, np.array(d.shape) - 1)
-    near = tuple(idx[:, ijk[:, 0], ijk[:, 1], ijk[:, 2]])
-    flab = blood[near]
-    # сглаживание границ сегментов: метка грани = большинство среди соседей (2 прохода)
-    adj = pool.face_adjacency
-    for _ in range(2):
-        nb = [[] for _ in range(len(flab))]
-        for a, b in adj: nb[a].append(flab[b]); nb[b].append(flab[a])
-        new = flab.copy()
-        for i, n in enumerate(nb):
-            if len(n) >= 2 and n.count(n[0]) == len(n) and n[0] != flab[i]: new[i] = n[0]
-        flab = new
-    normals = pool.vertex_normals.copy()
+    flab = label_faces(pool, blood, A, M, center)
 
     scene = trimesh.Scene(); stats = {}
-    for lid, (key, color) in labels.items():
-        if lid == TRACHEA:
-            part = surface(d == TRACHEA, A, M, center, 2500)
-        else:
-            fi = np.where(flab == lid)[0]
-            if not len(fi): raise SystemExit(f"метка {lid} не получила граней")
-            part = pool.submesh([fi], append=True, repair=False)
-            used = np.unique(pool.faces[fi])
-            # нормали — от общей поверхности, чтобы на стыках не было ступеньки освещения
-            remap = {int(o): n for n, o in enumerate(used)}
-            part = trimesh.Trimesh(pool.vertices[used], np.vectorize(remap.get)(pool.faces[fi]),
-                                   vertex_normals=normals[used], process=False)
+    def add(part, key, color, lid, volume_vox):
         rgb = trimesh.visual.color.hex_to_rgba(color)
         part.visual = trimesh.visual.TextureVisuals(material=trimesh.visual.material.PBRMaterial(
             baseColorFactor=rgb, metallicFactor=0.0, roughnessFactor=0.55, name=key))
         scene.add_geometry(part, node_name=key, geom_name=key)
-        stats[key] = {"label": lid, "faces": int(len(part.faces)),
-                      "volume_cm3": round(float((d == lid).sum()) * vox_cm3, 2),
+        stats[key] = {"label": lid, "faces": int(len(part.faces)), "volume_cm3": round(float(volume_vox) * vox_cm3, 2),
                       "centroid": [round(float(x), 1) for x in part.vertices.mean(0)]}
+    for lid, (key, color) in labels.items():
+        if lid == TRACHEA:
+            part = surface(d == TRACHEA, A, M, center, 2500)
+        else:
+            part = face_part(pool, flab, lid)
+        add(part, key, color, lid, (d == lid).sum())
+    if wl is not None:
+        # уровень 0,55: поверхность миокарда чуть отступает от поверхности полостей — без мерцания на стыке
+        wall = surface(wl > 0, A, M, center, 30000, level=0.55)
+        wlab = label_wall_faces(wall, dd, A, M, center)
+        for wid, (key, color) in MYO_KEYS.items():
+            add(face_part(wall, wlab, wid), key, color, 100 + wid, (wl == wid).sum())
+        # схематичные клапаны по стыкам меток
+        for vi, (key, up, down, nl, color) in enumerate(VALVES):
+            pts = contact_points(d, up, down, A, M, center)
+            if pts is None or len(pts) < 10: raise SystemExit(f"нет стыка меток {up}/{down} для {key}")
+            c, n, e1, e2, R = plane_fit(pts)
+            cu = (np.argwhere(d == up).mean(0) @ A[:3, :3].T + A[:3, 3]) @ M.T - center
+            if np.dot(c - cu, n) < 0: n = -n                   # нормаль — по току крови
+            add(disk_valve(c, n, e1, e2, R, nl), key, color, 200 + vi, 0)
+            info[key] = {"annulus_diameter_mm": round(float(2 * R), 1), "contact_points": int(len(pts))}
+        if fo is not None:
+            # клапан овального окна (первичная перегородка) — со стороны ЛП, купол в ЛП
+            flap = disk_valve(fo["c"] + fo["n"] * 1.2, -fo["n"], fo["e1"], fo["e2"], fo["r"] * 1.35, 1,
+                              dome=0.25, thick=0.3, gap_deg=0, ring=False)
+            add(flap, FO_KEY, FO_COLOR, 210, 0)
     scene.export(out_glb, include_normals=True)
     planes = {k: round(float((A[2, 2] * kk + A[2, 3]) - center[1]), 2) for k, kk in planes_k.items()}
-    json.dump({"planesY": planes, "structures": stats}, open(out_json, "w"), ensure_ascii=False, indent=1)
-    print(out_glb, sum(s["faces"] for s in stats.values()), "faces", planes)
+    json.dump({"planesY": planes, "schematic": info, "structures": stats}, open(out_json, "w"), ensure_ascii=False, indent=1)
+    print(out_glb, sum(s["faces"] for s in stats.values()), "faces", planes, info)
 
 if __name__ == "__main__":
     import os
@@ -152,4 +320,5 @@ if __name__ == "__main__":
     for mid in sys.argv[2:] or list(ATLASES):
         name, extra = ATLASES[mid]
         main(os.path.join(folder, f"t2w-heart-labels-{name}-06.nii.gz"), f"models/heart-{mid}.glb",
-             f"tools/heart3d/build-info-{mid}.json", extra, PLANES_K[mid])
+             f"tools/heart3d/build-info-{mid}.json", extra, PLANES_K[mid],
+             os.path.join(folder, f"t2w-atlas-{name}-06.nii.gz") if mid in MYO_MODELS else None)
