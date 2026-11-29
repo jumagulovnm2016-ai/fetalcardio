@@ -58,6 +58,41 @@ CONTINUOUS = {
 }
 TRACHEA = 22
 
+# Миокард и перегородки — по МРТ-изображению атласа (t2w-atlas-<ATLAS>-06.nii.gz): на black-blood T2w полости
+# тёмные, миокард серый, лёгкие светлые. Ткань = воксели вне просветов, темнее порога, не дальше MYO_MAX_MM
+# от камер и связанные с ними. Перегородки — ткань, лежащая ближе MYO_MAX_MM к обеим камерам пары.
+# Пороги подобраны по профилю интенсивности атласа нормы: полости ~300, ткань у камер 400–800, лёгкие > 1000.
+MYO_MODELS = {"normal"}
+MYO_THR = 1000.0
+MYO_MAX_MM = 4.2
+MYO_KEYS = {1: ("myo", "#c48a7c"), 2: ("ivs", "#b0675c"), 3: ("ias", "#b0675c")}
+
+def myocardium(T, d, vox_mm):
+    ch = np.isin(d, [18, 19, 20, 21]); blood = d > 0
+    dist = ndimage.distance_transform_edt(~ch) * vox_mm
+    m = (dist <= MYO_MAX_MM) & ~blood & (T < MYO_THR)
+    lab, _ = ndimage.label(m | ch)
+    m &= np.isin(lab, np.unique(lab[ch]))
+    m = ndimage.binary_closing(m | ch, iterations=2) & ~blood
+    m = ndimage.binary_opening(m, iterations=1)
+    m = ndimage.binary_fill_holes(m | ch) & ~blood
+    dd = {l: ndimage.distance_transform_edt(d != l) * vox_mm for l in (18, 19, 20, 21)}
+    out = np.zeros(d.shape, np.int16); out[m] = 1
+    out[m & (dd[18] < MYO_MAX_MM) & (dd[20] < MYO_MAX_MM)] = 2      # МЖП: между ЛЖ и ПЖ
+    out[m & (dd[19] < MYO_MAX_MM) & (dd[21] < MYO_MAX_MM)] = 3      # МПП: между ЛП и ПП
+    return out, dd
+
+def label_wall_faces(mesh, dd, A, M, center):
+    """Грань стенки → МЖП / МПП, если её центр ближе MYO_MAX_MM (+1 воксель) к обеим камерам пары, иначе миокард."""
+    Minv = np.linalg.inv(M); Ainv = np.linalg.inv(A)
+    ijk = np.rint(((mesh.triangles_center + center) @ Minv.T) @ Ainv[:3, :3].T + Ainv[:3, 3]).astype(int)
+    ijk = tuple(np.clip(ijk, 0, np.array(dd[18].shape) - 1).T)
+    lim = MYO_MAX_MM + 0.6
+    lab = np.ones(len(mesh.faces), np.int16)
+    lab[(dd[18][ijk] < lim) & (dd[20][ijk] < lim)] = 2
+    lab[(dd[19][ijk] < lim) & (dd[21][ijk] < lim)] = 3
+    return lab
+
 def separate(d, keep):
     """Обнуляет воксели касания несвязанных меток (у большей по объёму метки)."""
     d = d.copy()
@@ -74,10 +109,10 @@ def separate(d, keep):
             x[bad] = 0
     return d
 
-def surface(mask, A, M, center, faces):
+def surface(mask, A, M, center, faces, level=0.45):
     """Маска → сглаженная замкнутая поверхность в осях модели (мм)."""
     pad = np.pad(mask, 3).astype(np.float32)
-    v, f, _, _ = measure.marching_cubes(ndimage.gaussian_filter(pad, 0.9), 0.45)
+    v, f, _, _ = measure.marching_cubes(ndimage.gaussian_filter(pad, 0.9), level)
     vox = v - 3
     mesh = trimesh.Trimesh((vox @ A[:3, :3].T + A[:3, 3]) @ M.T - center, f[:, ::-1], process=True)
     trimesh.smoothing.filter_taubin(mesh, iterations=15)
@@ -86,7 +121,33 @@ def surface(mask, A, M, center, faces):
     mesh.fix_normals()
     return mesh
 
-def main(path, out_glb, out_json, extra=None, planes_k=None):
+def label_faces(mesh, vol, A, M, center):
+    """Каждой грани — метка ближайшего ненулевого вокселя vol; затем сглаживание границ (большинство соседей)."""
+    _, idx = ndimage.distance_transform_edt(vol == 0, return_indices=True)
+    Minv = np.linalg.inv(M); Ainv = np.linalg.inv(A)
+    cen = (mesh.triangles_center + center) @ Minv.T
+    ijk = np.rint(cen @ Ainv[:3, :3].T + Ainv[:3, 3]).astype(int)
+    ijk = np.clip(ijk, 0, np.array(vol.shape) - 1)
+    flab = vol[tuple(idx[:, ijk[:, 0], ijk[:, 1], ijk[:, 2]])]
+    adj = mesh.face_adjacency
+    for _ in range(2):
+        nb = [[] for _ in range(len(flab))]
+        for a, b in adj: nb[a].append(flab[b]); nb[b].append(flab[a])
+        new = flab.copy()
+        for i, n in enumerate(nb):
+            if len(n) >= 2 and n.count(n[0]) == len(n) and n[0] != flab[i]: new[i] = n[0]
+        flab = new
+    return flab
+
+def face_part(mesh, flab, lid):
+    """Грани с меткой lid как отдельная сетка; нормали — от общей поверхности (без ступенек освещения на стыках)."""
+    fi = np.where(flab == lid)[0]
+    if not len(fi): raise SystemExit(f"метка {lid} не получила граней")
+    used = np.unique(mesh.faces[fi])
+    remap = np.full(len(mesh.vertices), -1); remap[used] = np.arange(len(used))
+    return trimesh.Trimesh(mesh.vertices[used], remap[mesh.faces[fi]], vertex_normals=mesh.vertex_normals[used], process=False)
+
+def main(path, out_glb, out_json, extra=None, planes_k=None, myo_img=None):
     labels = {**LABELS, **(extra or {})}
     img = nib.load(path)
     d = np.asarray(img.dataobj).astype(np.int16)
@@ -102,45 +163,31 @@ def main(path, out_glb, out_json, extra=None, planes_k=None):
 
     blood = separate(np.where(d == TRACHEA, 0, d), CONTINUOUS)
     pool = surface(blood > 0, A, M, center, 70000)
-    # каждой грани — метка ближайшего вокселя исходной разметки
-    _, idx = ndimage.distance_transform_edt(blood == 0, return_indices=True)
-    Minv = np.linalg.inv(M); Ainv = np.linalg.inv(A)
-    cen = (pool.triangles_center + center) @ Minv.T
-    ijk = np.rint(cen @ Ainv[:3, :3].T + Ainv[:3, 3]).astype(int)
-    ijk = np.clip(ijk, 0, np.array(d.shape) - 1)
-    near = tuple(idx[:, ijk[:, 0], ijk[:, 1], ijk[:, 2]])
-    flab = blood[near]
-    # сглаживание границ сегментов: метка грани = большинство среди соседей (2 прохода)
-    adj = pool.face_adjacency
-    for _ in range(2):
-        nb = [[] for _ in range(len(flab))]
-        for a, b in adj: nb[a].append(flab[b]); nb[b].append(flab[a])
-        new = flab.copy()
-        for i, n in enumerate(nb):
-            if len(n) >= 2 and n.count(n[0]) == len(n) and n[0] != flab[i]: new[i] = n[0]
-        flab = new
-    normals = pool.vertex_normals.copy()
+    flab = label_faces(pool, blood, A, M, center)
 
     scene = trimesh.Scene(); stats = {}
-    for lid, (key, color) in labels.items():
-        if lid == TRACHEA:
-            part = surface(d == TRACHEA, A, M, center, 2500)
-        else:
-            fi = np.where(flab == lid)[0]
-            if not len(fi): raise SystemExit(f"метка {lid} не получила граней")
-            part = pool.submesh([fi], append=True, repair=False)
-            used = np.unique(pool.faces[fi])
-            # нормали — от общей поверхности, чтобы на стыках не было ступеньки освещения
-            remap = {int(o): n for n, o in enumerate(used)}
-            part = trimesh.Trimesh(pool.vertices[used], np.vectorize(remap.get)(pool.faces[fi]),
-                                   vertex_normals=normals[used], process=False)
+    def add(part, key, color, lid, volume_vox):
         rgb = trimesh.visual.color.hex_to_rgba(color)
         part.visual = trimesh.visual.TextureVisuals(material=trimesh.visual.material.PBRMaterial(
             baseColorFactor=rgb, metallicFactor=0.0, roughnessFactor=0.55, name=key))
         scene.add_geometry(part, node_name=key, geom_name=key)
-        stats[key] = {"label": lid, "faces": int(len(part.faces)),
-                      "volume_cm3": round(float((d == lid).sum()) * vox_cm3, 2),
+        stats[key] = {"label": lid, "faces": int(len(part.faces)), "volume_cm3": round(float(volume_vox) * vox_cm3, 2),
                       "centroid": [round(float(x), 1) for x in part.vertices.mean(0)]}
+    for lid, (key, color) in labels.items():
+        if lid == TRACHEA:
+            part = surface(d == TRACHEA, A, M, center, 2500)
+        else:
+            part = face_part(pool, flab, lid)
+        add(part, key, color, lid, (d == lid).sum())
+    if myo_img is not None:
+        T = np.asarray(nib.load(myo_img).dataobj).astype(float)
+        if T.shape != d.shape or not np.allclose(nib.load(myo_img).affine, A): raise SystemExit("изображение атласа не совпадает с разметкой")
+        wl, dd = myocardium(T, d, float(img.header.get_zooms()[0]))
+        # уровень 0,55: поверхность миокарда чуть отступает от поверхности полостей — без мерцания на стыке
+        wall = surface(wl > 0, A, M, center, 30000, level=0.55)
+        wlab = label_wall_faces(wall, dd, A, M, center)
+        for wid, (key, color) in MYO_KEYS.items():
+            add(face_part(wall, wlab, wid), key, color, 100 + wid, (wl == wid).sum())
     scene.export(out_glb, include_normals=True)
     planes = {k: round(float((A[2, 2] * kk + A[2, 3]) - center[1]), 2) for k, kk in planes_k.items()}
     json.dump({"planesY": planes, "structures": stats}, open(out_json, "w"), ensure_ascii=False, indent=1)
@@ -152,4 +199,5 @@ if __name__ == "__main__":
     for mid in sys.argv[2:] or list(ATLASES):
         name, extra = ATLASES[mid]
         main(os.path.join(folder, f"t2w-heart-labels-{name}-06.nii.gz"), f"models/heart-{mid}.glb",
-             f"tools/heart3d/build-info-{mid}.json", extra, PLANES_K[mid])
+             f"tools/heart3d/build-info-{mid}.json", extra, PLANES_K[mid],
+             os.path.join(folder, f"t2w-atlas-{name}-06.nii.gz") if mid in MYO_MODELS else None)
