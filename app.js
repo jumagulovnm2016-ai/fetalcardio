@@ -326,6 +326,13 @@
             <button class="btn ghost" type="button" data-h3labels="1" aria-pressed="true">Номера</button>
           </div>
         </div>
+        <div class="h3-anim">
+          <button class="btn" type="button" data-h3anim aria-pressed="false">▶ Сердцебиение и кровоток</button>
+          <button class="btn ghost" type="button" data-h3tempo="slow" hidden>Темп: замедленно</button>
+          <p class="small muted" data-h3animnote hidden><span class="dot blue"></span> кровь из ВПВ: ПП → ПЖ → лёгочный ствол → проток → нисходящая аорта ·
+            <span class="dot red"></span> кровь из НПВ: ПП → овальное окно → ЛП → ЛЖ → аорта ·
+            <span class="dot pink"></span> лёгочные вены → ЛП. Схема: сокращение камер и пути потоков условные, пропорции потоков не показаны; срез ниже — неподвижный.</p>
+        </div>
         <div class="h3-info small" data-h3-info><span class="muted">Нажмите на структуру или номер — появится название.</span></div>
         <figure class="h3-slice" data-h3-slicebox hidden>
           <canvas data-h3-slice></canvas>
@@ -546,6 +553,21 @@
     if (t.dataset.h3pick) { h3 && h3.select(t.dataset.h3pick); }
     else if (t.dataset.h3plane !== undefined) setH3Plane(t.dataset.h3plane);
     else if (t.dataset.h3view) { h3 && h3.view(t.dataset.h3view); }
+    else if (t.dataset.h3anim !== undefined) {
+      const on = t.getAttribute("aria-pressed") !== "true";
+      if (!h3) return;
+      t.disabled = true;
+      h3.setAnimation(on).then(ok => {
+        t.disabled = false; if (!ok) return;
+        t.setAttribute("aria-pressed", on); t.textContent = on ? "■ Остановить" : "▶ Сердцебиение и кровоток";
+        document.querySelectorAll("[data-h3tempo], [data-h3animnote]").forEach(x => x.hidden = !on);
+      });
+    }
+    else if (t.dataset.h3tempo) {
+      const real = t.dataset.h3tempo === "slow";
+      t.dataset.h3tempo = real ? "real" : "slow"; t.textContent = real ? "Темп: реальный (140/мин)" : "Темп: замедленно";
+      h3 && h3.setAnimation(true, real ? "real" : "slow");
+    }
     else if (t.dataset.h3labels) {
       const on = t.getAttribute("aria-pressed") !== "true"; t.setAttribute("aria-pressed", on);
       if (h3) { h3.setLabels(on); h3.drawSlice(); }

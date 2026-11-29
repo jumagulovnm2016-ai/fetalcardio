@@ -241,6 +241,73 @@ def foramen_ovale(wl, d, A, M, center, vox_mm):
     hv = np.argwhere(wl > 0)[hole]
     return {"c": c, "n": n, "e1": e1, "e2": e2, "r": r, "voxels": hv}
 
+# ---------- Кровоток плода для анимации (схема) ----------
+# Осевые линии — кратчайшие пути внутри просвета (стоимость шага растёт у стенки, путь держится середины),
+# через центры клапанов и овального окна. Маршруты — классическая схема кровообращения плода:
+# «venous»: ВПВ → ПП → ТК → ПЖ → КЛА → ЛС → проток → нисходящая аорта (+ ветви ЛА);
+# «ovale»: НПВ → ПП → овальное окно → ЛП → МК → ЛЖ → АК → дуга (+ ветви дуги) → нисходящая аорта;
+# «pulm»: лёгочные вены → ЛП. Пропорции потоков не моделируются.
+from skimage.graph import route_through_array
+
+def flow_paths(blood, d, fo, A, M, center, labels, valve_c):
+    lab_of = {key: lid for lid, (key, _) in labels.items()}
+    edt = ndimage.distance_transform_edt(blood > 0)
+    box = np.argwhere(blood > 0); lo = np.maximum(box.min(0) - 2, 0); hi = box.max(0) + 3
+    sl = tuple(slice(a, b) for a, b in zip(lo, hi))
+    cost = np.where(blood[sl] > 0, 1.0 / (edt[sl] + 0.3) ** 2, 1e6)
+    Minv = np.linalg.inv(M); Ainv = np.linalg.inv(A)
+    def to_vox(p):
+        v = np.rint(((p + center) @ Minv.T) @ Ainv[:3, :3].T + Ainv[:3, 3]).astype(int)
+        # ближайший воксель просвета с максимальной глубиной в окрестности 2 вокселей
+        best, bd = None, -1
+        for dx in range(-2, 3):
+            for dy in range(-2, 3):
+                for dz in range(-2, 3):
+                    q = v + (dx, dy, dz)
+                    if blood[tuple(q)] > 0 and edt[tuple(q)] > bd: best, bd = q, edt[tuple(q)]
+        return best if best is not None else v
+    def deep(key, pick):
+        """Точка метки: самая верхняя/нижняя/дальняя среди глубоких вокселей (не у стенки)."""
+        pts = np.argwhere(blood == lab_of[key])
+        dep = edt[tuple(pts.T)]; pts = pts[dep >= max(1.0, np.percentile(dep, 50))]
+        w = (pts @ A[:3, :3].T + A[:3, 3]) @ M.T - center
+        return pts[pick(w)]
+    top = lambda w: np.argmax(w[:, 1]); bottom = lambda w: np.argmin(w[:, 1])
+    def far_from(c):
+        return lambda w: np.argmax(np.linalg.norm(w - c, axis=1))
+    def route(points):
+        out = []
+        for a, b in zip(points[:-1], points[1:]):
+            idx, _ = route_through_array(cost, tuple(np.asarray(a) - lo), tuple(np.asarray(b) - lo), fully_connected=True, geometric=True)
+            seg = np.array(idx) + lo
+            out.append(seg if not out else seg[1:])
+        v = np.vstack(out).astype(float)
+        w = (v @ A[:3, :3].T + A[:3, 3]) @ M.T - center
+        # сглаживание и прореживание (~1 мм)
+        k = 5; pad = np.vstack([np.repeat(w[:1], k, 0), w, np.repeat(w[-1:], k, 0)])
+        w = np.array([pad[i:i + 2 * k + 1].mean(0) for i in range(len(w))])
+        keep = [0]
+        for i in range(1, len(w)):
+            if np.linalg.norm(w[i] - w[keep[-1]]) >= 1.0: keep.append(i)
+        if keep[-1] != len(w) - 1: keep.append(len(w) - 1)
+        return np.round(w[keep], 2).tolist()
+    V = lambda key: to_vox(valve_c[key])
+    mpa_c = (np.argwhere(d == lab_of["mpa"]).mean(0) @ A[:3, :3].T + A[:3, 3]) @ M.T - center
+    paths = []
+    svc, ivc = deep("svc", top), deep("ivc", bottom)
+    dao_end = deep("dao", bottom)
+    duct = deep("duct", lambda w: np.argmax(w[:, 1]))
+    paths.append({"kind": "venous", "pts": route([svc, V("tvalve"), V("pvalve"), duct, dao_end])})
+    for br in ("rpa", "lpa"):
+        paths.append({"kind": "venous", "pts": route([V("pvalve"), deep(br, far_from(mpa_c))])})
+    arch_top = deep("aoarch", top)
+    via = [ivc] + ([to_vox(fo["c"])] if fo is not None else []) + [V("mvalve"), V("avalve"), arch_top, dao_end]
+    paths.append({"kind": "ovale", "pts": route(via)})
+    for br in ("bca", "lcca", "lsa", "rcca", "rsa", "alsa"):
+        if br in lab_of: paths.append({"kind": "ovale", "pts": route([V("avalve"), deep(br, top)])})
+    paths.append({"kind": "pulm", "pts": route([deep("pv", far_from(valve_c["mvalve"])), V("mvalve")])})
+    return paths
+
 def main(path, out_glb, out_json, extra=None, planes_k=None, myo_img=None):
     labels = {**LABELS, **(extra or {})}
     img = nib.load(path)
@@ -296,6 +363,7 @@ def main(path, out_glb, out_json, extra=None, planes_k=None, myo_img=None):
         for wid, (key, color) in MYO_KEYS.items():
             add(face_part(wall, wlab, wid), key, color, 100 + wid, (wl == wid).sum())
         # схематичные клапаны по стыкам меток
+        valve_c, motion = {}, {"valves": {}, "chambers": {}}
         for vi, (key, up, down, nl, color) in enumerate(VALVES):
             pts = contact_points(d, up, down, A, M, center)
             if pts is None or len(pts) < 10: raise SystemExit(f"нет стыка меток {up}/{down} для {key}")
@@ -303,12 +371,21 @@ def main(path, out_glb, out_json, extra=None, planes_k=None, myo_img=None):
             cu = (np.argwhere(d == up).mean(0) @ A[:3, :3].T + A[:3, 3]) @ M.T - center
             if np.dot(c - cu, n) < 0: n = -n                   # нормаль — по току крови
             add(disk_valve(c, n, e1, e2, R, nl), key, color, 200 + vi, 0)
+            valve_c[key] = c
+            motion["valves"][key] = {"c": np.round(c, 2).tolist(), "n": np.round(n, 4).tolist(), "R": round(float(R), 2),
+                                     "phase": "av" if key in ("tvalve", "mvalve") else "sl"}
             info[key] = {"annulus_diameter_mm": round(float(2 * R), 1), "contact_points": int(len(pts))}
         if fo is not None:
             # клапан овального окна (первичная перегородка) — со стороны ЛП, купол в ЛП
             flap = disk_valve(fo["c"] + fo["n"] * 1.2, -fo["n"], fo["e1"], fo["e2"], fo["r"] * 1.35, 1,
                               dome=0.25, thick=0.3, gap_deg=0, ring=False)
             add(flap, FO_KEY, FO_COLOR, 210, 0)
+        # параметры сокращения: центр и радиус каждой камеры (мм, оси модели)
+        for lid, key in ((21, "ra"), (20, "rv"), (19, "la"), (18, "lv")):
+            w = (np.argwhere(d == lid) @ A[:3, :3].T + A[:3, 3]) @ M.T - center
+            motion["chambers"][key] = {"c": np.round(w.mean(0), 2).tolist(), "r": round(float(np.sqrt(((w - w.mean(0)) ** 2).sum(1).mean())), 2)}
+        motion["paths"] = flow_paths(blood, d, fo, A, M, center, labels, valve_c)
+        json.dump(motion, open(out_glb.replace(".glb", ".flow.json"), "w"), separators=(",", ":"))
     scene.export(out_glb, include_normals=True)
     planes = {k: round(float((A[2, 2] * kk + A[2, 3]) - center[1]), 2) for k, kk in planes_k.items()}
     json.dump({"planesY": planes, "schematic": info, "structures": stats}, open(out_json, "w"), ensure_ascii=False, indent=1)
