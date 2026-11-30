@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 
 BASE = os.environ.get("BASE", "http://localhost:8765/")
 OUT = sys.argv[1] if len(sys.argv) > 1 else None
-ROUTES = ["", "views", "view/situs", "view/4cv", "view/lvot", "view/rvot", "view/3vv", "view/3vt",
+ROUTES = ["", "views", "sweep", "sweep?v=3vt", "view/situs", "view/4cv", "view/lvot", "view/rvot", "view/3vv", "view/3vt",
           "algos", "algo/rv-gt-lv", "algo/overriding", "algo/reverse-flow", "chd",
           "chd/vsd", "chd/avsd", "chd/tof", "chd/tga", "chd/dorv", "chd/cat", "chd/hlhs", "chd/coa", "chd/ebstein", "chd/tapvr",
           "atlas", "atlas/4cv-normal", "atlas/situs-normal", "atlas/lvot-normal", "atlas/rvot-normal", "atlas/3vv-normal", "atlas/3vt-normal", "atlas/vsd-types", "atlas/vsd-4cv", "atlas/vsd-5cv",
@@ -189,6 +189,25 @@ with sync_playwright() as p:
         check(pg.locator("#atlasSvg svg [data-s]").count() >= 2 * len(rels), f"атлас {sid}: мало структур")
         if OUT: pg.locator("#atlasFig").screenshot(path=f"{OUT}/atlas-{sid}.png")
     ctx.close()
+
+    # 2в. Sweep-тренажёр: ползунок двигает плоскость, схема среза меняется, подсветка структур
+    for vw, scheme in [(390, "light"), (1280, "dark")]:
+        ctx = b.new_context(viewport={"width": vw, "height": 1000}, color_scheme=scheme, service_workers="block")
+        pg = ctx.new_page(); errs = []
+        pg.on("pageerror", lambda e: errs.append(str(e)))
+        pg.goto(BASE + "#/sweep?v=4cv"); pg.wait_for_timeout(300)
+        for i, v in enumerate(["situs", "4cv", "lvot", "rvot", "3vv", "3vt"]):
+            pg.locator("#swRange").fill(str(i)); pg.wait_for_timeout(150)
+            check(pg.locator("#swScheme svg").count() == 1, f"sweep {v}: нет схемы среза")
+            check(pg.evaluate("document.getElementById('swPlaneTx').textContent") == pg.evaluate(f"FC.VIEWS.find(x=>x.id=='{v}').abbr"), f"sweep {v}: подпись плоскости")
+            check(pg.locator(".sw-front .cut").count() >= 3, f"sweep {v}: нет подсветки структур")
+            if OUT and v in ("4cv", "lvot", "3vt"): pg.screenshot(path=f"{OUT}/sweep-{vw}-{v}.png", full_page=vw < 600)
+        pg.locator("#swRange").fill("2.5"); pg.wait_for_timeout(150)
+        check(pg.locator(".sw-front .cut").count() == 0, "sweep: между срезами не должно быть подсветки")
+        pg.click("[data-swplay]"); pg.wait_for_timeout(900)
+        check(pg.evaluate("+document.getElementById('swRange').value") > 0.1, "sweep: проход не двигает плоскость")
+        check(not errs, f"sweep: ошибки {errs[:3]}")
+        ctx.close()
 
     # 3. Офлайн: после первой загрузки с Service Worker приложение открывается без сети
     ctx = b.new_context(viewport={"width": 390, "height": 844})
