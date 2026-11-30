@@ -209,6 +209,18 @@ with sync_playwright() as p:
         check(not errs, f"sweep: ошибки {errs[:3]}")
         ctx.close()
 
+    # 2г. 3D: миокард убран — в списке структур нет, модели загружаются
+    ctx = b.new_context(viewport={"width": 1280, "height": 1000}, service_workers="block")
+    pg = ctx.new_page(); errs = []
+    pg.on("pageerror", lambda e: errs.append(str(e)))
+    for m in ["normal", "coa", "raa", "daa"]:
+        pg.goto("about:blank"); pg.goto(BASE + f"#/heart3d/{m}?plane=4cv"); pg.wait_for_timeout(2500)
+        check(pg.locator("[data-h3pick=myo]").count() == 0 and pg.locator("[data-h3pick=ivs]").count() >= 1, f"3D {m}: список структур")
+        if OUT and m == "normal": pg.screenshot(path=f"{OUT}/heart3d-normal.png")
+    check(not errs, f"3D: ошибки {errs[:3]}")
+    check(pg.evaluate("FC.HEART3D.every(h => !h.structures.some(s => s.key === 'myo'))"), "3D: myo в данных")
+    ctx.close()
+
     # 3. Офлайн: после первой загрузки с Service Worker приложение открывается без сети
     ctx = b.new_context(viewport={"width": 390, "height": 844})
     pg = ctx.new_page()

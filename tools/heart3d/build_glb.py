@@ -361,6 +361,7 @@ def main(path, out_glb, out_json, extra=None, planes_k=None, myo_img=None):
         wall = surface(wl > 0, A, M, center, 30000, level=0.55)
         wlab = label_wall_faces(wall, dd, A, M, center)
         for wid, (key, color) in MYO_KEYS.items():
+            if key == "myo": continue   # миокард в модели не выводится (решение автора 01.12.2026), только МЖП и МПП
             add(face_part(wall, wlab, wid), key, color, 100 + wid, (wl == wid).sum())
         # схематичные клапаны по стыкам меток
         valve_c, motion = {}, {"valves": {}, "chambers": {}}
