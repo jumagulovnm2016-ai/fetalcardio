@@ -24,6 +24,7 @@ class Viewer {
     this.sliceCanvas = root.querySelector("[data-h3-slice]");
     this.status = root.querySelector("[data-h3-status]");
     this.info = root.querySelector("[data-h3-info]");
+    this.phaseEl = root.querySelector("[data-h3phase]");
     this.meshes = {};
     this.selected = null;
     this.showLabels = true;
@@ -267,6 +268,12 @@ class Viewer {
       const pts = p.pts.map(a => new THREE.Vector3(...a)), cum = [0];
       for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + pts[i].distanceTo(pts[i - 1]));
       p._pts = pts; p._cum = cum; p._len = cum[cum.length - 1];
+      // где путь проходит АВ- и полулунный клапан (ближайшая точка пути к центру кольца, не дальше 3 мм)
+      const at = key => { const vc = F.valves[key] && new THREE.Vector3(...F.valves[key].c); if (!vc) return null;
+        let bi = -1, bd = 3; pts.forEach((q, qi) => { const d = q.distanceTo(vc); if (d < bd) { bd = d; bi = qi; } }); return bi < 0 ? null : cum[bi]; };
+      const right = p.kind === "venous";
+      const sAV = at(right ? "tvalve" : "mvalve"), sSL = at(right ? "pvalve" : "avalve");
+      p._sAV = sAV ?? (sSL !== null ? 0 : p._len); p._sSL = sSL ?? p._len;
       const n = Math.max(4, Math.round(p._len / 1.6));
       for (let j = 0; j < n; j++) P.push({ pi, s: (j / n) * p._len + Math.random() * .8, c: col[p.kind] || col.venous });
     });
@@ -285,24 +292,66 @@ class Viewer {
     this.anim.points = pts; this.anim.parts = P;
   }
 
-  /* фазы цикла (доля периода): 0–0,12 систола предсердий; 0,15–0,5 систола желудочков; далее наполнение */
+  /* Сердечный цикл плода при ЧСС 140/мин (период ≈ 429 мс; норма ЧСС 120–160/мин — ISUOG 2023).
+     Длительности фаз ЛЖ — средние значения Mod-MPI во II–III триместре (Peixoto 2021; Hernandez-Andrade 2007):
+     изоволюмическое сокращение ≈ 33 мс, изгнание ≈ 167 мс, изоволюмическое расслабление ≈ 43 мс.
+     Оставшиеся ≈ 186 мс диастолы условно делятся на раннее наполнение (E) 78 мс, диастазис 15 мс и систолу
+     предсердий (A) 93 мс; у плода наполнение двухфазное с преобладанием предсердного (E/A < 1), поэтому
+     в модели предсердная фаза даёт 60 % прироста объёма желудочков. Ударный объём ПЖ ≈ 1,4 ЛЖ
+     (Mielke & Benda 2001), поэтому размах сокращения ПЖ в 1,4 раза больше. Сам размах увеличен для наглядности. */
+  static CYCLE_MS = [["ICT", 33, "Изоволюмическое сокращение"], ["ET", 167, "Изгнание"], ["IRT", 43, "Изоволюмическое расслабление"],
+                     ["E", 78, "Раннее наполнение желудочков (E)"], ["D", 15, "Диастазис"], ["A", 93, "Систола предсердий (A)"]];
   tick() {
     const A = this.anim; if (!A.on) return;
     const now = performance.now() / 1000, dt = Math.min(.05, now - (A.last || now)); A.last = now;
-    const bpm = A.tempo === "real" ? 140 : 40;
-    A.phase = (A.phase + dt * bpm / 60) % 1;
-    const f = A.phase, bump = (a, b) => f >= a && f <= b ? Math.sin(Math.PI * (f - a) / (b - a)) : 0;
-    const atr = -.12 * bump(0, .12) + .05 * bump(.15, .5), ven = -.16 * bump(.15, .5);
-    this.motionU.uAmp.value = [atr, ven, atr, ven];   // ПП, ПЖ, ЛП, ЛЖ
-    const ramp = (a, b, w = .04) => Math.min(1, Math.max(0, Math.min((f - a) / w, (b - f) / w)));
-    const av = 1 - ramp(.13, .52), sl = ramp(.18, .48);
-    for (const [k, u] of Object.entries(this.valveU)) u.uOpen.value = k === "tvalve" || k === "mvalve" ? av : sl;
-    // частицы: быстрее в систолу желудочков
-    const speed = (A.tempo === "real" ? 3.5 : 1) * 9 * (.45 + 1.4 * bump(.15, .5) + .35 * bump(.55, .8));
+    const C = Viewer.CYCLE_MS, T = C.reduce((a, c) => a + c[1], 0) / 1000;        // период, с (140/мин)
+    const slow = A.tempo === "real" ? 1 : 4;                                       // «замедленно» — тот же цикл ×4
+    A.phase = (A.phase + dt / (T * slow)) % 1;
+    // текущая фаза и доля её прохождения
+    let acc = 0, ph = C[0], u = 0;
+    for (const c of C) { const d = c[1] / 1000 / T; if (A.phase < acc + d) { ph = c; u = (A.phase - acc) / d; break; } acc += d; }
+    const smooth = x => x * x * (3 - 2 * x);
+    // объём желудочков: 0 — конец диастолы, −1 — конец систолы
+    let vv; switch (ph[0]) {
+      case "ICT": vv = 0; break;
+      case "ET": vv = -(1 - Math.pow(1 - u, 2)); break;            // быстрое раннее изгнание
+      case "IRT": vv = -1; break;
+      case "E": vv = -1 + .4 * smooth(u); break;
+      case "D": vv = -.6; break;
+      default: vv = -.6 + .6 * smooth(u);                            // A
+    }
+    // объём предсердий: наполняются в систолу желудочков, пассивно опорожняются в E, активно сокращаются в A
+    let va; switch (ph[0]) {
+      case "ICT": va = -.8 + .1 * u; break;
+      case "ET": va = -.7 + 1.5 * u; break;
+      case "IRT": va = .8 + .2 * u; break;
+      case "E": va = 1 - .6 * smooth(u); break;
+      case "D": va = .4; break;
+      default: va = .4 - 1.2 * smooth(u);
+    }
+    const AMP_LV = .13, AMP_RV = AMP_LV * 1.42, AMP_AT = .07;
+    const lv = AMP_LV * vv, rv = AMP_RV * vv, at = AMP_AT * va;
+    this.motionU.uAmp.value = [at, rv, at, lv];   // ПП, ПЖ, ЛП, ЛЖ
+    // клапаны: АВ открыты от конца IRT до начала ICT, полулунные — только в изгнание (короткое открытие/закрытие)
+    const edge = (x, w) => Math.min(1, Math.max(0, Math.min(x / w, (1 - x) / w)));
+    const avOpen = ph[0] === "E" || ph[0] === "D" || ph[0] === "A";
+    const avU = ph[0] === "E" ? Math.min(1, u / .25) : ph[0] === "A" ? Math.min(1, (1 - u) / .15) : avOpen ? 1 : 0;
+    const slU = ph[0] === "ET" ? edge(u, .12) : 0;
+    for (const [k, w] of Object.entries(this.valveU)) w.uOpen.value = k === "tvalve" || k === "mvalve" ? avU : slU;
+    if (this.phaseEl && this.phaseEl.dataset.ph !== ph[0]) { this.phaseEl.dataset.ph = ph[0]; this.phaseEl.textContent = ph[2]; }
+    // скорость частиц по участкам: приток (до АВ-клапана), желудочек, артерии (после полулунного клапана)
+    const base = 9 / slow * 3.5;  // мм/с в «реальном» темпе
+    const sp = {
+      in: ph[0] === "A" ? -.15 : ph[0] === "ET" || ph[0] === "ICT" || ph[0] === "IRT" ? .8 : 1.1,   // в систолу предсердий приток замедляется (a-волна)
+      vent: avOpen ? (ph[0] === "A" ? 1.2 : ph[0] === "E" ? .9 : .2) : ph[0] === "ET" ? 1.6 : 0,
+      art: ph[0] === "ET" ? 2.2 * (1 - u * .6) : .3                                                     // у плода в протоке и аорте есть диастолический кровоток
+    };
     const pos = A.points.geometry.attributes.position, F = A.flow, v = new THREE.Vector3();
     A.parts.forEach((q, i) => {
       const p = F.paths[q.pi];
-      q.s = (q.s + speed * dt) % p._len;
+      const zone = q.s < p._sAV ? "in" : q.s < p._sSL ? "vent" : "art";
+      q.s += sp[zone] * base * dt;
+      if (q.s >= p._len) q.s -= p._len; if (q.s < 0) q.s = 0;
       let j = 1; while (j < p._cum.length - 1 && p._cum[j] < q.s) j++;
       const t = (q.s - p._cum[j - 1]) / ((p._cum[j] - p._cum[j - 1]) || 1);
       v.lerpVectors(p._pts[j - 1], p._pts[j], t);

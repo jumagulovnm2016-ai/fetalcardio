@@ -7,6 +7,30 @@
    соответствие конкретным утверждениям НЕ сверено (verified: false) — это делает автор при рецензии. */
 var FC = globalThis.FC = globalThis.FC || {};
 FC.REFS = {
+  "peixoto-2021-modmpi": {
+    title: "Reference ranges for the left ventricle modified myocardial performance index, respective time periods, and atrioventricular peak velocities between 20 and 36 + 6 weeks of gestation",
+    authors: "Peixoto AB, Bravo-Valenzuela NJM, Martins WP, Mattar R, Moron AF, Araujo Júnior E",
+    journal: "J Matern Fetal Neonatal Med",
+    year: 2021, volume: "34", issue: "3", pages: "456-465",
+    doi: "10.1080/14767058.2019.1609933", pmid: "30999802",
+    url: "https://doi.org/10.1080/14767058.2019.1609933"
+  },
+  "hernandez-andrade-2007-modmpi": {
+    title: "Gestational-age-adjusted reference values for the modified myocardial performance index for evaluation of fetal left cardiac function",
+    authors: "Hernandez-Andrade E, Figueroa-Diesel H, Kottman C, et al.",
+    journal: "Ultrasound Obstet Gynecol",
+    year: 2007, volume: "29", issue: "3", pages: "321-325",
+    doi: "10.1002/uog.3947", pmid: "17290412",
+    url: "https://doi.org/10.1002/uog.3947"
+  },
+  "mielke-2001-cardiac-output": {
+    title: "Cardiac output and central distribution of blood flow in the human fetus",
+    authors: "Mielke G, Benda N",
+    journal: "Circulation",
+    year: 2001, volume: "103", issue: "12", pages: "1662-1668",
+    doi: "10.1161/01.cir.103.12.1662", pmid: "11273994",
+    url: "https://doi.org/10.1161/01.cir.103.12.1662"
+  },
   "uus-2022-fetal-heart-atlas": {
     title: "3D black blood cardiovascular magnetic resonance atlases of congenital aortic arch anomalies and the normal fetal heart: application to automated multi-label segmentation",
     authors: "Uus AU, van Poppel MPM, Steinweg JK, et al.",

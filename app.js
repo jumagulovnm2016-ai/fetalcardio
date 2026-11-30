@@ -328,10 +328,12 @@
         </div>
         <div class="h3-anim">
           <button class="btn" type="button" data-h3anim aria-pressed="false">▶ Сердцебиение и кровоток</button>
-          <button class="btn ghost" type="button" data-h3tempo="slow" hidden>Темп: замедленно</button>
+          <button class="btn ghost" type="button" data-h3tempo="slow" hidden>Темп: замедленно ×4</button>
+          <span class="small" data-h3animnote hidden>Фаза: <b data-h3phase>—</b></span>
           <p class="small muted" data-h3animnote hidden><span class="dot blue"></span> кровь из ВПВ: ПП → ПЖ → лёгочный ствол → проток → нисходящая аорта ·
             <span class="dot red"></span> кровь из НПВ: ПП → овальное окно → ЛП → ЛЖ → аорта ·
-            <span class="dot pink"></span> лёгочные вены → ЛП. Схема: сокращение камер и пути потоков условные, пропорции потоков не показаны; срез ниже — неподвижный.</p>
+            <span class="dot pink"></span> лёгочные вены → ЛП.
+            Цикл плода при ЧСС 140/мин: изоволюмическое сокращение ≈ 33 мс, изгнание ≈ 167 мс, изоволюмическое расслабление ≈ 43 мс (средние Mod-MPI), затем двухфазное наполнение с преобладанием систолы предсердий (E/A &lt; 1); ПЖ выбрасывает ≈ 1,4 объёма ЛЖ. Размах сокращения увеличен для наглядности, деление диастолы на E и A, пути и скорости потоков — схема; срез ниже неподвижен.</p>
         </div>
         <div class="h3-info small" data-h3-info><span class="muted">Нажмите на структуру или номер — появится название.</span></div>
         <figure class="h3-slice" data-h3-slicebox hidden>
@@ -565,7 +567,7 @@
     }
     else if (t.dataset.h3tempo) {
       const real = t.dataset.h3tempo === "slow";
-      t.dataset.h3tempo = real ? "real" : "slow"; t.textContent = real ? "Темп: реальный (140/мин)" : "Темп: замедленно";
+      t.dataset.h3tempo = real ? "real" : "slow"; t.textContent = real ? "Темп: реальный (140/мин)" : "Темп: замедленно ×4";
       h3 && h3.setAnimation(true, real ? "real" : "slow");
     }
     else if (t.dataset.h3labels) {
