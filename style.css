@@ -321,3 +321,7 @@ figure.imgfig .cap-en p{margin:6px 0 0}
 .h3-scheme img{display:block;width:100%;height:auto;max-height:420px;object-fit:contain}
 .h3-scheme span{display:block;padding:8px 10px;background:var(--surface);border-top:1px solid var(--line)}
 .h3-scheme:hover{border-color:var(--accent)}
+.h3-anim{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;border-top:1px solid var(--line)}
+.h3-anim p{flex-basis:100%;margin:0}
+.h3-anim .dot{display:inline-block;width:9px;height:9px;border-radius:50%;vertical-align:middle;margin-right:2px}
+.h3-anim .dot.blue{background:#4f8cff}.h3-anim .dot.red{background:#ff4d3d}.h3-anim .dot.pink{background:#ff8f80}
