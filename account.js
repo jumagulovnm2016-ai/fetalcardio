@@ -55,6 +55,11 @@ if (!api.enabled) {
   api.gate = () => Promise.resolve(true);
   return;
 }
+// ссылка из письма «Забыли пароль?» приходит с #...type=recovery — запомнить до того, как библиотека очистит адрес
+const HASH = location.hash || "";
+api.recovery = /type=recovery/.test(HASH) && !/error/.test(HASH);
+api.recoveryError = /type=recovery|otp_expired|error_code=/.test(HASH) && /error/.test(HASH);
+
 if (!globalThis.supabase || !globalThis.supabase.createClient) {
   // модуль входа не загрузился — приложение остаётся закрытым
   api.ready = Promise.resolve(null);
@@ -113,6 +118,24 @@ api.signIn = async (who, password) => {
   await afterLogin(); return api.profile;
 };
 
+// «Забыли пароль?» — только для аккаунтов с настоящей почтой (логин и код курсанта восстанавливает преподаватель)
+api.sendReset = async email => {
+  email = String(email || "").trim().toLowerCase();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || email.endsWith("@" + DOMAIN))
+    throw new Error("Введите почту, с которой вы регистрировались. Логин и код курсанта по почте не восстанавливаются — их выдаёт преподаватель.");
+  const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+  if (error) throw new Error(ru(error));
+};
+api.setPassword = async password => {
+  password = String(password || "");
+  if (password.length < 6) throw new Error("Пароль слишком короткий — нужно не меньше 6 символов.");
+  const { error } = await sb.auth.updateUser({ password });
+  if (error) throw new Error(ru(error));
+  api.recovery = false;
+  try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+  await afterLogin(); return api.profile;
+};
+
 api.signUp = async (fullName, email, password) => {
   fullName = String(fullName || "").trim().replace(/\s+/g, " ");
   email = String(email || "").trim().toLowerCase();
@@ -137,7 +160,10 @@ api.rename = async (fullName) => {
 
 if (sb) {
   api.ready = loadProfile().catch(() => null);
-  sb.auth.onAuthStateChange(ev => { if (ev === "SIGNED_OUT") { api.profile = null; emit(); } });
+  sb.auth.onAuthStateChange(ev => {
+    if (ev === "SIGNED_OUT") { api.profile = null; emit(); }
+    if (ev === "PASSWORD_RECOVERY" && !api.recovery) { api.recovery = true; setTimeout(emit, 0); }
+  });
 }
 
 /* ---------- закрытие приложения ----------
