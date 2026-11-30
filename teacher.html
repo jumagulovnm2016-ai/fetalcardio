@@ -10,7 +10,7 @@
   if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); })();
 </script>
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icons/favicon-64.png" type="image/png">
+<link rel="icon" href="icons/favicon-64-v2.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -19,13 +19,13 @@
 </head>
 <body class="page">
 <header class="topbar">
-  <a href="./" class="brand" aria-label="На главную"><img src="icons/icon-192.png" alt="" width="32" height="32"><span>Fetal<b>Cardio</b></span></a>
+  <a href="./" class="brand" aria-label="На главную"><img src="icons/icon-192-v2.png" alt="" width="32" height="32"><span>Fetal<b>Cardio</b></span></a>
 </header>
 <main class="wrap">
-  <div class="crumb"><a href="./">← В приложение</a> · <a href="account.html">Личный кабинет</a></div>
+  <div class="crumb"><a href="./">← В приложение</a> · <a href="account.html?prepod">Личный кабинет</a></div>
   <h1>Кабинет преподавателя</h1>
   <p class="muted" id="loading">Загрузка…</p>
-  <section class="card" id="denied" hidden><p id="denied-text"></p><p><a href="account.html">Перейти ко входу</a></p></section>
+  <section class="card" id="denied" hidden><p id="denied-text"></p><p><a href="account.html?prepod">Перейти ко входу</a></p></section>
 
   <div id="app" hidden>
     <div class="tabs" role="tablist">

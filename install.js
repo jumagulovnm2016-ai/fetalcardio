@@ -149,7 +149,7 @@
     modal.className = "fc-im";
     modal.setAttribute("role", "dialog"); modal.setAttribute("aria-modal", "true"); modal.setAttribute("aria-labelledby", "fc-im-t");
     modal.innerHTML = `<div class="fc-im-box">
-      <div class="fc-im-h" id="fc-im-t"><img src="icons/icon-192.png" alt="" width="34" height="34"><span></span></div>
+      <div class="fc-im-h" id="fc-im-t"><img src="icons/icon-192-v2.png" alt="" width="34" height="34"><span></span></div>
       ${g.html}
       <div class="fc-im-row">${g.copy ? `<button type="button" data-copy>Скопировать ссылку</button>` : ""}
         <button type="button" class="${g.copy ? "ghost" : ""}" data-close>Понятно</button></div></div>`;

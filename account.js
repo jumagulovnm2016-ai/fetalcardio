@@ -55,6 +55,11 @@ if (!api.enabled) {
   api.gate = () => Promise.resolve(true);
   return;
 }
+// ссылка из письма «Забыли пароль?» приходит с #...type=recovery — запомнить до того, как библиотека очистит адрес
+const HASH = location.hash || "";
+api.recovery = /type=recovery/.test(HASH) && !/error/.test(HASH);
+api.recoveryError = /type=recovery|otp_expired|error_code=/.test(HASH) && /error/.test(HASH);
+
 if (!globalThis.supabase || !globalThis.supabase.createClient) {
   // модуль входа не загрузился — приложение остаётся закрытым
   api.ready = Promise.resolve(null);
@@ -113,6 +118,24 @@ api.signIn = async (who, password) => {
   await afterLogin(); return api.profile;
 };
 
+// «Забыли пароль?» — только для аккаунтов с настоящей почтой (логин и код курсанта восстанавливает преподаватель)
+api.sendReset = async email => {
+  email = String(email || "").trim().toLowerCase();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || email.endsWith("@" + DOMAIN))
+    throw new Error("Введите почту, с которой вы регистрировались. Логин и код курсанта по почте не восстанавливаются — их выдаёт преподаватель.");
+  const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+  if (error) throw new Error(ru(error));
+};
+api.setPassword = async password => {
+  password = String(password || "");
+  if (password.length < 6) throw new Error("Пароль слишком короткий — нужно не меньше 6 символов.");
+  const { error } = await sb.auth.updateUser({ password });
+  if (error) throw new Error(ru(error));
+  api.recovery = false;
+  try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+  await afterLogin(); return api.profile;
+};
+
 api.signUp = async (fullName, email, password) => {
   fullName = String(fullName || "").trim().replace(/\s+/g, " ");
   email = String(email || "").trim().toLowerCase();
@@ -137,7 +160,10 @@ api.rename = async (fullName) => {
 
 if (sb) {
   api.ready = loadProfile().catch(() => null);
-  sb.auth.onAuthStateChange(ev => { if (ev === "SIGNED_OUT") { api.profile = null; emit(); } });
+  sb.auth.onAuthStateChange(ev => {
+    if (ev === "SIGNED_OUT") { api.profile = null; emit(); }
+    if (ev === "PASSWORD_RECOVERY" && !api.recovery) { api.recovery = true; setTimeout(emit, 0); }
+  });
 }
 
 /* ---------- закрытие приложения ----------
@@ -177,7 +203,7 @@ function shutter(p, opts) {
   d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-labelledby", "fc-gate-t");
   d.style.cssText = "position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:16px;background:var(--bg,#f5f7fb);background-image:var(--bg-grad,none)";
   d.innerHTML = `<div style="max-width:420px;width:100%;background:var(--surface,#fff);color:var(--text,#101828);border:1px solid var(--line,#e4e8f0);border-radius:18px;padding:24px;display:grid;gap:12px;box-shadow:var(--shadow-lg,none);font:15.5px/1.55 var(--body,system-ui,sans-serif)">
-    <span style="display:flex;align-items:center;gap:10px;font-weight:700"><img src="icons/icon-192.png" alt="" width="28" height="28">FetalCardio</span>
+    <span style="display:flex;align-items:center;gap:10px;font-weight:700"><img src="icons/icon-192-v2.png" alt="" width="28" height="28">FetalCardio</span>
     <b id="fc-gate-t" style="font:800 1.5rem/1.2 var(--head,system-ui,sans-serif)"></b><p style="margin:0;color:var(--muted,#5d6b82)"></p>
     <div style="display:flex;gap:10px;flex-wrap:wrap"><a data-go style="font-weight:700;border-radius:12px;padding:10px 18px;background:var(--accent,#4256e0);color:#fff;text-decoration:none"></a>
       <button type="button" data-install style="font:600 15px var(--body,system-ui,sans-serif);border-radius:12px;padding:10px 16px;cursor:pointer;background:var(--surface2,#f1f4f9);color:var(--text,#101828);border:1px solid var(--line,#e4e8f0)">⤓ Установить приложение</button></div></div>`;

@@ -10,8 +10,8 @@
   if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); })();
 </script>
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icons/favicon-64.png" type="image/png">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/favicon-64-v2.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon-v2.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FetalCardio">
@@ -22,10 +22,17 @@
 <link crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="pages.css">
+<style>
+.pw-wrap{position:relative;display:block}
+.pw-wrap input{width:100%;padding-right:48px}
+.pw-eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:40px;height:40px;display:grid;place-items:center;border:0;background:none;border-radius:10px;cursor:pointer;color:var(--muted,#5d6b82)}
+.pw-eye:hover,.pw-eye:focus-visible{color:var(--accent,#4256e0);background:var(--surface2,#f0f3f9);outline:none}
+.pw-eye svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+</style>
 </head>
 <body class="page">
 <header class="topbar">
-  <a href="./" class="brand" aria-label="На главную"><img src="icons/icon-192.png" alt="" width="32" height="32"><span>Fetal<b>Cardio</b></span></a>
+  <a href="./" class="brand" aria-label="На главную"><img src="icons/icon-192-v2.png" alt="" width="32" height="32"><span>Fetal<b>Cardio</b></span></a>
   <span style="flex:1"></span>
   <button type="button" class="install-btn" data-install aria-label="Установить приложение"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0-4-4m4 4 4-4"/><path d="M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/></svg><span>Установить</span></button>
 </header>
@@ -44,9 +51,29 @@
       <label class="f">Пароль или код<input type="password" id="in-pass" autocomplete="current-password" required></label>
       <p class="err" id="in-err" role="alert" hidden></p>
       <div class="row"><button class="btn" type="submit" id="in-go">Войти</button></div>
-      <p class="muted small">Забыли пароль или код? Напишите преподавателю — он выдаст новый. Один аккаунт работает на одном устройстве.</p>
+      <p class="muted small" id="fg-student">Забыли пароль или код? Напишите преподавателю — он выдаст новый. Один аккаунт работает на одном устройстве.</p>
+      <p class="muted small" id="fg-teacher" hidden>Забыли пароль? <a href="#" id="fg-open"><b>Восстановить по почте</b></a></p>
+    </form>
+
+    <form id="f-fg" class="form" novalidate hidden>
+      <label class="f">Почта<small>пришлём письмо со ссылкой для нового пароля</small>
+        <input type="email" id="fg-email" autocomplete="email" autocapitalize="none" spellcheck="false" required></label>
+      <p class="err" id="fg-err" role="alert" hidden></p>
+      <p class="notice" id="fg-ok" hidden>Письмо отправлено. Откройте ссылку из письма и задайте новый пароль. Письма нет — проверьте «Спам».</p>
+      <div class="row"><button class="btn" type="submit" id="fg-go">Отправить ссылку</button><button class="btn ghost" type="button" id="fg-back">Назад ко входу</button></div>
     </form>
     
+  </section>
+
+  <!-- новый пароль по ссылке из письма -->
+  <section class="card" id="rs" hidden>
+    <h2>Новый пароль</h2>
+    <form id="f-rs" class="form" novalidate>
+      <label class="f">Новый пароль<small>не меньше 6 символов</small><input type="password" id="rs-pass" autocomplete="new-password" minlength="6" required></label>
+      <label class="f">Повторите пароль<input type="password" id="rs-pass2" autocomplete="new-password" required></label>
+      <p class="err" id="rs-err" role="alert" hidden></p>
+      <div class="row"><button class="btn" type="submit" id="rs-go">Сохранить пароль</button></div>
+    </form>
   </section>
 
   <!-- вошёл -->
@@ -60,6 +87,7 @@
       <dt>Группа</dt><dd id="p-group"></dd>
       <dt>Доступ</dt><dd id="p-acc"></dd>
     </dl>
+    <p class="notice" id="rs-ok" hidden>Новый пароль сохранён.</p>
     <p id="p-go" hidden><a class="btn" href="./">Открыть FetalCardio</a></p>
     <p id="p-teacher" hidden>Вы — преподаватель. <a href="teacher.html"><b>Кабинет преподавателя →</b></a></p>
     <div class="row"><button class="btn ghost" id="out-btn" type="button">Выйти</button></div>
@@ -84,16 +112,42 @@ async function busy(btn, fn, errEl) {
   try { await fn(); } catch (e) { errEl.textContent = e.message || String(e); errEl.hidden = false; }
   finally { btn.disabled = false; }
 }
+// кнопка «показать пароль» в каждом поле пароля
+document.querySelectorAll('input[type="password"]').forEach(inp => {
+  const w = document.createElement("span"); w.className = "pw-wrap";
+  inp.parentNode.insertBefore(w, inp); w.appendChild(inp);
+  const b = document.createElement("button"); b.type = "button"; b.className = "pw-eye";
+  const set = show => { inp.type = show ? "text" : "password"; b.setAttribute("aria-pressed", show); b.setAttribute("aria-label", show ? "Скрыть пароль" : "Показать пароль"); b.title = b.getAttribute("aria-label");
+    b.innerHTML = show
+      ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10 10 0 0 1 12 5c6 0 9.5 7 9.5 7a17 17 0 0 1-3 3.9M6.6 6.6A16.6 16.6 0 0 0 2.5 12S6 19 12 19a9.6 9.6 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>'
+      : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7z"/><circle cx="12" cy="12" r="3"/></svg>'; };
+  b.onclick = () => { const pos = inp.selectionStart; set(inp.type === "password"); inp.focus(); try { inp.setSelectionRange(pos, pos); } catch (e) {} };
+  set(false); w.appendChild(b);
+});
 const fail = (el, t) => { el.textContent = t; el.hidden = false; };
 $("f-in").onsubmit = e => { e.preventDefault();
   if (!$("in-who").value.trim() || !$("in-pass").value) return fail($("in-err"), "Введите логин (или почту) и пароль.");
   busy($("in-go"), () => A.signIn($("in-who").value, $("in-pass").value), $("in-err")); };
+// «Забыли пароль?» — только для преподавателя: ссылка видна на account.html?prepod и при входе в кабинет преподавателя
+const qs = new URLSearchParams(location.search);
+if (qs.has("prepod") || /teacher\.html/.test(qs.get("next") || "")) { $("fg-student").hidden = true; $("fg-teacher").hidden = false; }
+$("fg-open").onclick = e => { e.preventDefault(); $("f-in").hidden = true; $("f-fg").hidden = false; $("fg-ok").hidden = true; $("fg-err").hidden = true;
+  const w = $("in-who").value.trim(); if (w.includes("@")) $("fg-email").value = w; $("fg-email").focus(); };
+$("fg-back").onclick = () => { $("f-fg").hidden = true; $("f-in").hidden = false; };
+$("f-fg").onsubmit = e => { e.preventDefault(); $("fg-ok").hidden = true;
+  busy($("fg-go"), async () => { await A.sendReset($("fg-email").value); $("fg-ok").hidden = false; }, $("fg-err")); };
+$("f-rs").onsubmit = e => { e.preventDefault();
+  if ($("rs-pass").value !== $("rs-pass2").value) return fail($("rs-err"), "Пароли не совпадают.");
+  busy($("rs-go"), async () => { await A.setPassword($("rs-pass").value); $("rs-ok").hidden = false; }, $("rs-err")); };
 $("out-btn").onclick = () => { if (confirm("Выйти из аккаунта на этом устройстве?")) A.signOut(); };
 
 function render(p) {
   $("loading").hidden = true;
-  $("out").hidden = !!p; $("in").hidden = !p;
-  if (!p) return;
+  const rs = !!(A.recovery && p);                  // пришёл по ссылке из письма — сначала новый пароль
+  $("rs").hidden = !rs;
+  $("out").hidden = !!p; $("in").hidden = !p || rs;
+  if (!p) { if (A.recoveryError) fail($("in-err"), "Ссылка для восстановления устарела или уже использована. Запросите новую."); return; }
+  if (rs) return;
   $("p-name").textContent = p.full_name || "—";
   $("p-idk").textContent = p.login ? "Логин" : "Почта"; $("p-id").textContent = p.login || p.email || "—";
   $("p-group").textContent = p.group || (p.role === "teacher" ? "—" : "пока не назначена");
@@ -107,7 +161,7 @@ function render(p) {
 }
 // после входа — вернуться туда, откуда пришли (только внутренние страницы приложения)
 const next = new URLSearchParams(location.search).get("next");
-const goNext = p => { if (A.allowed(p) && next && /^(index\.html)?(#\/[^\s<>"]*)?$/.test(next)) { location.replace("./" + next); return true; } return false; };
+const goNext = p => { if (A.recovery) return false; if (A.allowed(p) && next && /^(index\.html)?(#\/[^\s<>"]*)?$/.test(next)) { location.replace("./" + next); return true; } return false; };
 A.onChange(p => { if (!goNext(p)) render(p); });
 A.ready.then(p => { if (!goNext(p)) render(p); });
 })();
