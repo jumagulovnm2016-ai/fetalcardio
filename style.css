@@ -327,22 +327,50 @@ figure.imgfig .cap-en p{margin:6px 0 0}
 .h3-anim .dot.blue{background:#4f8cff}.h3-anim .dot.red{background:#ff4d3d}.h3-anim .dot.pink{background:#ff8f80}
 
 /* ---------- Sweep-тренажёр ---------- */
-.sw{display:grid;gap:12px;margin:12px 0}
-.sw-top{padding:10px}
-.sw-figs{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:8px;align-items:center}
-.sw-front{display:block;width:100%;max-width:400px;height:auto;margin:0 auto}
-.sw-sidebox{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
-.sw-side{width:100%;height:auto}
-.sw-front #swPlane,.sw-side #swProbe{transition:transform .12s linear}
-.sw-ctl{display:flex;gap:8px;align-items:center;margin-top:8px}
-.sw-ctl input[type=range]{flex:1;accent-color:var(--sv-accent);min-width:0}
-.sw-ctl .btn{white-space:nowrap}
-.sw-chips{margin:8px 0 0;padding:2px 0 2px}
-.sw-bottom{display:grid;gap:12px}
-.sw-scheme{margin:0}
-.sw-scheme #swScheme{animation:fade .3s ease}
-.sw-info h3{margin:0 0 .4em}
-.sw-info.between{opacity:.55}
-@media (min-width:900px){.sw{grid-template-columns:1.05fr 1fr;align-items:start}.sw-top{position:sticky;top:76px}}
-@media (max-width:420px){.sw-figs{grid-template-columns:minmax(0,1fr) 84px}.sw-sidebox .small{font-size:.7rem}}
-.sw>*,.sw-bottom>*{min-width:0}
+.sw{display:grid;gap:14px;margin:14px 0}
+.sw>*,.sw-col>*{min-width:0}
+.sw-col{display:grid;gap:14px;align-content:start}
+.sw-stage{padding:14px 14px 12px;background:radial-gradient(120% 70% at 30% 0%,color-mix(in srgb,var(--sv-accent) 7%,var(--surface)),var(--surface) 60%)}
+.sw-figs{display:grid;grid-template-columns:minmax(0,1fr) 118px;gap:10px;align-items:start}
+.sw-fig{margin:0;display:flex;flex-direction:column;align-items:center;gap:6px}
+.sw-fig figcaption{align-self:flex-start;font:700 .7rem var(--body);letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.sw-front{display:block;width:100%;max-width:380px;height:auto}
+.sw-side{display:block;width:100%;height:auto;margin-top:22px}
+.sw-note{font-size:.72rem;line-height:1.35;color:var(--muted);text-align:center}
+.sw-track{position:relative;height:58px;margin:10px 4px 2px}
+.sw-rail{position:absolute;left:11px;right:11px;top:10px;height:6px;border-radius:6px;background:var(--line)}
+.sw-rail>b{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:linear-gradient(90deg,#ffcf85,#ffb547);transition:width .12s linear}
+.sw-tick{position:absolute;top:-5px;left:calc(var(--i) * 20%);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:7px;background:none;border:0;padding:0;cursor:pointer;color:var(--muted);font:600 .74rem var(--body)}
+.sw-tick i{width:16px;height:16px;border-radius:50%;background:var(--surface);border:2.5px solid var(--line);transition:.2s}
+.sw-tick.past i{border-color:#ffb547;background:#ffe4b8}
+.sw-tick.on{color:var(--text);font-weight:800}
+.sw-tick.on i{background:#ffb547;border-color:#ffb547;box-shadow:0 0 0 5px rgba(255,181,71,.25)}
+.sw-track input[type=range]{position:absolute;left:0;right:0;top:0;width:100%;height:26px;margin:0;background:transparent;-webkit-appearance:none;appearance:none;pointer-events:none}
+.sw-track input[type=range]::-webkit-slider-runnable-track{background:transparent;height:26px}
+.sw-track input[type=range]::-moz-range-track{background:transparent}
+.sw-track input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:22px;height:22px;margin-top:2px;border-radius:50%;background:#fff;border:3px solid #ffb547;box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:grab}
+.sw-track input[type=range]::-moz-range-thumb{pointer-events:auto;width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid #ffb547;box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:grab}
+.sw-track input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px rgba(255,181,71,.4)}
+.sw-ctl{display:flex;gap:10px;align-items:center;justify-content:center;margin-top:4px}
+.sw-round{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--text);font:600 1.5rem/1 var(--body);cursor:pointer;display:grid;place-items:center;padding-bottom:3px}
+.sw-round:hover{border-color:#ffb547}
+.sw-play{min-width:190px;justify-content:center}
+.sw-screen{padding:12px 14px}
+.sw-screen-h{display:flex;align-items:baseline;gap:10px;margin-bottom:6px}
+.sw-screen-h b{font:800 1.35rem var(--head,inherit);letter-spacing:-.01em}
+.sw-step{font:800 .72rem var(--body);padding:3px 9px;border-radius:999px;background:#ffb547;color:#2a1a00}
+#swScheme{animation:fade .35s ease}
+#swScheme svg{display:block;width:100%;max-width:440px;height:auto;margin:0 auto}
+.sw-cap{font-size:.75rem;color:var(--muted);text-align:center;margin:4px 0 0}
+.sw-info h3{margin:0 0 .6em;font-size:1.05rem}
+.sw-move{display:flex;gap:12px;align-items:flex-start;padding:11px 13px;border-radius:12px;background:color-mix(in srgb,#ffb547 13%,var(--surface));border:1px solid color-mix(in srgb,#ffb547 35%,transparent);font-size:.9rem;line-height:1.45}
+.sw-move b{display:block;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;margin-bottom:2px;color:color-mix(in srgb,#c26a00 80%,var(--text))}
+.sw-move-i{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#ffb547;color:#2a1a00;font-weight:800}
+.sw-between{display:none;margin-top:8px;color:var(--muted)}
+.sw-info.between .sw-between{display:block}
+.sw-info.between .sw-move,.sw-info.between .check,.sw-info.between .sw-lbl{opacity:.45}
+.sw-lbl{margin:14px 0 4px;font:700 .72rem var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.sw-more{display:inline-block;margin-top:6px;font-weight:600;font-size:.9rem}
+@media (min-width:900px){.sw{grid-template-columns:1.1fr 1fr;align-items:start}.sw-stage{position:sticky;top:76px}}
+@media (max-width:440px){.sw-figs{grid-template-columns:minmax(0,1fr) 86px;gap:6px}.sw-side{margin-top:16px}.sw-note{font-size:.66rem}.sw-tick span{font-size:.68rem}.sw-play{min-width:0;flex:1}}
+.sw-track input[type=range]:focus,.sw-track input[type=range]:focus-visible{outline:none}

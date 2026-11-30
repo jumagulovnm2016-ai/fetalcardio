@@ -1,35 +1,36 @@
 /* FetalCardio — «Sweep-тренажёр»: как плоскость сканирования проходит снизу вверх
    по туловищу плода (Situs → 4CV → LVOT → RVOT → 3VV → 3VT) и какой срез получается.
-   Сверху — оригинальная схема туловища плода (вид спереди) и маленькая схема сбоку с датчиком,
+   Сверху — оригинальная иллюстрация туловища плода (вид спереди) и схема сбоку с датчиком,
    снизу — проверенные схемы срезов из schemes.js (SCHEMES). Черновик до проверки автором.
-   Подключается после schemes.js и до app.js. */
+   Палитра иллюстрации — как в атласе (atlas/*.svg): правые отделы и системные вены — синие,
+   левые отделы и аорта — красные. Подключается после schemes.js и до app.js. */
 (() => {
   const FC = globalThis.FC = globalThis.FC || {};
 
-  /* Уровни плоскости на схеме «вид спереди» (y в координатах viewBox 0 0 340 500),
+  /* Уровни плоскости на виде спереди (y в координатах viewBox 0 0 360 520),
      угол — наклон плоскости (LVOT — поворот к правому плечу плода). Порядок — снизу вверх. */
   const STOPS = [
-    { id: "situs", y: 322, a: 0,
+    { id: "situs", y: 330, a: 0,
       move: "Исходная точка: поперечный срез живота на уровне желудка. Сначала определите положение плода и где у него левая сторона." },
-    { id: "4cv", y: 230, a: 0,
+    { id: "4cv", y: 244, a: 0,
       move: "Ведите датчик параллельно краниально, через диафрагму до уровня сердца — четырёхкамерный срез." },
-    { id: "lvot", y: 206, a: -13,
+    { id: "lvot", y: 218, a: -13,
       move: "Из 4CV слегка поверните и наклоните датчик к правому плечу плода — аорта выходит из ЛЖ." },
-    { id: "rvot", y: 182, a: 0,
+    { id: "rvot", y: 194, a: 0,
       move: "Продолжайте смещение краниально — лёгочный ствол выходит из ПЖ и перекрещивается с аортой." },
-    { id: "3vv", y: 156, a: 0,
+    { id: "3vv", y: 166, a: 0,
       move: "Ещё выше, верхнее средостение: лёгочная артерия, аорта и ВПВ в одну линию." },
-    { id: "3vt", y: 124, a: 0,
+    { id: "3vt", y: 138, a: 0,
       move: "Чуть краниальнее: дуга аорты и артериальный проток сходятся в «V» слева от трахеи." }
   ];
-  /* Какие структуры схемы «вид спереди» рассекает плоскость на каждом уровне. */
+  /* Какие структуры вида спереди рассекает плоскость на каждом уровне. */
   const CUT = {
     situs: ["liver", "stomach", "ivc", "dao"],
     "4cv": ["ra", "rv", "lv", "la", "dao"],
     lvot: ["rv", "lv", "aoa", "dao"],
     rvot: ["rv", "mpa", "aoa", "svc", "dao"],
     "3vv": ["mpa", "aoa", "svc", "dao"],
-    "3vt": ["duct", "arch", "svc", "tr"]
+    "3vt": ["duct", "arch", "svc", "tr", "dao"]
   };
   const ALL = STOPS.map(s => s.id);
   const lerp = (a, b, t) => a + (b - a) * t;
@@ -39,129 +40,189 @@
     return { y: lerp(STOPS[i].y, STOPS[i + 1].y, t), a: lerp(STOPS[i].a, STOPS[i + 1].a, t), near: Math.round(p), off: Math.abs(p - Math.round(p)) };
   }
 
-  /* Оригинальная схема туловища плода, вид спереди: правая сторона плода — слева на рисунке,
-     как на поперечных схемах срезов. Задние структуры (нисходящая аорта, ПЛА) — пунктиром. */
+  /* Трубчатый сосуд: тёмный контур, основной цвет, светлый блик — как в атласе. */
+  const tube = (k, d, kind, w) =>
+    `<g class="v ${kind}"${k ? ` data-k="${k}"` : ""}><path class="v-o" d="${d}" style="stroke-width:${w + 2.4}"/><path class="v-m" d="${d}" style="stroke-width:${w}"/><path class="v-h" d="${d}" style="stroke-width:${Math.max(1.2, w * .28).toFixed(1)}" transform="translate(-${(w * .18).toFixed(1)} -${(w * .12).toFixed(1)})"/></g>`;
+
+  /* Иллюстрация туловища плода, вид спереди: правая сторона плода — слева на рисунке,
+     как на поперечных схемах срезов. Задние структуры (нисходящая аорта, ПЛА) — полупрозрачные. */
   function front() {
-    return `<svg class="sw-front" viewBox="0 0 340 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Туловище плода, вид спереди, с плоскостью сканирования" font-family="system-ui,sans-serif">
+    const vert = Array.from({ length: 31 }, (_, i) => `<rect x="172" y="${44 + i * 14.4}" width="16" height="10" rx="4"/>`).join("");
+    const ribs = Array.from({ length: 7 }, (_, i) => {
+      const y = 82 + i * 26, d = 18 + i * 3;
+      return `<path d="M176,${y} C140,${y + 2} 92,${y + d * .5} 70,${y + d}"/><path d="M184,${y} C220,${y + 2} 268,${y + d * .5} 290,${y + d}"/>`;
+    }).join("");
+    const rings = Array.from({ length: 13 }, (_, i) => `M174,${8 + i * 11} L186,${8 + i * 11}`).join(" ");
+    return `<svg class="sw-front" viewBox="0 0 360 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Туловище плода, вид спереди, с плоскостью сканирования" font-family="Inter,system-ui,sans-serif">
+<defs>
+  <linearGradient id="swg-skin" x1="0" x2="1"><stop offset="0" stop-color="#e9bfb3"/><stop offset=".22" stop-color="#f8e2da"/><stop offset=".5" stop-color="#fcefea"/><stop offset=".78" stop-color="#f8e2da"/><stop offset="1" stop-color="#e2b3a6"/></linearGradient>
+  <radialGradient id="swg-lung" cx=".45" cy=".4" r=".75"><stop offset="0" stop-color="#fbeef2"/><stop offset=".7" stop-color="#efd3dc"/><stop offset="1" stop-color="#d9adbd"/></radialGradient>
+  <radialGradient id="swg-liver" cx=".4" cy=".3" r=".85"><stop offset="0" stop-color="#c86a4c"/><stop offset=".6" stop-color="#a4472f"/><stop offset="1" stop-color="#6f2a1b"/></radialGradient>
+  <radialGradient id="swg-st" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#4d5a70"/><stop offset=".7" stop-color="#232b3a"/><stop offset="1" stop-color="#151a24"/></radialGradient>
+  <radialGradient id="swg-blue" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="#5a88e6"/><stop offset=".55" stop-color="#2452b8"/><stop offset="1" stop-color="#143584"/></radialGradient>
+  <radialGradient id="swg-red" cx=".45" cy=".3" r=".85"><stop offset="0" stop-color="#ef6a5c"/><stop offset=".55" stop-color="#c41d22"/><stop offset="1" stop-color="#7f0c12"/></radialGradient>
+  <radialGradient id="swg-myo" cx=".45" cy=".4" r=".7"><stop offset="0" stop-color="#fdf2ee"/><stop offset="1" stop-color="#e9bfb3"/></radialGradient>
+  <linearGradient id="swg-plane" gradientUnits="userSpaceOnUse" x1="10" x2="350" y1="0" y2="0"><stop offset="0" stop-color="#ffb547" stop-opacity="0"/><stop offset=".1" stop-color="#ffb547"/><stop offset=".9" stop-color="#ffb547"/><stop offset="1" stop-color="#ffb547" stop-opacity="0"/></linearGradient>
+  <filter id="swf-soft" x="-10%" y="-10%" width="120%" height="125%"><feDropShadow dx="0" dy="5" stdDeviation="6" flood-color="#3a1414" flood-opacity=".22"/></filter>
+</defs>
 <style>
-.sw-front .body{fill:var(--sv-chamber);stroke:var(--sv-wall-edge);stroke-width:2}
-.sw-front .lu{fill:var(--sv-air);stroke:var(--sv-bone);stroke-width:1}
-.sw-front .liv{fill:var(--sv-organ);stroke:var(--sv-wall-edge);stroke-width:1}
-.sw-front .dia{fill:none;stroke:var(--sv-wall-edge);stroke-width:2;stroke-dasharray:5 3}
-.sw-front .sp{fill:none;stroke:var(--sv-bone);stroke-width:7;stroke-dasharray:6 4;stroke-linecap:round;opacity:.8}
-.sw-front .st{fill:var(--sv-fluid)}
-.sw-front .tr{fill:var(--sv-air);stroke:var(--sv-bone);stroke-width:2}
-.sw-front .my{fill:var(--sv-wall);stroke:var(--sv-wall-edge);stroke-width:1.2}
-.sw-front .rh{fill:var(--sv-pa);opacity:.85} .sw-front .lh{fill:var(--sv-ao);opacity:.85}
-.sw-front .ao{fill:none;stroke:var(--sv-ao);stroke-width:9;stroke-linecap:round}
-.sw-front .aob{fill:none;stroke:var(--sv-ao);stroke-width:7;stroke-linecap:round;stroke-dasharray:7 4;opacity:.6}
-.sw-front.cutting .aob.cut{opacity:.95;stroke-width:8}
-.sw-front .pa{fill:none;stroke:var(--sv-pa);stroke-width:9;stroke-linecap:round}
-.sw-front .pab{fill:none;stroke:var(--sv-pa);stroke-width:5;stroke-linecap:round;stroke-dasharray:5 3;opacity:.75}
-.sw-front .vn{fill:none;stroke:var(--sv-vein);stroke-width:8;stroke-linecap:round}
-.sw-front .br{fill:none;stroke:var(--sv-ao);stroke-width:3.5;stroke-linecap:round}
-.sw-front .tx{fill:var(--sv-text);font-size:10.5px;font-weight:700;paint-order:stroke;stroke:var(--sv-halo);stroke-width:3px}
-.sw-front .tm{fill:var(--sv-text);font-size:9.5px;opacity:.75;paint-order:stroke;stroke:var(--sv-halo);stroke-width:3px}
-.sw-front [data-k]{transition:filter .25s, opacity .25s}
-.sw-front.cutting [data-k]{opacity:.45}
-.sw-front.cutting [data-k].cut{opacity:1;}
-.sw-front.cutting [data-k].cut:not(.aob){filter:drop-shadow(0 0 2.5px var(--sv-accent)) drop-shadow(0 0 5px var(--sv-accent))}
-.sw-front .pl{stroke:var(--sv-accent);stroke-width:3}
-.sw-front .plb{fill:var(--sv-accent-soft)}
-.sw-front .plt{fill:var(--sv-accent);font-size:12px;font-weight:800;paint-order:stroke;stroke:var(--sv-halo);stroke-width:3px}
+.sw-front .skin{fill:url(#swg-skin);stroke:#c98f80;stroke-width:1.6}
+.sw-front .vert{fill:#e6dccd;opacity:.42}
+.sw-front .ribs path{fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;opacity:.35}
+.sw-front .lung{fill:url(#swg-lung);stroke:#c99aab;stroke-width:1}
+.sw-front .dia{fill:none;stroke:#b77b6e;stroke-width:1.6;stroke-dasharray:4 3;opacity:.7}
+.sw-front .liver{fill:url(#swg-liver);stroke:#5c2216;stroke-width:1}
+.sw-front .st{fill:url(#swg-st);stroke:#0e1219;stroke-width:1}
+.sw-front .bl{fill:url(#swg-st);opacity:.75}
+.sw-front .cord{fill:none;stroke:#d8c7e6;stroke-width:9;stroke-linecap:round}
+.sw-front .cord2{fill:none;stroke:#b39bc9;stroke-width:2;stroke-dasharray:5 5;stroke-linecap:round}
+.sw-front .tr-w{fill:#f3efe6;stroke:#bfae98;stroke-width:1.2}
+.sw-front .tr-r{fill:none;stroke:#cdbfae;stroke-width:1.4}
+.sw-front .myo{fill:url(#swg-myo);stroke:#c98f80;stroke-width:1.4}
+.sw-front .ch-b{fill:url(#swg-blue)} .sw-front .ch-r{fill:url(#swg-red)}
+.sw-front .groove{fill:none;stroke:#f6dcd4;stroke-width:3;stroke-linecap:round;opacity:.9}
+.sw-front .v path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.sw-front .art .v-o{stroke:#6b0a10} .sw-front .art .v-m{stroke:#c41d22} .sw-front .art .v-h{stroke:#f28a7e;opacity:.85}
+.sw-front .pul .v-o{stroke:#102a6b} .sw-front .pul .v-m{stroke:#2452b8} .sw-front .pul .v-h{stroke:#7aa0ec;opacity:.85}
+.sw-front .ven .v-o{stroke:#1a2f70} .sw-front .ven .v-m{stroke:#3d63c4} .sw-front .ven .v-h{stroke:#9ab4ef;opacity:.8}
+.sw-front .post{opacity:.55}
+.sw-front .lb{fill:var(--sv-text);font-size:10px;font-weight:700;paint-order:stroke;stroke:var(--sv-halo);stroke-width:3.2px}
+.sw-front .lb-in{fill:#fff;font-size:10px;font-weight:700}
+.sw-front .lm{fill:var(--sv-text);font-size:8.5px;font-weight:600;letter-spacing:.08em;opacity:.55}
+.sw-front [data-k]{transition:opacity .3s,filter .3s}
+.sw-front.cutting [data-k]{opacity:.32}
+.sw-front.cutting .post[data-k]{opacity:.22}
+.sw-front.cutting [data-k].cut{opacity:1;filter:drop-shadow(0 0 2px #ffb547) drop-shadow(0 0 5px rgba(255,181,71,.8))}
+.sw-front .pl-band{fill:rgba(255,181,71,.18)}
+.sw-front .pl-line{stroke:url(#swg-plane);stroke-width:3;stroke-linecap:round}
+.sw-front .pill{fill:#ffb547;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))} .sw-front .pill-t{fill:#2a1a00;font-size:11px;font-weight:800}
+.sw-front #swPlane,.sw-front #swPill{transition:transform .14s linear,opacity .2s}
 </style>
-<path class="body" d="M150,0 L150,40 C122,50 74,52 58,80 C44,112 46,200 50,282 C54,362 68,432 102,482 L238,482 C272,432 286,362 290,282 C294,200 296,112 282,80 C266,52 218,50 190,40 L190,0 Z"/>
-<path class="sp" d="M170,44 L170,474"/>
-<path class="aob" data-k="dao" d="M199,132 C194,170 191,240 191,300 L191,476"/>
-<path class="pab" d="M196,152 C178,152 160,154 140,162"/>
-<path class="lu" d="M84,92 C66,120 62,200 70,258 C98,262 128,252 148,238 C150,190 150,140 140,98 C122,84 98,84 84,92 Z"/>
-<path class="lu" d="M256,92 C274,120 280,200 272,258 C258,262 246,258 240,250 C246,214 230,186 212,170 C210,140 208,110 216,96 C232,84 246,84 256,92 Z"/>
-<path class="liv" data-k="liver" d="M56,290 C100,262 158,266 206,282 C204,324 168,354 116,356 C84,354 62,334 56,290 Z"/>
-<ellipse class="st" data-k="stomach" cx="240" cy="318" rx="27" ry="19"/>
-<path class="dia" d="M54,286 C92,252 140,258 170,268 C202,258 250,260 288,286"/>
-<g data-k="tr"><path class="tr" d="M164,0 L176,0 L176,134 C184,142 196,150 206,160 L200,166 C190,156 178,146 170,142 C162,146 150,156 140,166 L134,160 C144,150 156,142 164,134 Z"/></g>
-<path class="vn" data-k="ivc" d="M160,372 C160,330 158,290 158,252"/>
-<path class="vn" data-k="svc" d="M150,86 C150,130 152,170 156,204"/>
-<g class="hrt" transform="translate(198 224) scale(1.22) translate(-198 -224)">
-  <path class="my" d="M150,206 C146,190 162,182 178,186 C198,176 226,180 236,198 C250,220 252,244 246,262 C232,268 200,262 176,252 C156,244 146,226 150,206 Z"/>
-  <path class="rh" data-k="ra" d="M150,206 C146,190 160,184 172,190 C170,210 172,232 176,252 C160,246 146,228 150,206 Z"/>
-  <path class="rh" data-k="rv" d="M174,192 C190,184 206,186 212,196 C220,220 226,240 234,262 C216,264 194,258 178,252 C174,232 172,210 174,192 Z"/>
-  <path class="lh" data-k="lv" d="M214,196 C226,198 238,206 242,222 C248,238 248,252 246,262 C240,264 236,264 234,262 C226,240 220,220 214,196 Z"/>
-  <path class="lh" data-k="la" d="M222,184 C232,178 242,182 240,192 C236,196 228,196 222,192 Z"/>
+<path class="skin" filter="url(#swf-soft)" d="M156,0 L156,36 C136,44 98,46 74,56 C50,66 36,86 34,112 L34,134 C35,143 47,145 53,137 L60,121 C58,172 59,240 62,292 C66,362 72,420 92,468 C112,510 248,510 268,468 C288,420 294,362 298,292 C301,240 302,172 300,121 L307,137 C313,145 325,143 326,134 L326,112 C324,86 310,66 286,56 C262,46 224,44 204,36 L204,0 Z"/>
+<g class="vert">${vert}</g>
+<path class="lung" d="M104,92 C78,112 70,192 76,276 C104,286 142,274 160,252 C166,192 164,132 152,98 C138,82 116,82 104,92 Z"/>
+<path class="lung" d="M256,92 C282,112 292,192 286,276 C272,286 258,280 250,270 C258,236 244,206 224,192 C220,156 214,118 220,100 C232,84 246,84 256,92 Z"/>
+<g class="ribs">${ribs}</g>
+<path class="dia" d="M62,292 C96,262 146,266 180,278 C214,266 264,262 298,292"/>
+<path class="liver" data-k="liver" filter="url(#swf-soft)" d="M62,298 C108,270 170,274 226,292 C226,340 186,372 130,374 C94,372 68,350 62,298 Z"/>
+<path class="st" data-k="stomach" d="M232,312 C248,298 278,302 284,322 C288,340 274,352 256,350 C242,348 236,340 232,330 C230,324 230,318 232,312 Z"/>
+${tube("dao", "M212,148 C208,172 204,204 203,246 L202,476", "art post", 7.5)}
+${tube(null, "M218,162 C198,160 178,163 158,172", "pul post", 5)}
+<g data-k="tr"><path class="tr-w" d="M173,0 L187,0 L187,146 C195,154 206,162 216,172 L209,179 C200,169 189,161 180,157 C171,161 160,169 151,179 L144,172 C154,162 165,154 173,146 Z"/><path class="tr-r" d="${rings}"/></g>
+<ellipse class="bl" cx="180" cy="482" rx="20" ry="13"/>
+<path class="cord" d="M180,424 C196,440 214,446 236,442 C262,438 282,452 300,470"/><path class="cord2" d="M180,424 C196,440 214,446 236,442 C262,438 282,452 300,470"/>
+<circle cx="180" cy="424" r="7" fill="#e7b8a9" stroke="#c98f80"/>
+${tube("ivc", "M168,404 C166,360 164,316 163,276", "ven", 9)}
+<g class="heart" filter="url(#swf-soft)">
+  <path class="myo" d="M154,212 C142,224 142,262 160,282 C190,298 242,304 272,292 C284,272 278,232 258,210 C242,196 216,190 196,196 C180,192 162,198 154,212 Z"/>
+  <path class="ch-b" data-k="ra" d="M157,214 C147,226 147,260 163,278 C169,268 173,240 177,212 C171,204 163,206 157,214 Z"/>
+  <path class="ch-b" data-k="rv" d="M180,210 C176,240 172,266 166,280 C196,293 228,298 248,294 C240,266 230,234 218,204 C206,197 190,199 180,210 Z"/>
+  <path class="ch-r" data-k="lv" d="M222,204 C234,234 244,266 252,294 C260,295 266,292 269,289 C280,270 274,234 255,213 C246,204 234,200 222,204 Z"/>
+  <path class="ch-r" data-k="la" d="M248,204 C256,194 270,196 270,207 C266,214 255,216 248,212 Z"/>
+  <path class="groove" d="M220,204 C232,236 242,266 250,294"/>
+  <path class="groove" d="M178,212 C174,240 170,264 165,280" style="opacity:.6"/>
 </g>
-<path class="ao" data-k="aoa" d="M186,198 C182,180 178,160 178,140"/>
-<path class="ao" data-k="arch" d="M178,140 C178,118 190,108 200,114 C204,118 202,126 199,132"/>
-<path class="br" d="M180,122 L174,92 M188,112 L190,86 M196,112 L206,88"/>
-<path class="pa" data-k="mpa" d="M200,194 C204,180 208,166 210,154"/>
-<path class="pa" data-k="duct" d="M210,154 C212,142 206,134 200,132"/>
-<path class="pa" d="M211,158 C222,158 234,160 246,166" style="stroke-width:5"/>
-<text class="tm" x="34" y="470">правая сторона плода</text><text class="tm" x="306" y="470" text-anchor="end">левая сторона</text>
-<text class="tx" x="112" y="310">печень</text><text class="tx" x="240" y="350" text-anchor="middle">желудок</text>
-<text class="tx" x="128" y="78">ВПВ</text><text class="tx" x="124" y="392">НПВ</text><text class="tx" x="206" y="72">дуга Ао</text>
-<text class="tx" x="248" y="150">ЛА</text><text class="tx" x="134" y="198" text-anchor="end">ПП</text>
-<text class="tx" x="252" y="246">ЛЖ</text><text class="tx" x="198" y="420">нисх. Ао (сзади)</text><text class="tx" x="182" y="22">трахея</text>
+${tube("svc", "M152,92 C152,140 154,178 158,214", "ven", 9)}
+${tube(null, "M236,98 C210,100 182,100 156,102", "ven", 5.5)}
+${tube(null, "M196,152 C192,128 182,110 168,96", "art", 4)}
+${tube(null, "M206,134 C206,118 206,104 207,92", "art", 3.6)}
+${tube(null, "M215,138 C222,122 230,110 240,100", "art", 3.6)}
+${tube("aoa", "M202,206 C196,188 192,172 193,156", "art", 10)}
+${tube("arch", "M193,156 C192,128 212,120 220,134 C223,141 218,147 213,152", "art", 10)}
+${tube("mpa", "M214,206 C218,190 224,176 228,166", "pul", 10)}
+${tube("duct", "M228,166 C232,154 224,146 214,150", "pul", 8)}
+${tube(null, "M229,168 C240,168 252,172 264,178", "pul", 5)}
+<text class="lb" x="168" y="16" text-anchor="end">Трахея</text>
+<text class="lb" x="140" y="86" text-anchor="end">ВПВ</text>
+<text class="lb" x="244" y="88">Дуга Ао</text>
+<text class="lb" x="268" y="170">ЛА</text>
+<text class="lb" x="140" y="248" text-anchor="end">ПП</text>
+<text class="lb-in" x="210" y="272" text-anchor="middle">ПЖ</text>
+<text class="lb" x="280" y="262">ЛЖ</text>
+<text class="lb" x="106" y="328">Печень</text>
+<text class="lb" x="258" y="368" text-anchor="middle">Желудок</text>
+<text class="lb" x="156" y="398" text-anchor="end">НПВ</text>
+<text class="lb" x="210" y="404">Нисх. Ао</text>
+<text class="lm" x="40" y="514">ПРАВАЯ СТОРОНА</text><text class="lm" x="320" y="514" text-anchor="end">ЛЕВАЯ СТОРОНА</text>
 <g id="swPlane">
-  <rect class="plb" x="20" y="-5" width="300" height="10" rx="3"/>
-  <line class="pl" x1="20" y1="0" x2="320" y2="0"/>
-  <text class="plt" id="swPlaneTx" x="316" y="-8" text-anchor="end"></text>
+  <rect class="pl-band" x="14" y="-6" width="332" height="12" rx="6"/>
+  <line class="pl-line" x1="10" y1="0" x2="350" y2="0"/>
+  <g id="swPill"><rect class="pill" x="294" y="-26" width="52" height="18" rx="9"/><text class="pill-t" id="swPlaneTx" x="320" y="-13.2" text-anchor="middle"></text></g>
 </g>
 </svg>`;
   }
 
-  /* Схема сбоку: передняя стенка слева, датчик на передней поверхности, луч — к позвоночнику. */
+  /* Плод сбоку: передняя стенка слева, позвоночник справа; конвексный датчик и веер луча. */
   function side() {
-    return `<svg class="sw-side" viewBox="0 0 130 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Плод сбоку и положение датчика" font-family="system-ui,sans-serif">
+    const vt = Array.from({ length: 15 }, (_, i) => `<rect x="${(112 - i * .2).toFixed(1)}" y="${86 + i * 13.5}" width="9" height="9" rx="3"/>`).join("");
+    return `<svg class="sw-side" viewBox="0 0 150 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Плод сбоку и положение датчика" font-family="Inter,system-ui,sans-serif">
+<defs>
+  <linearGradient id="swg-sk2" x1="0" x2="1"><stop offset="0" stop-color="#fcefea"/><stop offset=".7" stop-color="#f6dcd4"/><stop offset="1" stop-color="#e2b3a6"/></linearGradient>
+  <linearGradient id="swg-fan" x1="0" x2="1"><stop offset="0" stop-color="#ffb547" stop-opacity=".6"/><stop offset="1" stop-color="#ffb547" stop-opacity=".06"/></linearGradient>
+  <linearGradient id="swg-probe" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#3b4658"/><stop offset=".5" stop-color="#8794a8"/><stop offset="1" stop-color="#3b4658"/></linearGradient>
+</defs>
 <style>
-.sw-side .body{fill:var(--sv-chamber);stroke:var(--sv-wall-edge);stroke-width:1.6}
-.sw-side .sp{fill:none;stroke:var(--sv-bone);stroke-width:6;stroke-dasharray:5 3;stroke-linecap:round}
-.sw-side .ht{fill:var(--sv-ao);opacity:.75} .sw-side .st{fill:var(--sv-fluid)} .sw-side .liv{fill:var(--sv-organ)}
-.sw-side .beam{fill:var(--sv-accent-soft);stroke:var(--sv-accent);stroke-width:1.5}
-.sw-side .pr{fill:var(--sv-text)}
-.sw-side .tm{fill:var(--sv-text);font-size:9px;opacity:.75}
+.sw-side .sk{fill:url(#swg-sk2);stroke:#c98f80;stroke-width:1.4}
+.sw-side .vt{fill:#e6dccd;stroke:#cdbfae;stroke-width:.6}
+.sw-side .lv{fill:#a4472f} .sw-side .st{fill:#232b3a}
+.sw-side .lm{fill:var(--sv-text);font-size:8.5px;font-weight:600;letter-spacing:.06em;opacity:.55}
+.sw-side #swProbe{transition:transform .14s linear}
 </style>
-<path class="body" d="M62,6 C80,6 92,20 92,36 C92,44 88,50 84,54 C98,64 106,86 106,120 C106,170 100,214 88,246 L46,246 C40,214 36,170 38,120 C38,88 44,66 54,56 C44,50 40,42 40,34 C40,18 48,6 62,6 Z"/>
-<path class="sp" d="M96,70 C102,120 102,190 92,242"/>
-<path class="liv" d="M42,150 C60,146 82,150 96,158 C94,178 80,186 58,184 C46,182 42,170 42,150 Z"/>
-<ellipse class="st" cx="86" cy="176" rx="9" ry="7"/>
-<path class="ht" d="M44,108 C44,96 58,92 68,96 C78,100 80,114 74,124 C66,132 50,130 44,120 Z"/>
+<path class="sk" d="M72,4 C96,4 110,22 110,44 C110,54 106,62 100,66 C118,78 128,104 128,144 C128,200 122,250 108,292 L52,292 C42,252 38,202 40,146 C40,108 48,82 60,70 C48,62 44,52 44,42 C44,20 54,4 72,4 Z"/>
+<g class="vt">${vt}</g>
+<path class="lv" d="M44,176 C66,170 96,176 114,186 C112,208 94,218 66,216 C50,214 44,200 44,176 Z"/>
+<ellipse class="st" cx="104" cy="208" rx="10" ry="8"/>
+<path d="M48,126 C48,112 64,108 76,112 C90,116 92,134 84,146 C74,156 54,152 48,140 Z" fill="#c41d22" opacity=".9"/>
+<path d="M50,128 C52,118 62,114 70,116 C68,130 66,140 60,148 C52,144 48,136 50,128 Z" fill="#2452b8" opacity=".95"/>
 <g id="swProbe">
-  <path class="beam" d="M22,0 L104,-10 L104,10 Z"/>
-  <rect class="pr" x="6" y="-10" width="14" height="20" rx="4"/>
+  <path d="M24,0 L138,-16 L138,16 Z" fill="url(#swg-fan)"/>
+  <path d="M2,-15 L19,-12 C24,-6 24,6 19,12 L2,15 C-1,9 -1,-9 2,-15 Z" fill="url(#swg-probe)" stroke="#202833" stroke-width="1"/>
+  <path d="M19,-12 C24,-6 24,6 19,12" fill="none" stroke="#ffb547" stroke-width="2.5"/>
 </g>
-<text class="tm" x="4" y="256">кпереди</text><text class="tm" x="126" y="256" text-anchor="end">спина</text>
+<text class="lm" x="4" y="298">КПЕРЕДИ</text><text class="lm" x="146" y="298" text-anchor="end">СПИНА</text>
 </svg>`;
   }
 
-  /* Уровни «вид спереди» → «сбоку»: та же доля высоты туловища. */
-  const sideY = y => 40 + (y - 40) * (246 - 40) / (482 - 40);
+  /* Уровень на виде спереди → на виде сбоку: та же доля высоты туловища. */
+  const sideY = y => 66 + (y - 36) * (292 - 66) / (500 - 36);
 
   function html({ esc, statusBadge, foot, byId, VIEWS }) {
-    const chips = STOPS.map((s, i) => `<button type="button" class="chip" data-swgo="${i}">${esc(byId(VIEWS, s.id).abbr)}</button>`).join("");
+    const ticks = STOPS.map((s, i) => `<button type="button" class="sw-tick" data-swgo="${i}" style="--i:${i}" aria-label="Перейти к срезу ${esc(byId(VIEWS, s.id).abbr)}"><i></i><span>${esc(byId(VIEWS, s.id).abbr)}</span></button>`).join("");
     return `<div class="crumb"><a href="#/views">Срезы</a> / Sweep-тренажёр</div>
-      <h1>Sweep-тренажёр</h1>
-      <p class="subtitle">Ведите плоскость сканирования снизу вверх — от живота к шее плода — и смотрите, какой срез получается на каждом уровне: Situs → 4CV → LVOT → RVOT → 3VV → 3VT.</p>
+      <div class="kicker">Тренажёр</div>
+      <h1>Sweep: от живота к шее</h1>
+      <p class="subtitle">Ведите плоскость сканирования снизу вверх и смотрите, какой срез получается на каждом уровне — шесть срезов скрининга одним движением датчика.</p>
       <div class="row">${statusBadge("draft")} <span class="badge review">DRAFT · REQUIRE EXPERT REVIEW</span></div>
       <div class="sw" id="sweep">
-        <div class="sw-top card">
-          <div class="sw-figs">${front()}<div class="sw-sidebox">${side()}<span class="small muted">Вид сбоку: датчик на передней поверхности</span></div></div>
-          <div class="sw-ctl">
-            <button type="button" class="btn ghost" data-swstep="-1" aria-label="Каудальнее">▼</button>
-            <input type="range" id="swRange" min="0" max="${STOPS.length - 1}" step="0.01" value="1" aria-label="Уровень плоскости: от живота к шее">
-            <button type="button" class="btn ghost" data-swstep="1" aria-label="Краниальнее">▲</button>
-            <button type="button" class="btn" data-swplay="1" aria-pressed="false">▶ Проход</button>
+        <section class="sw-stage card" aria-label="Положение плоскости">
+          <div class="sw-figs">
+            <figure class="sw-fig"><figcaption>Вид спереди</figcaption>${front()}</figure>
+            <figure class="sw-fig sw-fig-side"><figcaption>Вид сбоку</figcaption>${side()}<span class="sw-note">Датчик на передней поверхности, луч — к позвоночнику</span></figure>
           </div>
-          <div class="chips sw-chips" role="group" aria-label="Срез">${chips}</div>
-        </div>
-        <div class="sw-bottom">
-          <figure class="scheme sw-scheme"><div id="swScheme"></div><figcaption id="swCap"></figcaption></figure>
-          <div class="card sw-info" id="swInfo" aria-live="polite"></div>
+          <div class="sw-track">
+            <div class="sw-rail"><b id="swFill"></b>${ticks}</div>
+            <input type="range" id="swRange" min="0" max="${STOPS.length - 1}" step="0.01" value="1" aria-label="Уровень плоскости: от живота к шее">
+          </div>
+          <div class="sw-ctl">
+            <button type="button" class="sw-round" data-swstep="-1" aria-label="Предыдущий срез (каудальнее)">‹</button>
+            <button type="button" class="btn sw-play" data-swplay="1" aria-pressed="false">▶ Пройти все срезы</button>
+            <button type="button" class="sw-round" data-swstep="1" aria-label="Следующий срез (краниальнее)">›</button>
+          </div>
+        </section>
+        <div class="sw-col">
+          <section class="sw-screen card">
+            <div class="sw-screen-h"><span class="sw-step" id="swStep"></span><b id="swAbbr"></b><span class="small muted">схема среза</span></div>
+            <div id="swScheme"></div>
+            <p class="sw-cap" id="swCap"></p>
+          </section>
+          <section class="card sw-info" id="swInfo" aria-live="polite"></section>
         </div>
       </div>
-      <div class="note info small">Слева на схемах — правая сторона плода, справа — левая (как на поперечных схемах срезов). Подсвечены структуры, через которые проходит плоскость. Задние структуры (нисходящая аорта, правая ЛА) — пунктиром. Схема «вид спереди» упрощена: пропорции и уровни условны, плоскость LVOT на самом деле косая.</div>
+      <div class="note info small">Слева на рисунках — правая сторона плода, справа — левая, как на поперечных схемах срезов. Подсвечены структуры, через которые проходит плоскость; задние структуры (нисходящая аорта, правая ЛА) — полупрозрачные. Вид спереди — учебная иллюстрация: пропорции и уровни условны, плоскость LVOT на самом деле косая.</div>
       <h2>Требует экспертной проверки</h2>
       <ul class="err">
-        <li>Анатомия схемы «вид спереди»: положение сердца, дуги аорты, протока, ВПВ/НПВ, трахеи относительно уровней плоскостей.</li>
-        <li>Подписи движений датчика между срезами (поле «Как перейти»).</li>
+        <li>Анатомия вида спереди: положение сердца, дуги аорты, протока, ВПВ/НПВ, трахеи относительно уровней плоскостей.</li>
+        <li>Подсказки о движении датчика между срезами (блок «Как перейти»).</li>
         <li>Набор структур, подсвечиваемых на каждом уровне.</li>
       </ul>${foot()}`;
   }
@@ -169,35 +230,39 @@
   let timer = null;
   function mount({ esc, byId, VIEWS }) {
     const root = document.getElementById("sweep"); if (!root) return;
-    const range = root.querySelector("#swRange"), plane = root.querySelector("#swPlane"), ptx = root.querySelector("#swPlaneTx");
-    const probe = root.querySelector("#swProbe"), fsvg = root.querySelector(".sw-front");
-    const box = root.querySelector("#swScheme"), cap = root.querySelector("#swCap"), info = root.querySelector("#swInfo");
+    const $ = s => root.querySelector(s);
+    const range = $("#swRange"), plane = $("#swPlane"), ptx = $("#swPlaneTx"), pill = $("#swPill"), probe = $("#swProbe"), fsvg = $(".sw-front");
+    const box = $("#swScheme"), cap = $("#swCap"), info = $("#swInfo"), fill = $("#swFill"), step = $("#swStep"), abbr = $("#swAbbr");
     let shown = null;
-    const start = Math.max(0, ALL.indexOf(new URLSearchParams(location.hash.split("?")[1] || "").get("v")));
+    const start = ALL.indexOf(new URLSearchParams(location.hash.split("?")[1] || "").get("v"));
     range.value = start === -1 ? 1 : start;
 
     function draw() {
-      const p = +range.value, s = at(p), st = STOPS[s.near], v = byId(VIEWS, st.id);
-      plane.setAttribute("transform", `translate(0 ${s.y.toFixed(1)}) rotate(${s.a.toFixed(1)} 170 0)`);
+      const p = +range.value, s = at(p), st = STOPS[s.near], v = byId(VIEWS, st.id), on = s.off < .25;
+      plane.setAttribute("transform", `translate(0 ${s.y.toFixed(1)}) rotate(${s.a.toFixed(1)} 180 0)`);
+      pill.setAttribute("transform", `rotate(${(-s.a).toFixed(1)} 320 -17)`);
       probe.setAttribute("transform", `translate(0 ${sideY(s.y).toFixed(1)})`);
-      ptx.textContent = s.off < .25 ? v.abbr : "";
-      fsvg.classList.toggle("cutting", s.off < .25);
-      fsvg.querySelectorAll("[data-k]").forEach(n => n.classList.toggle("cut", s.off < .25 && CUT[st.id].includes(n.dataset.k)));
-      root.querySelectorAll("[data-swgo]").forEach(c => c.classList.toggle("on", +c.dataset.swgo === s.near && s.off < .25));
+      ptx.textContent = on ? v.abbr : "···"; pill.style.opacity = on ? 1 : .75;
+      fsvg.classList.toggle("cutting", on);
+      fsvg.querySelectorAll("[data-k]").forEach(n => n.classList.toggle("cut", on && CUT[st.id].includes(n.dataset.k)));
+      fill.style.width = (p / (STOPS.length - 1) * 100) + "%";
+      root.querySelectorAll(".sw-tick").forEach(c => { const i = +c.dataset.swgo; c.classList.toggle("on", on && i === s.near); c.classList.toggle("past", i <= p + .001); });
+      info.classList.toggle("between", !on);
       if (shown !== st.id) {
         shown = st.id;
+        step.textContent = `${s.near + 1} / ${STOPS.length}`; abbr.textContent = v.abbr;
         box.innerHTML = typeof SCHEMES !== "undefined" && SCHEMES[st.id] ? SCHEMES[st.id]() : "";
         box.style.animation = "none"; void box.offsetWidth; box.style.animation = "";
-        cap.textContent = `Схема среза ${v.abbr} (проверена автором): верх — кпереди, низ — позвоночник, левая сторона плода — справа.`;
+        cap.textContent = "Схема проверена автором. Верх — кпереди, низ — позвоночник, левая сторона плода — справа.";
         info.innerHTML = `<h3>${esc(v.name)}</h3>
-          <p class="small"><b>Как перейти:</b> ${esc(st.move)}</p>
-          <p class="small" style="margin-bottom:.3em"><b>Что должно быть видно:</b></p>
+          <div class="sw-move"><span class="sw-move-i" aria-hidden="true">↥</span><span><b>Как перейти</b>${esc(st.move)}</span></div>
+          <div class="sw-between small">Плоскость между срезами — продолжайте движение датчика.</div>
+          <p class="sw-lbl">Что должно быть видно</p>
           <ul class="check small">${v.check.slice(0, 3).map(x => `<li>${esc(x)}</li>`).join("")}</ul>
-          <p class="small"><a href="#/view/${v.id}">Весь чек-лист и ошибки среза →</a></p>`;
+          <a class="sw-more" href="#/view/${v.id}">Весь чек-лист и ошибки среза ${esc(v.abbr)} →</a>`;
       }
-      info.classList.toggle("between", s.off >= .25);
     }
-    const stopPlay = () => { clearInterval(timer); timer = null; const b = root.querySelector("[data-swplay]"); if (b) { b.textContent = "▶ Проход"; b.setAttribute("aria-pressed", "false"); } };
+    const stopPlay = () => { clearInterval(timer); timer = null; const b = $("[data-swplay]"); if (b) { b.textContent = "▶ Пройти все срезы"; b.setAttribute("aria-pressed", "false"); } };
     range.addEventListener("input", () => { stopPlay(); draw(); });
     root.addEventListener("click", e => {
       const b = e.target.closest("button"); if (!b) return;
@@ -205,16 +270,15 @@
       else if (b.dataset.swstep) { stopPlay(); range.value = Math.max(0, Math.min(STOPS.length - 1, Math.round(+range.value) + +b.dataset.swstep)); draw(); }
       else if (b.dataset.swplay) {
         if (timer) return stopPlay();
-        if (+range.value >= STOPS.length - 1) range.value = 0;
-        b.textContent = "■ Стоп"; b.setAttribute("aria-pressed", "true");
+        if (+range.value >= STOPS.length - 1) { range.value = 0; draw(); }
+        b.textContent = "■ Остановить"; b.setAttribute("aria-pressed", "true");
         let hold = 0;
         timer = setInterval(() => {
           if (!document.body.contains(root)) return stopPlay();
-          const p = +range.value;
           if (hold > 0) { hold--; return; }
-          const np = Math.min(STOPS.length - 1, p + 0.025);
+          const np = Math.min(STOPS.length - 1, +range.value + 0.025);
           range.value = np; draw();
-          if (Math.abs(np - Math.round(np)) < 0.013) { range.value = Math.round(np); draw(); hold = 45; }
+          if (Math.abs(np - Math.round(np)) < 0.013) { range.value = Math.round(np); draw(); hold = 50; }
           if (np >= STOPS.length - 1) stopPlay();
         }, 40);
       }
