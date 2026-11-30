@@ -79,7 +79,8 @@ class Viewer {
     const found = []; gltf.scene.traverse(o => o.isMesh && found.push(o));
     found.forEach(o => {
       const k = o.name in this.byKey ? o.name : o.parent && o.parent.name in this.byKey ? o.parent.name : null;
-      if (!k) return;
+      // узлы glb, которых нет в списке структур (например, миокард «myo»), не показываются
+      if (!k) { o.removeFromParent(); o.geometry.dispose(); return; }
       const wall = this.byKey[k].group === "walls";
       o.material = new THREE.MeshStandardMaterial({
         color: new THREE.Color(this.byKey[k].color), roughness: wall ? .7 : .55, metalness: 0, side: THREE.FrontSide,
