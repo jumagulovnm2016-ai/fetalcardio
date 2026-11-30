@@ -135,6 +135,8 @@
       ${feat("#/chd", I.heart, "red", "Атлас пороков", `${CHD.length} ключевых ВПС: критерии, срезы, дифдиагноз, ловушки.`)}
       ${feat("#/quiz", I.quiz, "red", "Проверка знаний", `${QUIZ.length} вопросов с разбором ответов.`)}
     </div>
+    ${FC.sweep ? `<a class="card feature" href="#/sweep"><span class="tile">${I.views}</span>
+      <span><h3>Sweep-тренажёр</h3><span class="small muted">Ведите плоскость от живота к шее плода и смотрите, как Situs переходит в 4CV, LVOT, RVOT, 3VV и 3VT. Черновик — на экспертной проверке.</span></span></a>` : ""}
     ${IMAGES.length ? `<a class="card feature" href="#/images"><span class="tile red">${I.views}</span>
       <span><h3>Библиотека эхограмм</h3><span class="small muted">${IMAGES.length} снимков и рисунков из открытых источников с указанием автора и лицензии.</span></span></a>` : ""}
     ${ATLAS.length ? `<a class="card feature" href="#/atlas"><span class="tile">${I.views}</span>
@@ -159,6 +161,7 @@
   function viewsList() {
     return `<h1>Стандартные срезы</h1>
       <p class="subtitle">Скрининг сердца плода по порядку: situs → 4CV → LVOT → RVOT → 3VV → 3VT. Сегментарный принцип: предсердия, желудочки, магистральные артерии и соединения между ними.</p>
+      ${FC.sweep ? `<a class="card feature" href="#/sweep"><span class="tile">▲</span><span><h3>Sweep-тренажёр</h3><span class="small muted">Все шесть срезов одним движением датчика: где проходит плоскость и что получается на экране.</span></span></a>` : ""}
       ${VIEWS.map(v => item(`#/view/${v.id}`, esc(v.abbr), v.name, `${v.check.length} пунктов чек-листа`, "v_" + v.id)).join("")}${foot()}`;
   }
 
@@ -171,6 +174,7 @@
       <div>${statusBadge(v.status)}</div>
       <figure class="scheme">${SCHEMES[id] ? SCHEMES[id]() : ""}<figcaption>Схема нормы, приближенная к анатомии поперечного среза; проверена автором ${id === "lvot" ? "14.11.2026" : "12.11.2026"}, пропорции условны. Верх — кпереди, низ — позвоночник, левая сторона плода — справа.</figcaption></figure>
       ${ATLAS.filter(t => t.view === id && !t.chd && !t.lesion).map(t => item(`#/atlas/${t.id}`, esc(t.abbr), "Подробная анатомическая схема среза", `Атлас: ${t.structures.length} структур с подписями и легендой · ${t.status === "approved" ? "проверено" : "черновик"}`, "t_" + t.id)).join("")}
+      ${FC.sweep ? item(`#/sweep?v=${id}`, "▲", "Этот срез в Sweep-тренажёре", "Откуда и куда ведёт датчик, соседние срезы · черновик", "sw_" + id) : ""}
       ${H3N && H3N.planes.some(pl => pl.view === id) ? item(`#/heart3d/normal?plane=${H3N.planes.find(pl => pl.view === id).id}`, "3D", "Этот срез на 3D-модели сердца", `Плоскость ${esc(v.abbr)} на объёмной модели нормы · ${H3N.status === "approved" ? "проверено" : "черновик"}`, "h3_" + id) : ""}
       ${H3S.filter(h => h.view === id).map(h => item(`#/heart3d/${h.id}?plane=${id}`, "3D", h.short, `3D-модель порока · плоскость ${esc(v.abbr)} · ${h.status === "approved" ? "проверено" : "черновик"}`, "h3m_" + h.id, "red")).join("")}
       ${ATLAS.some(t => t.view === id && (t.chd || t.lesion)) ? `<h2>Пороки на этом срезе</h2>${ATLAS.filter(t => t.view === id && (t.chd || t.lesion)).map(atlasItem).join("")}` : ""}
@@ -512,6 +516,7 @@
     return `<h1>Поиск</h1><p class="subtitle">«${esc(q)}» — найдено: ${res.length}</p>${rows.length ? rows.join("") : '<p class="muted">Ничего не найдено. Попробуйте сокращение (ТФ, TOF, 3VT), английское название или признак («верхом», «коронарный синус»).</p>'}`;
   }
 
+  const swCtx = () => ({ esc, statusBadge, foot, byId, VIEWS });
   const notFound = () => `<h1>Страница не найдена</h1><p><a href="#/">На главную</a></p>`;
 
   /* ---------- роутер ---------- */
@@ -529,6 +534,7 @@
       case "chd": html = id ? chdPage(id) : chdList(); break;
       case "atlas": html = id ? atlasPage(id) : atlasList(); nav = id && (byId(ATLAS, id)?.chd || byId(ATLAS, id)?.lesion) ? "chd" : "views"; break;
       case "heart3d": html = id ? heart3dPage(id) : heart3dList(); nav = id && id !== "normal" ? "chd" : "views"; break;
+      case "sweep": html = FC.sweep ? FC.sweep.html(swCtx()) : notFound(); nav = "views"; break;
       case "images": html = imagesList(); nav = ""; break;
       case "img": html = imagePage(id); nav = ""; break;
       case "quiz": html = quizPage(); break;
@@ -536,10 +542,12 @@
       default: html = notFound();
     }
     if (h3 && !(p === "heart3d" && id)) { h3.dispose(); h3 = null; }
+    FC.sweep && FC.sweep.dispose();
     $app.innerHTML = html;
     $app.style.animation = "none"; void $app.offsetWidth; $app.style.animation = "";
     document.querySelectorAll("#nav a").forEach(a => a.classList.toggle("active", a.dataset.nav === nav));
     if (p === "atlas" && id) mountAtlas();
+    if (p === "sweep" && FC.sweep) FC.sweep.mount(swCtx());
     if (p === "heart3d" && id && byId(H3S, id)) mountHeart3d(byId(H3S, id), new URLSearchParams(qs || "").get("plane"));
   }
 

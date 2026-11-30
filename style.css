@@ -325,3 +325,24 @@ figure.imgfig .cap-en p{margin:6px 0 0}
 .h3-anim p{flex-basis:100%;margin:0}
 .h3-anim .dot{display:inline-block;width:9px;height:9px;border-radius:50%;vertical-align:middle;margin-right:2px}
 .h3-anim .dot.blue{background:#4f8cff}.h3-anim .dot.red{background:#ff4d3d}.h3-anim .dot.pink{background:#ff8f80}
+
+/* ---------- Sweep-тренажёр ---------- */
+.sw{display:grid;gap:12px;margin:12px 0}
+.sw-top{padding:10px}
+.sw-figs{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:8px;align-items:center}
+.sw-front{display:block;width:100%;max-width:400px;height:auto;margin:0 auto}
+.sw-sidebox{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.sw-side{width:100%;height:auto}
+.sw-front #swPlane,.sw-side #swProbe{transition:transform .12s linear}
+.sw-ctl{display:flex;gap:8px;align-items:center;margin-top:8px}
+.sw-ctl input[type=range]{flex:1;accent-color:var(--sv-accent);min-width:0}
+.sw-ctl .btn{white-space:nowrap}
+.sw-chips{margin:8px 0 0;padding:2px 0 2px}
+.sw-bottom{display:grid;gap:12px}
+.sw-scheme{margin:0}
+.sw-scheme #swScheme{animation:fade .3s ease}
+.sw-info h3{margin:0 0 .4em}
+.sw-info.between{opacity:.55}
+@media (min-width:900px){.sw{grid-template-columns:1.05fr 1fr;align-items:start}.sw-top{position:sticky;top:76px}}
+@media (max-width:420px){.sw-figs{grid-template-columns:minmax(0,1fr) 84px}.sw-sidebox .small{font-size:.7rem}}
+.sw>*,.sw-bottom>*{min-width:0}
