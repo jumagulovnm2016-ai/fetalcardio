@@ -3414,7 +3414,9 @@ FC.IMAGES = [
     "cards": [
       "view:4cv"
     ],
-    "status": "draft",
+    "status": "approved",
+    "reviewedBy": "Жумагулов Н.М.",
+    "reviewedAt": "2026-11-26",
     "source": {
       "kind": "article",
       "authors": "Leung KY.",
@@ -3438,7 +3440,9 @@ FC.IMAGES = [
     "cards": [
       "view:lvot"
     ],
-    "status": "draft",
+    "status": "approved",
+    "reviewedBy": "Жумагулов Н.М.",
+    "reviewedAt": "2026-11-26",
     "source": {
       "kind": "article",
       "authors": "Leung KY.",
@@ -3462,7 +3466,9 @@ FC.IMAGES = [
     "cards": [
       "view:3vv"
     ],
-    "status": "draft",
+    "status": "approved",
+    "reviewedBy": "Жумагулов Н.М.",
+    "reviewedAt": "2026-11-26",
     "source": {
       "kind": "article",
       "authors": "Leung KY.",
@@ -3486,7 +3492,9 @@ FC.IMAGES = [
     "cards": [
       "view:3vt"
     ],
-    "status": "draft",
+    "status": "approved",
+    "reviewedBy": "Жумагулов Н.М.",
+    "reviewedAt": "2026-11-26",
     "source": {
       "kind": "article",
       "authors": "Leung KY.",
