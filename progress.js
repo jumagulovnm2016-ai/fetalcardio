@@ -16,11 +16,11 @@ var FC = globalThis.FC = globalThis.FC || {};
   function build(state, now = new Date()) {
     return {
       app: APP, format: FORMAT, exportedAt: now.toISOString(),
-      data: { studied: Object.keys(state.studied || {}).sort(), quizBest: state.quizBest || null }
+      data: { studied: Object.keys(state.studied || {}).sort(), quizBest: state.quizBest || null, srs: state.srs || {} }
     };
   }
 
-  /* Возвращает { ok, data:{studied, quizBest}, skipped:[...], error } — без побочных эффектов. */
+  /* Возвращает { ok, data:{studied, quizBest, srs}, skipped:[...], error } — без побочных эффектов. */
   function parse(text, D) {
     let obj;
     try { obj = typeof text === "string" ? JSON.parse(text) : text; } catch { return { ok: false, error: "Файл не является корректным JSON." }; }
@@ -39,7 +39,19 @@ var FC = globalThis.FC = globalThis.FC || {};
       if (Number.isInteger(q.score) && Number.isInteger(q.total) && q.total > 0 && q.score >= 0 && q.score <= q.total) quizBest = { score: q.score, total: q.total };
       else skipped.push("quizBest");
     }
-    return { ok: true, data: { studied, quizBest }, skipped, exportedAt: obj.exportedAt || null };
+    /* Интервальное повторение: { "<ключ вопроса>": { b: 1–5, d: "ГГГГ-ММ-ДД" } }. Поле необязательное (старые файлы). */
+    let srs = null;
+    if (d.srs != null) {
+      if (typeof d.srs !== "object" || Array.isArray(d.srs)) skipped.push("srs");
+      else {
+        srs = {};
+        Object.entries(d.srs).forEach(([k, v]) => {
+          if (/^(q|i)-[a-z0-9-]{1,80}$/.test(k) && v && Number.isInteger(v.b) && v.b >= 1 && v.b <= 5 && /^\d{4}-\d{2}-\d{2}$/.test(v.d)) srs[k] = { b: v.b, d: v.d };
+          else skipped.push("srs:" + String(k).slice(0, 40));
+        });
+      }
+    }
+    return { ok: true, data: { studied, quizBest, srs }, skipped, exportedAt: obj.exportedAt || null };
   }
 
   FC.progress = { build, parse, APP, FORMAT };

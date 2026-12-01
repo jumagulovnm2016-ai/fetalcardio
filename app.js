@@ -454,36 +454,91 @@
   }
 
   /* ---------- тест ---------- */
+  /* Вопросы по эхограммам строятся автоматически из библиотеки снимков: берутся только снимки
+     с проверенной автором привязкой ровно к одному срезу или одному пороку. Ответ — эта привязка,
+     разбор — подпись автора снимка. Новых медицинских утверждений здесь нет. */
+  const hash = t => { let h = 5381; for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) >>> 0; return h.toString(36); };
+  const qKey = q => q.key || "q-" + hash(q.q);
+  const IMG_GROUPS_CHD = ["Другие ВПС", "Аномалии дуги аорты и вен"];
+  let imgBank = null;
+  function imgQuestions() {
+    if (imgBank) return imgBank;
+    const pick = (pool, right, n) => shuffle(pool.filter(x => x !== right)).slice(0, n);
+    const views = IMAGES.filter(im => im.status === "approved" && im.cards.length === 1 && im.cards[0].startsWith("view:")).map(im => {
+      const v = byId(VIEWS, im.cards[0].slice(5)); if (!v) return null;
+      const opts = shuffle([v, ...pick(VIEWS, v, 3)]);
+      return { key: "i-" + im.id, img: im, q: "Какой стандартный срез на эхограмме?", opts: opts.map(x => `${x.abbr} — ${x.name}`), a: opts.indexOf(v),
+        exp: im.captionRu || im.caption || im.label, href: `#/view/${v.id}`, hrefText: "Открыть срез" };
+    });
+    const pool = CHD.filter(c => c.cat !== "rhythm");
+    const chds = IMAGES.filter(im => im.status === "approved" && IMG_GROUPS_CHD.includes(im.group) && im.cards.filter(c => c.startsWith("chd:")).length === 1).map(im => {
+      const c = byId(CHD, im.cards.find(x => x.startsWith("chd:")).slice(4)); if (!c) return null;
+      const same = pool.filter(x => x.cat === c.cat && x !== c), other = pool.filter(x => x.cat !== c.cat);
+      const opts = shuffle([c, ...[...shuffle(same).slice(0, 2), ...shuffle(other)].slice(0, 3)]);
+      return { key: "i-" + im.id, img: im, q: "Какой порок показан на снимке?", opts: opts.map(x => x.name), a: opts.indexOf(c),
+        exp: im.captionRu || im.caption || im.label, link: c.id };
+    });
+    return imgBank = [...views, ...chds].filter(Boolean);
+  }
+
+  /* Интервальное повторение (система Лейтнера): верный ответ переводит вопрос в следующую «коробку»,
+     ошибка возвращает в первую. Интервалы — 1, 3, 7, 14, 30 дней. Хранится в этом браузере (fc_srs). */
+  const SRS_DAYS = [1, 1, 3, 7, 14, 30];
+  const today = () => new Date().toISOString().slice(0, 10);
+  const addDays = n => { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+  function srsMark(q, right) {
+    const s = store.get("srs", {}), k = qKey(q), cur = s[k] || { b: 0 };
+    const b = right ? Math.min(cur.b + 1, 5) : 1;
+    s[k] = { b, d: right ? addDays(SRS_DAYS[b]) : today() };
+    store.set("srs", s);
+  }
+  const allQuestions = () => [...QUIZ, ...imgQuestions()];
+  function dueQuestions() {
+    const s = store.get("srs", {}), t = today();
+    return allQuestions().filter(q => { const e = s[qKey(q)]; return e && e.d <= t; });
+  }
+
   let quiz = null;
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  function startQuiz(n) {
-    quiz = { items: shuffle(QUIZ).slice(0, n).map(q => ({ ...q, order: shuffle(q.opts.map((_, i) => i)) })),
+  function startQuiz(n, mode = "text") {
+    const src = mode === "img" ? imgQuestions() : mode === "review" ? dueQuestions() : QUIZ;
+    quiz = { mode, items: shuffle(src).slice(0, n).map(q => ({ ...q, order: shuffle(q.opts.map((_, i) => i)) })),
       i: 0, score: 0, answered: false, choice: null, wrong: [] };
   }
+  const qLink = q => q.href ? `<a href="${q.href}">${esc(q.hrefText)} →</a>` : q.link ? `<a href="#/chd/${q.link}">Открыть карточку порока →</a>` : "";
+  const qImg = q => q.img ? `<figure class="imgfig quiz-img"><img src="${esc(q.img.file)}" alt="Эхограмма для вопроса" decoding="async"></figure>` : "";
   function quizPage() {
     if (!quiz) {
-      const best = store.get("quizBest", null);
+      const best = store.get("quizBest", null), due = dueQuestions().length, nImg = imgQuestions().length;
+      const seen = Object.keys(store.get("srs", {})).length;
       return `<h1>Проверка знаний</h1>
         <p class="subtitle">Вопросы выбираются случайно, варианты перемешиваются. После каждого ответа — разбор.</p>
         ${best ? `<div class="card row between"><span class="muted">Лучший результат</span><b>${best.score} из ${best.total}</b></div>` : ""}
-        <div class="row" style="margin-top:14px"><button class="btn" data-quiz="10">Начать: 10 вопросов</button><button class="btn ghost" data-quiz="${QUIZ.length}">Все ${QUIZ.length}</button></div>${foot()}`;
+        <div class="row" style="margin-top:14px"><button class="btn" data-quiz="10">Начать: 10 вопросов</button><button class="btn ghost" data-quiz="${QUIZ.length}">Все ${QUIZ.length}</button></div>
+        ${nImg ? `<h2>По эхограммам</h2>
+        <p class="small muted">${nImg} вопросов «какой срез?» и «какой порок?» по снимкам библиотеки с проверенной автором привязкой. Разбор — подпись автора снимка и ссылка на карточку.</p>
+        <div class="row"><button class="btn" data-quiz="10" data-mode="img">10 снимков</button><button class="btn ghost" data-quiz="${nImg}" data-mode="img">Все ${nImg}</button></div>` : ""}
+        <h2>Интервальное повторение</h2>
+        <p class="small muted">Ошибки возвращаются на следующий день, верные ответы — через 1, 3, 7, 14 и 30 дней. ${seen ? `Отвечено вопросов: ${seen}.` : "Начните любой тест — вопросы попадут в повторение."}</p>
+        <div class="row"><button class="btn ${due ? "" : "ghost"}" data-quiz="20" data-mode="review" ${due ? "" : "disabled"}>${due ? `Повторить сегодня: ${due}` : "На сегодня повторять нечего"}</button></div>${foot()}`;
     }
     const total = quiz.items.length;
     if (quiz.i >= total) {
       const best = store.get("quizBest", null);
       const pct = quiz.score / total;
-      if (!best || pct > best.score / best.total) store.set("quizBest", { score: quiz.score, total });
-      const wrong = quiz.wrong.map(q => `<div class="card"><b>${esc(q.q)}</b><br><span class="small">Верно: <b>${esc(q.opts[q.a])}</b></span><br>
-        <span class="small muted">${esc(q.exp)}</span>${q.link ? `<br><a class="small" href="#/chd/${q.link}">Открыть карточку →</a>` : ""}</div>`).join("");
+      if (quiz.mode === "text" && (!best || pct > best.score / best.total)) store.set("quizBest", { score: quiz.score, total });
+      const wrong = quiz.wrong.map(q => `<div class="card">${q.img ? `<img class="quiz-thumb" src="${esc(q.img.file)}" alt="" loading="lazy">` : ""}<b>${esc(q.q)}</b><br><span class="small">Верно: <b>${esc(q.opts[q.a])}</b></span><br>
+        <span class="small muted">${esc(q.exp)}</span>${qLink(q) ? `<br><span class="small">${qLink(q)}</span>` : ""}</div>`).join("");
+      const due = dueQuestions().length;
       return `<div class="card" style="text-align:center;padding:26px 18px">
           <div class="kicker muted">Результат</div><div class="score">${quiz.score} / ${total}</div>
           <div class="progress" style="max-width:280px;margin:14px auto"><i style="width:${Math.round(pct * 100)}%"></i></div>
           <p class="muted" style="margin:0">${pct >= .85 ? "Отличный уровень." : pct >= .6 ? "Хорошая база — повторите разобранные вопросы." : "Стоит вернуться к срезам и алгоритмам."}</p></div>
         ${wrong ? `<h2>Разбор ошибок</h2>${wrong}` : ""}
-        <div class="row" style="margin-top:14px"><button class="btn" data-quiz="10">Ещё раз</button><button class="btn ghost" data-quizreset="1">К началу</button></div>${foot()}`;
+        <div class="row" style="margin-top:14px"><button class="btn" data-quiz="10" data-mode="${quiz.mode === "review" ? "text" : quiz.mode}">Ещё раз</button>${due ? `<button class="btn ghost" data-quiz="20" data-mode="review">Повторить ошибки: ${due}</button>` : ""}<button class="btn ghost" data-quizreset="1">К началу</button></div>${foot()}`;
     }
     const q = quiz.items[quiz.i];
-    const letters = "АБВГ";
+    const letters = "АБВГДЕ";
     const opts = q.order.map((oi, k) => {
       let cls = "opt";
       if (quiz.answered) { if (oi === q.a) cls += " right"; else if (oi === quiz.choice) cls += " wrong"; }
@@ -491,9 +546,10 @@
     }).join("");
     return `<div class="row between"><span class="small muted">Вопрос ${quiz.i + 1} из ${total}</span><span class="badge ok">Верно: ${quiz.score}</span></div>
       <div class="progress"><i style="width:${Math.round(quiz.i / total * 100)}%"></i></div>
-      <h2 style="margin-top:4px">${esc(q.q)}</h2>${opts}
+      <h2 style="margin-top:4px">${esc(q.q)}</h2>${qImg(q)}${opts}
       ${quiz.answered ? `<div class="note ${quiz.choice === q.a ? "info" : ""}">${quiz.choice === q.a ? "<b>Верно.</b> " : "<b>Неверно.</b> "}${esc(q.exp)}
-        ${q.link ? `<br><a href="#/chd/${q.link}">Открыть карточку порока →</a>` : ""}</div>
+        ${q.img ? `<br><a class="small" href="#/img/${q.img.id}">Снимок, источник и лицензия →</a>` : ""}
+        ${qLink(q) ? `<br>${qLink(q)}` : ""}</div>
         <button class="btn" data-next="1">${quiz.i + 1 < total ? "Дальше →" : "Результат"}</button>` : ""}`;
   }
 
@@ -599,11 +655,12 @@
       const el = document.getElementById("s-" + t.dataset.jump);
       if (el) window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - 120, behavior: "smooth" });
     }
-    else if (t.dataset.quiz) { startQuiz(+t.dataset.quiz); render(); window.scrollTo(0, 0); }
+    else if (t.dataset.quiz) { startQuiz(+t.dataset.quiz, t.dataset.mode || "text"); render(); window.scrollTo(0, 0); }
     else if (t.dataset.quizreset) { quiz = null; render(); }
     else if (t.dataset.ans !== undefined) {
       const q = quiz.items[quiz.i]; quiz.answered = true; quiz.choice = +t.dataset.ans;
       if (quiz.choice === q.a) quiz.score++; else quiz.wrong.push(q);
+      srsMark(q, quiz.choice === q.a);
       render();
     }
     else if (t.dataset.export) exportProgress();
@@ -635,7 +692,7 @@
   }
 
   function exportProgress() {
-    const data = FC.progress.build({ studied: studied(), quizBest: store.get("quizBest", null) });
+    const data = FC.progress.build({ studied: studied(), quizBest: store.get("quizBest", null), srs: store.get("srs", {}) });
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
@@ -674,6 +731,7 @@
     if (!confirm(msg)) return;
     store.set("studied", res.data.studied);
     nb ? store.set("quizBest", nb) : (() => { try { localStorage.removeItem("fc_quizBest"); } catch {} })();
+    if (res.data.srs) store.set("srs", res.data.srs);
     render(); toast("Прогресс импортирован");
   });
 

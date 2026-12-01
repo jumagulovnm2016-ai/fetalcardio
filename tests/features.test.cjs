@@ -135,3 +135,14 @@ test("3D-сердце: модели, просмотрщик и three.js на м�
   }
   assert.equal(FC.validate(FC).errors.length, 0);
 });
+
+test("прогресс: интервальное повторение экспортируется и проверяется при импорте", () => {
+  const srs = { "q-abc123": { b: 2, d: "2026-12-05" }, "i-pmc5809570-f1": { b: 5, d: "2027-01-01" } };
+  const r = FC.progress.parse(JSON.stringify(FC.progress.build({ studied: {}, srs })), FC);
+  assert.ok(r.ok); assert.deepEqual(JSON.parse(JSON.stringify(r.data.srs)), srs);
+  const bad = FC.progress.parse(JSON.stringify({ app: "fetalcardio", format: 1, data: { studied: [], srs: { "<x>": { b: 9, d: "x" }, "q-ok": { b: 1, d: "2026-12-02" } } } }), FC);
+  assert.deepEqual(Object.keys(bad.data.srs), ["q-ok"]);
+  assert.ok(bad.skipped.some(s => s.startsWith("srs:")));
+  const old = FC.progress.parse(JSON.stringify({ app: "fetalcardio", format: 1, data: { studied: [] } }), FC);
+  assert.equal(old.data.srs, null);
+});

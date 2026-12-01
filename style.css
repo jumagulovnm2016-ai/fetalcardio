@@ -374,3 +374,7 @@ figure.imgfig .cap-en p{margin:6px 0 0}
 @media (min-width:900px){.sw{grid-template-columns:1.1fr 1fr;align-items:start}.sw-stage{position:sticky;top:76px}}
 @media (max-width:440px){.sw-figs{grid-template-columns:minmax(0,1fr) 86px;gap:6px}.sw-side{margin-top:16px}.sw-note{font-size:.66rem}.sw-tick span{font-size:.68rem}.sw-play{min-width:0;flex:1}}
 .sw-track input[type=range]:focus,.sw-track input[type=range]:focus-visible{outline:none}
+/* тест по эхограммам */
+figure.quiz-img{margin:6px 0 12px;text-align:center}
+figure.quiz-img img{max-width:100%;max-height:52vh;border-radius:10px;object-fit:contain}
+.quiz-thumb{float:right;width:84px;height:64px;object-fit:cover;border-radius:8px;margin:0 0 6px 10px}
