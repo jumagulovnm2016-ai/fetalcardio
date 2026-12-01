@@ -1,5 +1,6 @@
 (() => {
   const { META, CATS, VIEWS, ALGOS, CHD, QUIZ, REFS } = FC;
+  const RHYTHM = CHD.filter(c => c.cat === "rhythm"), DEFECTS = CHD.filter(c => c.cat !== "rhythm");
   const ATLAS = FC.ATLAS || [];
   const H3S = FC.HEART3D || [], H3N = H3S.find(h => h.id === "normal") || null;
   const IMAGES = FC.IMAGES || [], IMAGE_GROUPS = FC.IMAGE_GROUPS || [];
@@ -125,14 +126,15 @@
       <div class="stats">
         <div class="stat"><b>${done}/${total}</b><span>изучено</span></div>
         <div class="stat"><b>${best ? `${best.score}/${best.total}` : "—"}</b><span>лучший тест</span></div>
-        <div class="stat"><b>${CHD.length}</b><span>пороков</span></div>
+        <div class="stat"><b>${DEFECTS.length}</b><span>пороков</span></div>
       </div>
       <div class="progress" style="margin:14px 0 0"><i style="width:${Math.round(done / total * 100)}%"></i></div>
     </section>
     <div class="grid two">
       ${feat("#/views", I.views, "", "Стандартные срезы", "Situs, 4CV, LVOT, RVOT, 3VV, 3VT — схема, техника, чек-лист, ошибки.")}
       ${feat("#/algos", I.algos, "", "От находки к диагнозу", `${ALGOS.length} алгоритмов: что проверить и какой дифференциальный ряд.`)}
-      ${feat("#/chd", I.heart, "red", "Атлас пороков", `${CHD.length} ключевых ВПС: критерии, срезы, дифдиагноз, ловушки.`)}
+      ${feat("#/chd", I.heart, "red", "Атлас пороков", `${DEFECTS.length} ВПС и опухолей сердца: критерии, срезы, дифдиагноз, ловушки.`)}
+      ${RHYTHM.length ? feat("#/chd?cat=rhythm", I.heart, "", "Нарушения ритма", `${RHYTHM.length} карточки: М-режим, допплер AV-интервала, экстрасистолия, тахикардии, AV-блокада.`) : ""}
       ${feat("#/quiz", I.quiz, "red", "Проверка знаний", `${QUIZ.length} вопросов с разбором ответов.`)}
     </div>
     ${FC.sweep ? `<a class="card feature" href="#/sweep"><span class="tile">${I.views}</span>
@@ -413,7 +415,7 @@
   let chdFilter = "all";
   function chdList() {
     const list = CHD.filter(c => chdFilter === "all" || c.cat === chdFilter);
-    return `<h1>Атлас пороков</h1>
+    return `<h1>${chdFilter === "rhythm" ? "Нарушения ритма" : "Атлас пороков"}</h1>
       <div class="chips">${[["all", "Все"], ...Object.entries(CATS)].map(([k, t]) =>
         `<button class="chip ${chdFilter === k ? "on" : ""}" data-filter="${k}">${esc(t)}</button>`).join("")}</div>
       ${list.map(c => item(`#/chd/${c.id}`, esc(c.abbr.slice(0, 5)), c.name,
@@ -531,7 +533,7 @@
       case "view": html = viewPage(id); nav = "views"; break;
       case "algos": html = algosList(); break;
       case "algo": html = algoPage(id); nav = "algos"; break;
-      case "chd": html = id ? chdPage(id) : chdList(); break;
+      case "chd": if (!id && qs) { const cat = new URLSearchParams(qs).get("cat"); if (cat && (cat === "all" || CATS[cat])) chdFilter = cat; } html = id ? chdPage(id) : chdList(); break;
       case "atlas": html = id ? atlasPage(id) : atlasList(); nav = id && (byId(ATLAS, id)?.chd || byId(ATLAS, id)?.lesion) ? "chd" : "views"; break;
       case "heart3d": html = id ? heart3dPage(id) : heart3dList(); nav = id && id !== "normal" ? "chd" : "views"; break;
       case "sweep": html = FC.sweep ? FC.sweep.html(swCtx()) : notFound(); nav = "views"; break;

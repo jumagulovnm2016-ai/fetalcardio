@@ -210,8 +210,8 @@ test("атлас пороков: схемы ВПС — статус с реце�
   }
   for (const id of ["coa", "hlhs", "avsd", "ebstein", "tapvr", "tof", "cat", "tga", "dorv"])
     assert.ok(FC.ATLAS.some(t => t.chd === id), `нет схемы для карточки ${id}`);
-  const d = { ...FC, ATLAS: clone(FC.ATLAS) }, t = d.ATLAS.find(x => x.lesion);
-  delete t.view;
+  const d = { ...FC, ATLAS: clone(FC.ATLAS) }, t = d.ATLAS.find(x => x.id === "ps-rvot");
+  delete t.chd; t.lesion = "Стеноз клапана лёгочной артерии"; delete t.view;
   assert.ok(FC.validate(d).errors.some(e => e.includes("lesion")));
 });
 
@@ -228,7 +228,23 @@ test("атлас нормы: у каждого стандартного срез
 });
 
 test("проверка автора 26.11.2026: срезы, алгоритмы, карточки, атлас — approved; вопрос о ТФ в LVOT — черновик", () => {
-  for (const x of [...FC.VIEWS, ...FC.ALGOS, ...FC.CHD, ...FC.ATLAS]) assert.equal(x.status, "approved", x.id);
+  const NEW = new Set(["paivs", "ta", "as", "iaa", "cctga", "heterotaxy", "raa", "rhabdo", "ectopy", "svt", "flutter", "avb"]);
+  for (const x of [...FC.VIEWS, ...FC.ALGOS, ...FC.CHD, ...FC.ATLAS]) assert.equal(x.status, NEW.has(x.id) ? "draft" : "approved", x.id);
   const q = FC.QUIZ.find(q => q.q.startsWith("Основной признак тетрады Фалло в LVOT"));
   assert.equal(q.status, "draft", "термин «перимембранозный»/«мальпозиционный» ждёт решения автора");
+});
+
+test("новые карточки (декабрь 2026): черновики; у каждого числа — сверенный источник раздела", () => {
+  const NEW = ["paivs", "ta", "as", "iaa", "cctga", "heterotaxy", "raa", "rhabdo", "ectopy", "svt", "flutter", "avb"];
+  for (const id of NEW) {
+    const c = FC.CHD.find(x => x.id === id);
+    assert.ok(c, id); assert.equal(c.status, "draft", id);
+    for (const sec of ["freq", "assoc", "prognosis"]) {
+      const txt = c[sec];
+      if (/\d+(,\d+)?\s*%|\d+ из \d+|\d+:\d/.test(txt))
+        assert.ok(c.references.some(r => r.section === sec && r.verified), `${id}.${sec}: число без сверенного источника`);
+    }
+  }
+  for (const id of ["ps-rvot", "as-lvot", "rai-situs", "lai-situs", "rab-3vt", "cctga-4cv"]) assert.ok(FC.ATLAS.find(t => t.id === id).chd, `${id}: привязка к карточке`);
+  assert.equal(FC.HEART3D.find(h => h.id === "raa").chd, "raa");
 });
