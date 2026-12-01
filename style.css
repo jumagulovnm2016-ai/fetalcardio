@@ -378,3 +378,11 @@ figure.imgfig .cap-en p{margin:6px 0 0}
 figure.quiz-img{margin:6px 0 12px;text-align:center}
 figure.quiz-img img{max-width:100%;max-height:52vh;border-radius:10px;object-fit:contain}
 .quiz-thumb{float:right;width:84px;height:64px;object-fit:cover;border-radius:8px;margin:0 0 6px 10px}
+/* калькуляторы и протокол */
+.tcalc .tgrid,.card .tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:8px 0}
+label.tl{display:grid;gap:4px;font-size:.85rem;color:var(--muted)}
+label.tl input,label.tl select{font:500 1rem var(--body);padding:9px 11px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--text)}
+.tout{margin:8px 0}
+.pview .chips{margin:8px 0}
+.pnote{width:100%;font:500 .95rem var(--body);padding:9px 11px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--text);margin-top:8px}
+textarea.pout{width:100%;font:500 .92rem/1.5 var(--body);padding:12px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--text);box-sizing:border-box}

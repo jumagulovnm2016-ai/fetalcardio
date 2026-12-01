@@ -367,5 +367,17 @@ FC.REFS = {
     doi: "10.1161/CIRCULATIONAHA.107.707661",
     pmid: "18195175",
     url: "https://doi.org/10.1161/CIRCULATIONAHA.107.707661"
+  },
+  "tongprasert-2011-z": {
+    title: "Reference ranges of fetal aortic and pulmonary valve diameter derived by STIC from 14 to 40 weeks of gestation",
+    authors: "Tongprasert F, Srisupundit K, Luewan S, et al.",
+    journal: "Prenat Diagn",
+    year: 2011,
+    volume: "31",
+    issue: "5",
+    pages: "439-445",
+    doi: "10.1002/pd.2711",
+    pmid: "21312198",
+    url: "https://doi.org/10.1002/pd.2711"
   }
 };

@@ -139,6 +139,8 @@
     </div>
     ${FC.sweep ? `<a class="card feature" href="#/sweep"><span class="tile">${I.views}</span>
       <span><h3>Sweep-тренажёр</h3><span class="small muted">Ведите плоскость от живота к шее плода и смотрите, как Situs переходит в 4CV, LVOT, RVOT, 3VV и 3VT. Черновик — на экспертной проверке.</span></span></a>` : ""}
+    ${FC.tools ? `<div class="grid two">${feat("#/tools", I.algos, "", "Калькуляторы", "Z-оценки АК и ЛА, ЧСС и механический PR, индексы коарктации и ТАДЛВ, Mod-MPI.")}
+      ${feat("#/protocol", I.views, "", "Протокол скрининга", "Чек-лист шести срезов и готовый текст заключения.")}</div>` : ""}
     ${IMAGES.length ? `<a class="card feature" href="#/images"><span class="tile red">${I.views}</span>
       <span><h3>Библиотека эхограмм</h3><span class="small muted">${IMAGES.length} снимков и рисунков из открытых источников с указанием автора и лицензии.</span></span></a>` : ""}
     ${ATLAS.length ? `<a class="card feature" href="#/atlas"><span class="tile">${I.views}</span>
@@ -578,6 +580,7 @@
   }
 
   const swCtx = () => ({ esc, statusBadge, foot, byId, VIEWS });
+  const toolCtx = () => ({ esc, statusBadge, foot, VIEWS, REFS, rerender: render });
   const notFound = () => `<h1>Страница не найдена</h1><p><a href="#/">На главную</a></p>`;
 
   /* ---------- роутер ---------- */
@@ -599,6 +602,8 @@
       case "images": html = imagesList(); nav = ""; break;
       case "img": html = imagePage(id); nav = ""; break;
       case "quiz": html = quizPage(); break;
+      case "tools": html = FC.tools ? FC.tools.html(toolCtx()) : notFound(); nav = ""; break;
+      case "protocol": html = FC.tools ? FC.tools.protocol(toolCtx()) : notFound(); nav = "views"; break;
       case "search": html = searchPage(decodeURIComponent((qs || "").replace(/^q=/, ""))); nav = ""; break;
       default: html = notFound();
     }
@@ -609,6 +614,7 @@
     document.querySelectorAll("#nav a").forEach(a => a.classList.toggle("active", a.dataset.nav === nav));
     if (p === "atlas" && id) mountAtlas();
     if (p === "sweep" && FC.sweep) FC.sweep.mount(swCtx());
+    if ((p === "tools" || p === "protocol") && FC.tools) FC.tools.mount(toolCtx());
     if (p === "heart3d" && id && byId(H3S, id)) mountHeart3d(byId(H3S, id), new URLSearchParams(qs || "").get("plane"));
   }
 
