@@ -15,7 +15,7 @@
   const byId = (arr, id) => arr.find(x => x.id === id);
   const studied = () => store.get("studied", {});
   const isDone = key => !!studied()[key];
-  const toggleDone = key => { const s = studied(); s[key] ? delete s[key] : (s[key] = 1); store.set("studied", s); };
+  const toggleDone = key => { const s = studied(); s[key] ? delete s[key] : (s[key] = 1); store.set("studied", s); sync.push(); };
 
   /* ---------- иконки ---------- */
   const I = {
@@ -147,7 +147,7 @@
       <span><h3>3D-сердце плода</h3><span class="small muted">Норма и аномалии дуги аорты: вращайте модель и смотрите, как проходят плоскости 4CV, 3VV и 3VT. Черновик — на экспертной проверке.</span></span></a>` : ""}
     <div class="card">
       <div class="row between"><h3 style="margin:0">Мой прогресс</h3><span class="small muted">${done} из ${total}</span></div>
-      <p class="small muted" style="margin:.4em 0 .8em">Прогресс хранится только в этом браузере. Сохраните его в файл, чтобы перенести на другое устройство.</p>
+      <p class="small muted" style="margin:.4em 0 .8em">${sync.on ? "Прогресс сохраняется в вашем аккаунте и виден преподавателю. Файл — резервная копия." : "Прогресс хранится только в этом браузере. Сохраните его в файл, чтобы перенести на другое устройство."}</p>
       <div class="row"><button class="btn ghost" data-export="1">⤓ Экспорт в JSON</button>
       <button class="btn ghost" data-import="1">⤒ Импорт из файла</button></div>
       <input type="file" id="importFile" accept="application/json,.json" hidden>
@@ -491,6 +491,9 @@
     const b = right ? Math.min(cur.b + 1, 5) : 1;
     s[k] = { b, d: right ? addDays(SRS_DAYS[b]) : today() };
     store.set("srs", s);
+    const st = store.get("stats", { n: 0, ok: 0 });
+    store.set("stats", { n: (st.n || 0) + 1, ok: (st.ok || 0) + (right ? 1 : 0), last: new Date().toISOString() });
+    sync.push();
   }
   const allQuestions = () => [...QUIZ, ...imgQuestions()];
   function dueQuestions() {
@@ -526,7 +529,7 @@
     if (quiz.i >= total) {
       const best = store.get("quizBest", null);
       const pct = quiz.score / total;
-      if (quiz.mode === "text" && (!best || pct > best.score / best.total)) store.set("quizBest", { score: quiz.score, total });
+      if (quiz.mode === "text" && (!best || pct > best.score / best.total)) { store.set("quizBest", { score: quiz.score, total }); sync.push(); }
       const wrong = quiz.wrong.map(q => `<div class="card">${q.img ? `<img class="quiz-thumb" src="${esc(q.img.file)}" alt="" loading="lazy">` : ""}<b>${esc(q.q)}</b><br><span class="small">Верно: <b>${esc(q.opts[q.a])}</b></span><br>
         <span class="small muted">${esc(q.exp)}</span>${qLink(q) ? `<br><span class="small">${qLink(q)}</span>` : ""}</div>`).join("");
       const due = dueQuestions().length;
@@ -732,6 +735,7 @@
     store.set("studied", res.data.studied);
     nb ? store.set("quizBest", nb) : (() => { try { localStorage.removeItem("fc_quizBest"); } catch {} })();
     if (res.data.srs) store.set("srs", res.data.srs);
+    sync.push();
     render(); toast("Прогресс импортирован");
   });
 
@@ -742,11 +746,46 @@
     document.getElementById("searchInput").blur();
   });
 
+  /* ---------- синхронизация прогресса с аккаунтом ----------
+     При входе: данные сервера объединяются с данными браузера (изученное — объединение, лучший тест — лучший,
+     повторение — запись с более поздней датой). Затем каждое изменение отправляется на сервер (с задержкой). */
+  const sync = {
+    on: false, timer: null,
+    state() { return { studied: studied(), quizBest: store.get("quizBest", null), srs: store.get("srs", {}), stats: store.get("stats", { n: 0, ok: 0 }) }; },
+    row() { const st = this.state(), d = FC.progress.build(st).data; return { studied: d.studied, quiz_best: d.quizBest, srs: d.srs, stats: st.stats }; },
+    push() {
+      if (!this.on) return;
+      clearTimeout(this.timer);
+      this.timer = setTimeout(() => acc.saveProgress(this.row()).catch(() => { this.dirty = true; }), 1500);
+    },
+    async pull() {
+      if (!acc || !acc.loadProgress || !acc.profile) return;
+      let row;
+      try { row = await acc.loadProgress(); } catch { return; }
+      if (!row) return;
+      this.on = true;
+      const srv = FC.progress.parse({ app: FC.progress.APP, format: FC.progress.FORMAT, data: { studied: row.studied || [], quizBest: row.quiz_best || null, srs: row.srs || {} } }, FC);
+      if (!srv.ok) return;
+      const loc = this.state(), before = JSON.stringify(loc);
+      const studiedM = Object.assign({}, srv.data.studied, loc.studied);
+      const pct = b => b ? b.score / b.total : -1;
+      const best = pct(srv.data.quizBest) > pct(loc.quizBest) ? srv.data.quizBest : loc.quizBest;
+      const srs = Object.assign({}, loc.srs);
+      Object.entries(srv.data.srs || {}).forEach(([k, v]) => { if (!srs[k] || v.d > srs[k].d) srs[k] = v; });
+      const rs = row.stats || {}, stats = (rs.n || 0) > (loc.stats.n || 0) ? { n: rs.n | 0, ok: rs.ok | 0, last: rs.last } : loc.stats;
+      store.set("studied", studiedM); if (best) store.set("quizBest", best); store.set("srs", srs); store.set("stats", stats);
+      if (JSON.stringify(this.state()) !== before) render();
+      if (JSON.stringify(this.row()) !== JSON.stringify({ studied: row.studied, quiz_best: row.quiz_best, srs: row.srs, stats: row.stats })) this.push();
+    }
+  };
+  addEventListener("online", () => { if (sync.dirty) { sync.dirty = false; sync.push(); } });
+
   /* Доступ: без входа приложение закрыто (account.js). Пока сервер не настроен — открыто. */
   const acc = FC.account;
   (acc ? acc.gate() : Promise.resolve(true)).then(ok => {
     if (!ok) return;
     window.addEventListener("hashchange", () => { render(); window.scrollTo(0, 0); });
     render();
+    if (acc && acc.ready) acc.ready.then(() => sync.pull());
   });
 })();

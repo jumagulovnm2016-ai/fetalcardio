@@ -32,7 +32,7 @@
 | `install.js` | Кнопка «Установить» (любой элемент с `data-install`): системное окно установки в Chrome/Edge/Яндекс, пошаговая подсказка на iPhone/iPad, Safari на Mac, Firefox и во встроенных браузерах Instagram/Telegram/WhatsApp; в установленном приложении кнопки скрыты |
 | `account.js`, `vendor/` | Вход курсантов (Supabase) и закрытие приложения без доступа |
 | `account.html`, `teacher.html`, `pages.css` | Личный кабинет и кабинет преподавателя |
-| `supabase/` | SQL-скрипты и серверная функция преподавателя для отдельного проекта Supabase |
+| `supabase/` | SQL-скрипты (`setup.sql`, `make-teacher.sql`, `progress.sql`) и серверная функция преподавателя для отдельного проекта Supabase |
 | `tests/` | Автоматические тесты |
 
 ## Медицинский контент
@@ -108,6 +108,8 @@
 4. Edge Functions → Deploy a new function → имя `teacher-admin` → вставить `supabase/functions/teacher-admin/index.ts` → Deploy. В настройках функции выключить **Verify JWT with legacy secret** (функция сама проверяет, что её вызывает преподаватель). Если функция пишет, что нет ключа: Edge Functions → Secrets → `SERVICE_KEY` = Secret key (`sb_secret_…`).
 5. Project Settings → API: Project URL и Publishable key вписать в `CONFIG` в `account.js`, поднять `VERSION` в `sw.js`, опубликовать.
 6. Открыть сайт → Личный кабинет → Регистрация по своей почте → SQL Editor → `supabase/make-teacher.sql` → Run.
+
+**Прогресс в аккаунте** (один раз, в уже настроенном проекте): SQL Editor → New query → вставить `supabase/progress.sql` → Run. После этого изученные разделы, лучший тест, интервальное повторение и статистика ответов курсанта хранятся в таблице `progress` (курсант пишет только свою строку, преподаватель читает всех), при входе объединяются с данными браузера, а в кабинете преподавателя появляется колонка «Прогресс» (и в выгрузке CSV). Пока скрипт не запущен, всё работает как раньше — прогресс только в браузере.
 
 Секретный ключ (`sb_secret_…`) никогда не вписывается в файлы сайта — только в Secrets функции.
 

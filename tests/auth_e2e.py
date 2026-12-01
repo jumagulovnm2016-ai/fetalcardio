@@ -41,6 +41,11 @@ def ctx_with(b, state, **kw):
         if "/auth/v1/logout" in u: return route.fulfill(status=204, body="")
         if "/rest/v1/rpc/" in u: return route.fulfill(status=200, json=0)
         if "/rest/v1/profiles" in u: return route.fulfill(status=200, json=state["profile"])
+        if "/rest/v1/progress" in u:
+            if "progress" not in state: return route.fulfill(status=404, json={"code": "PGRST205", "message": "Could not find the table 'public.progress' in the schema cache"})
+            if route.request.method == "GET": return route.fulfill(status=200, json=state["progress"])
+            state.setdefault("saved", []).append(json.loads(route.request.post_data or "{}"))
+            return route.fulfill(status=201, json=[])
         return route.fulfill(status=404, json={})
     c.route(SB + "/**", sb)
     return c
@@ -101,6 +106,29 @@ with sync_playwright() as p:
     check(pg.locator("#in").is_visible() and "Иванов" in pg.inner_text("#p-name"), "личный кабинет: профиль не показан")
     pg.goto(BASE + "teacher.html"); pg.wait_for_timeout(1000)
     check(pg.locator("#denied").is_visible() and pg.locator("#app").is_hidden(), "кабинет преподавателя открыт курсанту")
+    c.close()
+
+    # 9. Прогресс в аккаунте: данные сервера объединяются с браузером, изменения уходят на сервер
+    st = {"profile": profile(), "progress": {"studied": ["c_tof", "v_4cv"], "quiz_best": {"score": 9, "total": 10}, "srs": {"q-abc": {"b": 2, "d": "2026-12-10"}}, "stats": {"n": 5, "ok": 4}, "updated_at": "2026-12-01T10:00:00Z"}}
+    c = ctx_with(b, st); pg = c.new_page()
+    pg.goto(BASE + "account.html"); pg.wait_for_selector("#f-in")
+    pg.fill("#in-who", "k12345"); pg.fill("#in-pass", "abc123"); pg.click("#in-go"); pg.wait_for_timeout(800)
+    pg.goto(BASE + "#/"); pg.wait_for_timeout(1500)
+    check(pg.evaluate("Object.keys(JSON.parse(localStorage.getItem('fc_studied')||'{}')).sort().join()") == "c_tof,v_4cv", "прогресс с сервера не попал в браузер")
+    check("виден преподавателю" in pg.inner_text("main#app"), "главная: нет отметки о синхронизации")
+    pg.goto(BASE + "#/chd/vsd"); pg.wait_for_timeout(300); pg.click("[data-done]"); pg.wait_for_timeout(2200)
+    last = (st.get("saved") or [{}])[-1]
+    check(sorted(last.get("studied", [])) == ["c_tof", "c_vsd", "v_4cv"] and last.get("quiz_best", {}).get("score") == 9, f"изменение не ушло на сервер: {last}")
+    c.close()
+
+    # 10. Таблицы progress нет — приложение работает как раньше, без ошибок
+    st = {"profile": profile()}
+    c = ctx_with(b, st); pg = c.new_page(); errs = []
+    pg.on("pageerror", lambda e: errs.append(str(e)))
+    pg.goto(BASE + "account.html"); pg.wait_for_selector("#f-in")
+    pg.fill("#in-who", "k12345"); pg.fill("#in-pass", "abc123"); pg.click("#in-go"); pg.wait_for_timeout(800)
+    pg.goto(BASE + "#/"); pg.wait_for_timeout(1200)
+    check("только в этом браузере" in pg.inner_text("main#app") and not errs, f"без таблицы progress: {errs[:2]}")
     c.close()
 
     # 8. Сессия Академии УЗИ не открывает FetalCardio
