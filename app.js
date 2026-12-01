@@ -3,7 +3,7 @@
   const RHYTHM = CHD.filter(c => c.cat === "rhythm"), DEFECTS = CHD.filter(c => c.cat !== "rhythm");
   const ATLAS = FC.ATLAS || [];
   const H3S = FC.HEART3D || [], H3N = H3S.find(h => h.id === "normal") || null;
-  const IMAGES = FC.IMAGES || [], IMAGE_GROUPS = FC.IMAGE_GROUPS || [];
+  const IMAGES = FC.IMAGES || [], IMAGE_GROUPS = FC.IMAGE_GROUPS || [], VIDEOS = FC.VIDEOS || [];
   const check = FC.validate ? FC.validate(FC) : { errors: [] };
   if (check.errors.length) console.error("FetalCardio: ошибки контента", check.errors);
   const $app = document.getElementById("app");
@@ -96,6 +96,17 @@
       ${thumbs(list)}`;
   };
 
+  /* ---------- кинопетли автора (data/videos.js) ---------- */
+  const vidItem = v => `<figure class="vid"><video src="${esc(v.file)}" controls loop muted playsinline preload="metadata"></video>
+    <figcaption><b>${esc(v.label)}</b> ${statusBadge(v.status)}<br><span class="small">${esc(v.caption)}</span>
+    <br><span class="small muted">Кинопетля автора: ${esc(v.author)}${v.device ? ", " + esc(v.device) : ""}${v.recorded ? ", " + esc(v.recorded) : ""}. Без данных пациента.</span></figcaption></figure>`;
+  const vidBlock = card => { const list = VIDEOS.filter(v => v.cards.includes(card)); return list.length ? `<h2 id="s-vid">Кинопетли</h2>${list.map(vidItem).join("")}` : ""; };
+  function videosPage() {
+    return `<h1>Кинопетли</h1>
+      <p class="subtitle">Эхокардиография — динамический метод: клапаны, сокращение и потоки видны только в движении. Здесь собраны кинопетли автора с аппарата, без данных пациентов.</p>
+      ${VIDEOS.length ? VIDEOS.map(vidItem).join("") : `<div class="note info">Раздел готовится: автор добавляет собственные кинопетли нормы и пороков. Каждый клип проходит проверку перед публикацией.</div>`}${foot()}`;
+  }
+
   const doneMark = key => isDone(key) ? '<span class="done-mark">✓</span>' : I.chev;
 
   const item = (href, tile, title, sub, key, tileCls = "") => `<a class="card list-item" href="${href}">
@@ -141,6 +152,8 @@
       <span><h3>Sweep-тренажёр</h3><span class="small muted">Ведите плоскость от живота к шее плода и смотрите, как Situs переходит в 4CV, LVOT, RVOT, 3VV и 3VT. Черновик — на экспертной проверке.</span></span></a>` : ""}
     ${FC.tools ? `<div class="grid two">${feat("#/tools", I.algos, "", "Калькуляторы", "Z-оценки АК и ЛА, ЧСС и механический PR, индексы коарктации и ТАДЛВ, Mod-MPI.")}
       ${feat("#/protocol", I.views, "", "Протокол скрининга", "Чек-лист шести срезов и готовый текст заключения.")}</div>` : ""}
+    ${VIDEOS.length ? `<a class="card feature" href="#/videos"><span class="tile red">▶</span>
+      <span><h3>Кинопетли</h3><span class="small muted">${VIDEOS.length} клипов автора с аппарата: норма и пороки в движении.</span></span></a>` : ""}
     ${IMAGES.length ? `<a class="card feature" href="#/images"><span class="tile red">${I.views}</span>
       <span><h3>Библиотека эхограмм</h3><span class="small muted">${IMAGES.length} снимков и рисунков из открытых источников с указанием автора и лицензии.</span></span></a>` : ""}
     ${ATLAS.length ? `<a class="card feature" href="#/atlas"><span class="tile">${I.views}</span>
@@ -186,6 +199,7 @@
       <h2>Что оценить в норме</h2><ul class="check">${v.check.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
       <h2>Типичные ошибки</h2><ul class="err">${v.errors.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
       <h2>Патологические находки</h2><ul>${v.abnormal.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+      ${vidBlock("view:" + id)}
       ${imgBlock("view:" + id)}
       ${algos.length ? `<h2>Алгоритмы для этого среза</h2>${algos.map(a => item(`#/algo/${a.id}`, I.algos, a.title, esc(a.finding), "a_" + a.id)).join("")}` : ""}
       ${refsBlock(v.references)}
@@ -449,6 +463,7 @@
       <h2 id="s-prog">Ведение и прогноз</h2><p>${esc(c.prognosis)}</p>
       <div class="note info"><b>Тактика:</b> ${esc(c.refer)}</div>
       ${schemes.length ? `<h2 id="s-atlas">Анатомические схемы</h2>${schemes.map(atlasItem).join("")}` : ""}
+      ${vidBlock("chd:" + id)}
       ${imgBlock("chd:" + id)}
       ${refsBlock(c.references)}
       ${algos.length ? `<h2>Где встречается в алгоритмах</h2>${algos.map(a => item(`#/algo/${a.id}`, esc(byId(VIEWS, a.view).abbr), a.title, esc(a.finding), "a_" + a.id)).join("")}` : ""}
@@ -600,6 +615,7 @@
       case "heart3d": html = id ? heart3dPage(id) : heart3dList(); nav = id && id !== "normal" ? "chd" : "views"; break;
       case "sweep": html = FC.sweep ? FC.sweep.html(swCtx()) : notFound(); nav = "views"; break;
       case "images": html = imagesList(); nav = ""; break;
+      case "videos": html = videosPage(); nav = ""; break;
       case "img": html = imagePage(id); nav = ""; break;
       case "quiz": html = quizPage(); break;
       case "tools": html = FC.tools ? FC.tools.html(toolCtx()) : notFound(); nav = ""; break;

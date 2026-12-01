@@ -164,3 +164,11 @@ test("протокол: заключение по отметкам срезов"
   const t = T.protoText({ VIEWS });
   assert.match(t, /3VT: аорта справа от трахеи/); assert.match(t, /экспертная эхокардиография/);
 });
+
+test("кинопетли: схема записи и привязка к карточкам проверяются валидатором", () => {
+  assert.ok(Array.isArray(FC.VIDEOS));
+  const ok = { id: "own-4cv-01", file: "vid/own-4cv-01.mp4", label: "4CV", caption: "Норма.", cards: ["view:4cv"], status: "draft", author: "Жумагулов Н.М." };
+  assert.equal(FC.validate({ ...FC, VIDEOS: [ok] }).errors.length, 0);
+  const bad = FC.validate({ ...FC, VIDEOS: [{ ...ok, file: "vid/x.avi", cards: ["view:nope"] }] }).errors;
+  assert.ok(bad.some(e => e.includes("vid/")) && bad.some(e => e.includes("view:nope")));
+});
