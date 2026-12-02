@@ -172,21 +172,21 @@ ${tube(null, "M229,168 C240,168 252,172 264,178", "pul", 5)}
   function side() {
     /* Вид сбоку — оригинальная иллюстрация проекта (сгенерирована для FetalCardio, плод в позе
        сгибания, передняя поверхность слева); поверх — «просвечивающие» органы, позвоночник и датчик.
-       Координаты — пиксели исходной картинки 720×720 (кадр 120…657 × 20…700). */
-    const sp = Array.from({ length: 15 }, (_, i) => { const t = i / 14, y = 288 + t * 262, x = 512 + 20 * Math.sin(Math.PI * t); return `<rect x="${(x - 6).toFixed(1)}" y="${y.toFixed(1)}" width="12" height="11" rx="4"/>`; }).join("");
-    return `<svg class="sw-side" viewBox="120 20 537 680" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Плод сбоку в позе сгибания и положение датчика" font-family="Inter,system-ui,sans-serif">
+       Координаты — пиксели исходной картинки 720×720 (кадр 263…577 × 163…561, масштаб и высоты совпадают с видом спереди). */
+    const sp = Array.from({ length: 15 }, (_, i) => { const t = i / 14, y = 288 + t * 262, x = 512 + 20 * Math.sin(Math.PI * t); return `<rect x="${(x - 4.5).toFixed(1)}" y="${y.toFixed(1)}" width="9" height="8.5" rx="3"/>`; }).join("");
+    return `<svg class="sw-side" viewBox="263 163 314 398" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Плод сбоку в позе сгибания и положение датчика" font-family="Inter,system-ui,sans-serif">
 <defs>
   <linearGradient id="swg-fan" x1="0" x2="1"><stop offset="0" stop-color="#ffb547" stop-opacity=".65"/><stop offset="1" stop-color="#ffb547" stop-opacity=".08"/></linearGradient>
   <linearGradient id="swg-probe" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#3b4658"/><stop offset=".5" stop-color="#8794a8"/><stop offset="1" stop-color="#3b4658"/></linearGradient>
-  <clipPath id="swc-ph"><rect x="120" y="20" width="537" height="680" rx="22"/></clipPath>
+  <clipPath id="swc-ph"><rect x="263" y="163" width="314" height="398" rx="14"/></clipPath>
 </defs>
 <style>
 .sw-side .vt{fill:#f1e6d8;stroke:#c9b49c;stroke-width:1;opacity:.75}
 .sw-side .org{opacity:.82}
-.sw-side .lm{fill:#2e3350;font-size:19px;font-weight:700;letter-spacing:.06em;opacity:.65}
+.sw-side .lm{fill:#2e3350;font-size:11px;font-weight:700;letter-spacing:.06em;opacity:.65}
 .sw-side #swProbe{transition:transform .14s linear}
 </style>
-<image href="illustrations/sweep-fetus-side.webp" x="120" y="20" width="537" height="680" clip-path="url(#swc-ph)" preserveAspectRatio="none"/>
+<image href="illustrations/sweep-fetus-side.webp" x="263" y="163" width="314" height="398" clip-path="url(#swc-ph)" preserveAspectRatio="none"/>
 <g class="vt">${sp}</g>
 <g class="org">
   <path d="M412,288 C422,278 448,278 456,290 C458,304 446,314 432,314 C420,312 410,302 412,288 Z" fill="#f4e6c8" stroke="#c9ab74" stroke-width="1.6"/>
@@ -196,11 +196,11 @@ ${tube(null, "M229,168 C240,168 252,172 264,178", "pul", 5)}
   <ellipse cx="508" cy="416" rx="15" ry="12" fill="#232b3a"/>
 </g>
 <g id="swProbe">
-  <path d="M262,0 L600,-30 L600,30 Z" fill="url(#swg-fan)"/>
-  <g transform="translate(220 0) scale(2)"><path d="M2,-15 L19,-12 C24,-6 24,6 19,12 L2,15 C-1,9 -1,-9 2,-15 Z" fill="url(#swg-probe)" stroke="#202833" stroke-width="1"/>
+  <path d="M292,0 L580,-22 L580,22 Z" fill="url(#swg-fan)"/>
+  <g transform="translate(266 0) scale(1.15)"><path d="M2,-15 L19,-12 C24,-6 24,6 19,12 L2,15 C-1,9 -1,-9 2,-15 Z" fill="url(#swg-probe)" stroke="#202833" stroke-width="1"/>
   <path d="M19,-12 C24,-6 24,6 19,12" fill="none" stroke="#ffb547" stroke-width="2.5"/></g>
 </g>
-<text class="lm" x="134" y="686">КПЕРЕДИ</text><text class="lm" x="645" y="686" text-anchor="end">СПИНА</text>
+<text class="lm" x="271" y="553">КПЕРЕДИ</text><text class="lm" x="569" y="553" text-anchor="end">СПИНА</text>
 </svg>`;
   }
 
@@ -209,8 +209,9 @@ ${tube(null, "M229,168 C240,168 252,172 264,178", "pul", 5)}
      (x·0.95 + 189, y·0.66 + 289.3); плоскость переводится тем же способом. */
   const frontY = y => 289.3 + y * 0.66;
   const frontA = a => Math.atan(Math.tan(a * Math.PI / 180) * .66 / .95) * 180 / Math.PI;
-  /* 3VT (144) → верхнее средостение, 4CV (244) → сердце, Situs (330) → верхний этаж живота на картинке вида сбоку. */
-  const sideY = y => 292 + (y - 144) * .6;
+  /* Вид сбоку выровнен по виду спереди: плод в том же масштабе, подбородок и пупок на тех же высотах,
+     поэтому луч датчика стоит на той же высоте экрана, что и плоскость спереди. */
+  const sideY = y => 163 + (frontY(y) - 182) / 557 * 398;
 
   function html({ esc, statusBadge, foot, byId, VIEWS }) {
     const ticks = STOPS.map((s, i) => `<button type="button" class="sw-tick" data-swgo="${i}" style="--i:${i}" aria-label="Перейти к срезу ${esc(byId(VIEWS, s.id).abbr)}"><i></i><span>${esc(byId(VIEWS, s.id).abbr)}</span></button>`).join("");
@@ -273,7 +274,7 @@ ${tube(null, "M229,168 C240,168 252,172 264,178", "pul", 5)}
       const p = +range.value, s = at(p), st = STOPS[s.near], v = byId(VIEWS, st.id), on = s.off < .25;
       plane.setAttribute("transform", `translate(0 ${frontY(s.y).toFixed(1)}) rotate(${frontA(s.a).toFixed(1)} 360 0)`);
       pill.setAttribute("transform", `rotate(${(-frontA(s.a)).toFixed(1)} 535 -17)`);
-      probe.setAttribute("transform", `translate(0 ${sideY(s.y).toFixed(1)}) rotate(${(-s.a * .9).toFixed(1)} 262 0)`);
+      probe.setAttribute("transform", `translate(0 ${sideY(s.y).toFixed(1)}) rotate(${(-s.a * .9).toFixed(1)} 292 0)`);
       ptx.textContent = on ? v.abbr : "···"; pill.style.opacity = on ? 1 : .75;
       fsvg.classList.toggle("cutting", on);
       fsvg.querySelectorAll("[data-k]").forEach(n => n.classList.toggle("cut", on && CUT[st.id].includes(n.dataset.k)));
