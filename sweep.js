@@ -53,7 +53,7 @@
       return `<path d="M176,${y} C140,${y + 2} 92,${y + d * .5} 70,${y + d}"/><path d="M184,${y} C220,${y + 2} 268,${y + d * .5} 290,${y + d}"/>`;
     }).join("");
     const rings = Array.from({ length: 13 }, (_, i) => `M174,${8 + i * 11} L186,${8 + i * 11}`).join(" ");
-    return `<svg class="sw-front" viewBox="140 200 440 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Туловище плода, вид спереди, с плоскостью сканирования" font-family="Inter,system-ui,sans-serif">
+    return `<svg class="sw-front" viewBox="140 182 440 557" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Туловище плода, вид спереди, с плоскостью сканирования" font-family="Inter,system-ui,sans-serif">
 <defs>
   <radialGradient id="swg-skin" cx=".5" cy=".42" r=".7"><stop offset="0" stop-color="#fde8dc"/><stop offset=".55" stop-color="#f7d2c0"/><stop offset="1" stop-color="#e3a993"/></radialGradient>
   <radialGradient id="swg-head" cx=".45" cy=".35" r=".75"><stop offset="0" stop-color="#fde6d9"/><stop offset=".6" stop-color="#f4c9b4"/><stop offset="1" stop-color="#dc9d86"/></radialGradient>
@@ -112,7 +112,8 @@
 .sw-front #swPlane,.sw-front #swPill{transition:transform .14s linear,opacity .2s}
 </style>
 <clipPath id="swc-neck"><rect x="-40" y="62" width="440" height="370"/></clipPath>
-<image href="illustrations/sweep-fetus-front.webp" x="140" y="200" width="440" height="520" preserveAspectRatio="none"/>
+<clipPath id="swc-fr"><rect x="140" y="182" width="440" height="557" rx="20"/></clipPath>
+<image href="illustrations/sweep-fetus-front.webp" x="140" y="182" width="440" height="557" clip-path="url(#swc-fr)" preserveAspectRatio="none"/>
 <g class="org" clip-path="url(#swc-neck)" transform="matrix(0.95 0 0 0.66 189 289.3)">
 <g class="vert">${vert}</g>
 <path class="lung" d="M104,92 C78,112 70,192 76,276 C104,286 142,274 160,252 C166,192 164,132 152,98 C138,82 116,82 104,92 Z"/>
@@ -158,7 +159,7 @@ ${tube(null, "M229,168 C240,168 252,172 264,178", "pul", 5)}
 <text class="lb" x="437.9" y="534.8" text-anchor="middle">Желудок</text>
 <text class="lb" x="337.2" y="552.0" text-anchor="end">НПВ</text>
 <text class="lb" x="388.5" y="556.0">Нисх. Ао</text>
-<text class="lm" x="150" y="696">ПРАВАЯ</text><text class="lm" x="150" y="710">СТОРОНА</text><text class="lm" x="570" y="696" text-anchor="end">ЛЕВАЯ</text><text class="lm" x="570" y="710" text-anchor="end">СТОРОНА</text>
+<text class="lm" x="150" y="716">ПРАВАЯ</text><text class="lm" x="150" y="730">СТОРОНА</text><text class="lm" x="570" y="716" text-anchor="end">ЛЕВАЯ</text><text class="lm" x="570" y="730" text-anchor="end">СТОРОНА</text>
 <g id="swPlane">
   <rect class="pl-band" x="150" y="-6" width="420" height="12" rx="6"/>
   <line class="pl-line" x1="146" y1="0" x2="574" y2="0"/>
@@ -171,13 +172,13 @@ ${tube(null, "M229,168 C240,168 252,172 264,178", "pul", 5)}
   function side() {
     /* Вид сбоку — оригинальная иллюстрация проекта (сгенерирована для FetalCardio, плод в позе
        сгибания, передняя поверхность слева); поверх — «просвечивающие» органы, позвоночник и датчик.
-       Координаты — пиксели исходной картинки 720×720 (кадр 140…640 × 20…700). */
+       Координаты — пиксели исходной картинки 720×720 (кадр 120…657 × 20…700). */
     const sp = Array.from({ length: 15 }, (_, i) => { const t = i / 14, y = 288 + t * 262, x = 512 + 20 * Math.sin(Math.PI * t); return `<rect x="${(x - 6).toFixed(1)}" y="${y.toFixed(1)}" width="12" height="11" rx="4"/>`; }).join("");
-    return `<svg class="sw-side" viewBox="140 20 500 680" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Плод сбоку в позе сгибания и положение датчика" font-family="Inter,system-ui,sans-serif">
+    return `<svg class="sw-side" viewBox="120 20 537 680" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Плод сбоку в позе сгибания и положение датчика" font-family="Inter,system-ui,sans-serif">
 <defs>
   <linearGradient id="swg-fan" x1="0" x2="1"><stop offset="0" stop-color="#ffb547" stop-opacity=".65"/><stop offset="1" stop-color="#ffb547" stop-opacity=".08"/></linearGradient>
   <linearGradient id="swg-probe" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#3b4658"/><stop offset=".5" stop-color="#8794a8"/><stop offset="1" stop-color="#3b4658"/></linearGradient>
-  <clipPath id="swc-ph"><rect x="140" y="20" width="500" height="680" rx="22"/></clipPath>
+  <clipPath id="swc-ph"><rect x="120" y="20" width="537" height="680" rx="22"/></clipPath>
 </defs>
 <style>
 .sw-side .vt{fill:#f1e6d8;stroke:#c9b49c;stroke-width:1;opacity:.75}
@@ -185,7 +186,7 @@ ${tube(null, "M229,168 C240,168 252,172 264,178", "pul", 5)}
 .sw-side .lm{fill:#2e3350;font-size:19px;font-weight:700;letter-spacing:.06em;opacity:.65}
 .sw-side #swProbe{transition:transform .14s linear}
 </style>
-<image href="illustrations/sweep-fetus-side.webp" x="140" y="20" width="500" height="680" clip-path="url(#swc-ph)" preserveAspectRatio="none"/>
+<image href="illustrations/sweep-fetus-side.webp" x="120" y="20" width="537" height="680" clip-path="url(#swc-ph)" preserveAspectRatio="none"/>
 <g class="vt">${sp}</g>
 <g class="org">
   <path d="M412,288 C422,278 448,278 456,290 C458,304 446,314 432,314 C420,312 410,302 412,288 Z" fill="#f4e6c8" stroke="#c9ab74" stroke-width="1.6"/>
@@ -199,7 +200,7 @@ ${tube(null, "M229,168 C240,168 252,172 264,178", "pul", 5)}
   <g transform="translate(220 0) scale(2)"><path d="M2,-15 L19,-12 C24,-6 24,6 19,12 L2,15 C-1,9 -1,-9 2,-15 Z" fill="url(#swg-probe)" stroke="#202833" stroke-width="1"/>
   <path d="M19,-12 C24,-6 24,6 19,12" fill="none" stroke="#ffb547" stroke-width="2.5"/></g>
 </g>
-<text class="lm" x="152" y="686">КПЕРЕДИ</text><text class="lm" x="628" y="686" text-anchor="end">СПИНА</text>
+<text class="lm" x="134" y="686">КПЕРЕДИ</text><text class="lm" x="645" y="686" text-anchor="end">СПИНА</text>
 </svg>`;
   }
 
