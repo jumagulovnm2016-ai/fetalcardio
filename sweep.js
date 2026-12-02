@@ -204,7 +204,7 @@ ${tube(null, "M229,168 C240,168 252,172 264,178", "pul", 5)}
 .sw-side .lm{fill:#3a3f4e;font-size:15px;font-weight:700;letter-spacing:.06em;opacity:.6}
 .sw-side #swProbe{transition:transform .14s linear}
 </style>
-<image href="img/sweep-fetus-side.webp" x="200" y="60" width="380" height="540" clip-path="url(#swc-ph)" preserveAspectRatio="none"/>
+<image href="illustrations/sweep-fetus-side.webp" x="200" y="60" width="380" height="540" clip-path="url(#swc-ph)" preserveAspectRatio="none"/>
 <g class="vt">${sp}</g>
 <g class="org">
   <path d="M360,306 C368,296 392,296 398,306 C400,318 390,326 378,326 C368,324 358,316 360,306 Z" fill="#f4e6c8" stroke="#c9ab74" stroke-width="1.4"/>
