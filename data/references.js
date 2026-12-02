@@ -379,5 +379,63 @@ FC.REFS = {
     doi: "10.1002/pd.2711",
     pmid: "21312198",
     url: "https://doi.org/10.1002/pd.2711"
+  },
+  "buca-2018-heterotaxy": {
+    title: "Outcome of prenatally diagnosed fetal heterotaxy: systematic review and meta-analysis",
+    authors: "Buca DIP, Khalil A, Rizzo G, et al.",
+    journal: "Ultrasound Obstet Gynecol",
+    year: 2018,
+    volume: "51",
+    issue: "3",
+    pages: "323-330",
+    doi: "10.1002/uog.17546",
+    pmid: "28603940",
+    url: "https://doi.org/10.1002/uog.17546"
+  },
+  "pepes-2009-lai": {
+    title: "Prenatal diagnosis of left atrial isomerism",
+    authors: "Pepes S, Zidere V, Allan LD",
+    journal: "Heart",
+    year: 2009,
+    volume: "95",
+    issue: "24",
+    pages: "1974-1977",
+    doi: "10.1136/hrt.2009.165514",
+    pmid: "19304670",
+    url: "https://doi.org/10.1136/hrt.2009.165514"
+  },
+  "babaoglu-2022-iivc": {
+    title: "Prenatal diagnosis of hepatic interruption of the inferior vena cava with azygos/hemiazygos continuation without structural heart defects: a case series",
+    authors: "Babaoğlu K, Doğan Y, Başar EZ, Usta E",
+    journal: "J Clin Ultrasound",
+    year: 2022,
+    volume: "50",
+    issue: "6",
+    pages: "795-802",
+    doi: "10.1002/jcu.23209",
+    pmid: "35355279",
+    url: "https://doi.org/10.1002/jcu.23209"
+  },
+  "uzun-2007-tumours": {
+    title: "Cardiac tumours in children",
+    authors: "Uzun O, Wilson DG, Vujanic GM, Parsons JM, De Giovanni JV",
+    journal: "Orphanet J Rare Dis",
+    year: 2007,
+    volume: "2",
+    pages: "11",
+    doi: "10.1186/1750-1172-2-11",
+    pmid: "17331235",
+    url: "https://doi.org/10.1186/1750-1172-2-11"
+  },
+  "atalay-2010-rhabdo": {
+    title: "Fetal and neonatal cardiac rhabdomyomas: clinical presentation, outcome and association with tuberous sclerosis complex",
+    authors: "Atalay S, Aypar E, Uçar T, et al.",
+    journal: "Turk J Pediatr",
+    year: 2010,
+    volume: "52",
+    issue: "5",
+    pages: "481-487",
+    pmid: "21434532",
+    url: "https://pubmed.ncbi.nlm.nih.gov/21434532/"
   }
 };
