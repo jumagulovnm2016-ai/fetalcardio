@@ -40,7 +40,7 @@
     <section class="card" data-pane="students">
       <div class="toolbar"><h2 style="flex:1;margin:0">Курсанты</h2><input type="text" id="q" placeholder="Поиск по ФИО"><button class="btn ghost sm" id="csv" type="button">Скачать таблицу</button></div>
       <div class="scroll"><table><thead><tr>
-        <th class="sort" data-k="full_name">ФИО</th><th>Вход</th><th class="sort n" data-k="last">Последний вход</th><th class="sort n" data-k="until">Доступ</th><th>Статус</th></tr></thead><tbody id="t-st"></tbody></table></div>
+        <th class="sort" data-k="full_name">ФИО</th><th>Вход</th><th class="sort n" data-k="last">Последний вход</th><th class="sort n" data-k="until">Доступ</th><th class="sort n" data-k="prog">Прогресс</th><th>Статус</th></tr></thead><tbody id="t-st"></tbody></table></div>
       <p class="muted small">Нажмите на курсанта: группа, срок доступа, новый код, отключение, удаление.</p>
     </section>
 
@@ -110,7 +110,7 @@ function copy(text, el) {
 }
 function msg(id, t, bad) { const el = $(id); el.textContent = t; el.className = bad ? "err" : "ok"; }
 
-let D = { profiles: [], groups: [], meta: {} };
+let D = { profiles: [], groups: [], meta: {}, prog: {} };
 let group = "all", sortKey = "full_name", sortDir = 1;
 
 // ---------- серверная функция преподавателя ----------
@@ -144,12 +144,15 @@ async function setStudent(p, status, gid) {
 async function fetchAll(q) { let out = []; for (let f = 0; ; f += 1000) { const { data, error } = await q().range(f, f + 999); if (error) throw error; out = out.concat(data); if (data.length < 1000) return out; } }
 async function load() {
   $("upd").textContent = "загрузка…";
-  const [profiles, groups, meta] = await Promise.all([
+  const [profiles, groups, meta, prog] = await Promise.all([
     fetchAll(() => sb.from("profiles").select("id,full_name,login,role,status,group_id,created_at,access_until").order("full_name")),
     fetchAll(() => sb.from("groups").select("id,name,created_at").order("created_at")),
-    sb.rpc("teacher_users_meta").then(r => r.error ? [] : r.data)
+    sb.rpc("teacher_users_meta").then(r => r.error ? [] : r.data),
+    // прогресс курсантов (таблица из supabase/progress.sql); пока её нет — колонка пустая
+    fetchAll(() => sb.from("progress").select("user_id,studied,quiz_best,stats,updated_at")).catch(() => null)
   ]);
   D.profiles = profiles; D.groups = groups; D.meta = {}; (meta || []).forEach(m => D.meta[m.id] = m);
+  D.progOff = !prog; D.prog = {}; (prog || []).forEach(r => D.prog[r.user_id] = r);
   $("upd").textContent = "обновлено " + new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
   renderAll();
 }
@@ -170,22 +173,36 @@ function renderGroupsSelect() {
 function renderStudents() {
   const f = $("q").value.trim().toLowerCase();
   const rows = students().filter(p => p.status !== "pending" && inGroup(p) && (!f || p.full_name.toLowerCase().includes(f)))
-    .map(p => { const m = D.meta[p.id] || {}; return { p, full_name: p.full_name, email: m.email || null, last: m.last_sign_in_at ? Date.parse(m.last_sign_in_at) : null, until: p.access_until ? Date.parse(p.access_until) : null }; });
+    .map(p => { const m = D.meta[p.id] || {}; const g = D.prog[p.id]; return { p, g, full_name: p.full_name, email: m.email || null, last: m.last_sign_in_at ? Date.parse(m.last_sign_in_at) : null, until: p.access_until ? Date.parse(p.access_until) : null, prog: g ? (g.studied || []).length : null }; });
   rows.sort((a, b) => { const x = a[sortKey], y = b[sortKey]; if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1;
     return (typeof x === "string" ? x.localeCompare(y, "ru") : x - y) * sortDir; });
   $("t-st").innerHTML = rows.map(r => `<tr class="click" data-id="${r.p.id}"><td>${esc(r.p.full_name || "—")}${group === "all" ? `<div class="small muted">${esc(gname(r.p.group_id))}</div>` : ""}</td>
     <td class="small">${r.p.login ? "логин " + esc(r.p.login) : esc(r.email || "почта")}</td><td class="n">${r.last ? ago(r.last) : "никогда"}</td>
-    <td class="n">${accCell(r.p.access_until)}</td><td><span class="st ${r.p.status}">${ST[r.p.status]}</span></td></tr>`).join("") || `<tr><td colspan="5" class="muted">Нет курсантов.</td></tr>`;
+    <td class="n">${accCell(r.p.access_until)}</td><td class="n small">${progCell(r.g)}</td><td><span class="st ${r.p.status}">${ST[r.p.status]}</span></td></tr>`).join("") || `<tr><td colspan="6" class="muted">Нет курсантов.</td></tr>`;
   $("t-st").querySelectorAll("[data-id]").forEach(tr => tr.onclick = () => showStudent(tr.dataset.id));
   $("csv").onclick = () => {
-    const lines = [["ФИО", "Группа", "Логин/почта", "Последний вход", "Доступ до", "Статус"]].concat(rows.map(r =>
-      [r.p.full_name, gname(r.p.group_id), r.p.login || r.email || "", r.last ? dt(r.last) : "", r.p.access_until ? dt(r.p.access_until) : "без срока", ST[r.p.status]]));
+    const lines = [["ФИО", "Группа", "Логин/почта", "Последний вход", "Доступ до", "Изучено разделов", "Лучший тест", "Ответов в тестах", "Верных", "Статус"]].concat(rows.map(r =>
+      [r.p.full_name, gname(r.p.group_id), r.p.login || r.email || "", r.last ? dt(r.last) : "", r.p.access_until ? dt(r.p.access_until) : "без срока",
+       r.g ? (r.g.studied || []).length : "", r.g && r.g.quiz_best ? `${r.g.quiz_best.score}/${r.g.quiz_best.total}` : "", r.g && r.g.stats ? r.g.stats.n || 0 : "", r.g && r.g.stats ? r.g.stats.ok || 0 : "", ST[r.p.status]]));
     const csv = "﻿" + lines.map(l => l.map(v => `"${String(v).replace(/"/g, '""')}"`).join(";")).join("\r\n");
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
     a.download = "fetalcardio-kursanty-" + new Date().toISOString().slice(0, 10) + ".csv"; a.click();
   };
 }
 
+function progCell(g) {
+  if (D.progOff) return '<span class="muted" title="Запустите supabase/progress.sql">—</span>';
+  if (!g) return '<span class="muted">нет данных</span>';
+  const b = g.quiz_best;
+  return `${(g.studied || []).length} изуч.${b ? `<br>тест ${b.score}/${b.total}` : ""}`;
+}
+function progBlock(g) {
+  if (D.progOff) return '<p class="small muted">Прогресс курсантов появится после запуска supabase/progress.sql в Supabase.</p>';
+  if (!g) return '<p class="small muted">Прогресс: курсант ещё не открывал приложение после включения синхронизации.</p>';
+  const st = g.stats || {}, b = g.quiz_best, pct = st.n ? Math.round(st.ok / st.n * 100) : null;
+  return `<p class="small" style="margin:0"><b>Прогресс:</b> изучено разделов — ${(g.studied || []).length}; лучший тест — ${b ? `${b.score} из ${b.total}` : "—"};
+    ответов в тестах — ${st.n || 0}${pct !== null ? ` (верно ${pct}%)` : ""}; обновлено ${dtt(g.updated_at)}.</p>`;
+}
 function showStudent(id) {
   const p = D.profiles.find(x => x.id === id); if (!p) return;
   const m = D.meta[p.id] || {}, n = daysLeft(p.access_until);
@@ -196,6 +213,7 @@ function showStudent(id) {
       <button class="btn ghost sm" id="d-a30" type="button">+30 дней</button><button class="btn ghost sm" id="d-adate" type="button">Указать дату</button><button class="btn ghost sm" id="d-anone" type="button">Без срока</button></div>
     <div class="toolbar"><button class="btn ghost sm" id="d-ren" type="button">Изменить ФИО</button><button class="btn ghost sm" id="d-code" type="button">Новый код</button>
       <button class="btn ghost sm" id="d-block" type="button">${p.status === "blocked" ? "Включить" : "Отключить"}</button><button class="btn danger sm" id="d-del" type="button">Удалить</button></div>
+    ${progBlock(D.prog[p.id])}
     <div id="d-out"></div>`);
   const out = $("d-out"), fail = e => { out.innerHTML = `<p class="err">${esc(e.message || e)}</p>`; };
   const accDo = until => setAccess(p, until).then(() => { renderAll(true); showStudent(id); }, fail);

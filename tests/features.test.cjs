@@ -135,3 +135,40 @@ test("3D-сердце: модели, просмотрщик и three.js на м�
   }
   assert.equal(FC.validate(FC).errors.length, 0);
 });
+
+test("прогресс: интервальное повторение экспортируется и проверяется при импорте", () => {
+  const srs = { "q-abc123": { b: 2, d: "2026-12-05" }, "i-pmc5809570-f1": { b: 5, d: "2027-01-01" } };
+  const r = FC.progress.parse(JSON.stringify(FC.progress.build({ studied: {}, srs })), FC);
+  assert.ok(r.ok); assert.deepEqual(JSON.parse(JSON.stringify(r.data.srs)), srs);
+  const bad = FC.progress.parse(JSON.stringify({ app: "fetalcardio", format: 1, data: { studied: [], srs: { "<x>": { b: 9, d: "x" }, "q-ok": { b: 1, d: "2026-12-02" } } } }), FC);
+  assert.deepEqual(Object.keys(bad.data.srs), ["q-ok"]);
+  assert.ok(bad.skipped.some(s => s.startsWith("srs:")));
+  const old = FC.progress.parse(JSON.stringify({ app: "fetalcardio", format: 1, data: { studied: [] } }), FC);
+  assert.equal(old.data.srs, null);
+});
+
+test("калькулятор Z (Tongprasert 2011): уравнения из резюме статьи", () => {
+  const T = require("../tools.js");
+  const r = T.zTong("av", "ga", 20, 2.9202);
+  assert.ok(Math.abs(r.mean - 2.9202) < 1e-9 && Math.abs(r.sd - 0.4602) < 1e-9 && Math.abs(r.z) < 1e-9);
+  const p = T.zTong("pv", "bpd", 50, -1.6830 + 0.1083 * 50 + 2 * (0.1971 + 0.0059 * 50));
+  assert.ok(Math.abs(p.z - 2) < 1e-9);
+});
+
+test("протокол: заключение по отметкам срезов", () => {
+  const T = require("../tools.js");
+  const VIEWS = FC.VIEWS;
+  T._setProto({ ga: "21", hr: "145", views: Object.fromEntries(VIEWS.map(v => [v.id, "ok"])) });
+  assert.match(T.protoText({ VIEWS }), /патологии не выявлено/);
+  T._setProto({ views: { ...Object.fromEntries(VIEWS.map(v => [v.id, "ok"])), "3vt": "ab" }, notes: { "3vt": "аорта справа от трахеи" } });
+  const t = T.protoText({ VIEWS });
+  assert.match(t, /3VT: аорта справа от трахеи/); assert.match(t, /экспертная эхокардиография/);
+});
+
+test("кинопетли: схема записи и привязка к карточкам проверяются валидатором", () => {
+  assert.ok(Array.isArray(FC.VIDEOS));
+  const ok = { id: "own-4cv-01", file: "vid/own-4cv-01.mp4", label: "4CV", caption: "Норма.", cards: ["view:4cv"], status: "draft", author: "Жумагулов Н.М." };
+  assert.equal(FC.validate({ ...FC, VIDEOS: [ok] }).errors.length, 0);
+  const bad = FC.validate({ ...FC, VIDEOS: [{ ...ok, file: "vid/x.avi", cards: ["view:nope"] }] }).errors;
+  assert.ok(bad.some(e => e.includes("vid/")) && bad.some(e => e.includes("view:nope")));
+});

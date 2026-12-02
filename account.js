@@ -158,6 +158,22 @@ api.rename = async (fullName) => {
   await loadProfile(); emit();
 };
 
+/* ---------- прогресс на сервере (таблица progress, supabase/progress.sql) ----------
+   Пока таблицы нет, api.progressOff = true и приложение хранит прогресс только в браузере. */
+const noTable = e => e && (e.code === "42P01" || e.code === "PGRST205" || /relation .*progress|Could not find the table/i.test(e.message || ""));
+api.loadProgress = async () => {
+  if (!sb || !api.profile || api.progressOff) return null;
+  const { data, error } = await sb.from("progress").select("studied,quiz_best,srs,stats,updated_at").eq("user_id", api.profile.id).maybeSingle();
+  if (error) { if (noTable(error)) api.progressOff = true; throw error; }
+  return data || {};
+};
+api.saveProgress = async row => {
+  if (!sb || !api.profile || api.progressOff || !allowed(api.profile)) return false;
+  const { error } = await sb.from("progress").upsert(Object.assign({ user_id: api.profile.id }, row), { onConflict: "user_id" });
+  if (error) { if (noTable(error)) api.progressOff = true; throw error; }
+  return true;
+};
+
 if (sb) {
   api.ready = loadProfile().catch(() => null);
   sb.auth.onAuthStateChange(ev => {

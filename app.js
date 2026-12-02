@@ -1,8 +1,9 @@
 (() => {
   const { META, CATS, VIEWS, ALGOS, CHD, QUIZ, REFS } = FC;
+  const RHYTHM = CHD.filter(c => c.cat === "rhythm"), DEFECTS = CHD.filter(c => c.cat !== "rhythm");
   const ATLAS = FC.ATLAS || [];
   const H3S = FC.HEART3D || [], H3N = H3S.find(h => h.id === "normal") || null;
-  const IMAGES = FC.IMAGES || [], IMAGE_GROUPS = FC.IMAGE_GROUPS || [];
+  const IMAGES = FC.IMAGES || [], IMAGE_GROUPS = FC.IMAGE_GROUPS || [], VIDEOS = FC.VIDEOS || [];
   const check = FC.validate ? FC.validate(FC) : { errors: [] };
   if (check.errors.length) console.error("FetalCardio: ошибки контента", check.errors);
   const $app = document.getElementById("app");
@@ -14,7 +15,7 @@
   const byId = (arr, id) => arr.find(x => x.id === id);
   const studied = () => store.get("studied", {});
   const isDone = key => !!studied()[key];
-  const toggleDone = key => { const s = studied(); s[key] ? delete s[key] : (s[key] = 1); store.set("studied", s); };
+  const toggleDone = key => { const s = studied(); s[key] ? delete s[key] : (s[key] = 1); store.set("studied", s); sync.push(); };
 
   /* ---------- иконки ---------- */
   const I = {
@@ -95,6 +96,17 @@
       ${thumbs(list)}`;
   };
 
+  /* ---------- кинопетли автора (data/videos.js) ---------- */
+  const vidItem = v => `<figure class="vid"><video src="${esc(v.file)}" controls loop muted playsinline preload="metadata"></video>
+    <figcaption><b>${esc(v.label)}</b> ${statusBadge(v.status)}<br><span class="small">${esc(v.caption)}</span>
+    <br><span class="small muted">Кинопетля автора: ${esc(v.author)}${v.device ? ", " + esc(v.device) : ""}${v.recorded ? ", " + esc(v.recorded) : ""}. Без данных пациента.</span></figcaption></figure>`;
+  const vidBlock = card => { const list = VIDEOS.filter(v => v.cards.includes(card)); return list.length ? `<h2 id="s-vid">Кинопетли</h2>${list.map(vidItem).join("")}` : ""; };
+  function videosPage() {
+    return `<h1>Кинопетли</h1>
+      <p class="subtitle">Эхокардиография — динамический метод: клапаны, сокращение и потоки видны только в движении. Здесь собраны кинопетли автора с аппарата, без данных пациентов.</p>
+      ${VIDEOS.length ? VIDEOS.map(vidItem).join("") : `<div class="note info">Раздел готовится: автор добавляет собственные кинопетли нормы и пороков. Каждый клип проходит проверку перед публикацией.</div>`}${foot()}`;
+  }
+
   const doneMark = key => isDone(key) ? '<span class="done-mark">✓</span>' : I.chev;
 
   const item = (href, tile, title, sub, key, tileCls = "") => `<a class="card list-item" href="${href}">
@@ -125,18 +137,23 @@
       <div class="stats">
         <div class="stat"><b>${done}/${total}</b><span>изучено</span></div>
         <div class="stat"><b>${best ? `${best.score}/${best.total}` : "—"}</b><span>лучший тест</span></div>
-        <div class="stat"><b>${CHD.length}</b><span>пороков</span></div>
+        <div class="stat"><b>${DEFECTS.length}</b><span>пороков</span></div>
       </div>
       <div class="progress" style="margin:14px 0 0"><i style="width:${Math.round(done / total * 100)}%"></i></div>
     </section>
     <div class="grid two">
       ${feat("#/views", I.views, "", "Стандартные срезы", "Situs, 4CV, LVOT, RVOT, 3VV, 3VT — схема, техника, чек-лист, ошибки.")}
       ${feat("#/algos", I.algos, "", "От находки к диагнозу", `${ALGOS.length} алгоритмов: что проверить и какой дифференциальный ряд.`)}
-      ${feat("#/chd", I.heart, "red", "Атлас пороков", `${CHD.length} ключевых ВПС: критерии, срезы, дифдиагноз, ловушки.`)}
+      ${feat("#/chd", I.heart, "red", "Атлас пороков", `${DEFECTS.length} ВПС и опухолей сердца: критерии, срезы, дифдиагноз, ловушки.`)}
+      ${RHYTHM.length ? feat("#/chd?cat=rhythm", I.heart, "", "Нарушения ритма", `${RHYTHM.length} карточки: М-режим, допплер AV-интервала, экстрасистолия, тахикардии, AV-блокада.`) : ""}
       ${feat("#/quiz", I.quiz, "red", "Проверка знаний", `${QUIZ.length} вопросов с разбором ответов.`)}
     </div>
     ${FC.sweep ? `<a class="card feature" href="#/sweep"><span class="tile">${I.views}</span>
       <span><h3>Sweep-тренажёр</h3><span class="small muted">Ведите плоскость от живота к шее плода и смотрите, как Situs переходит в 4CV, LVOT, RVOT, 3VV и 3VT. Черновик — на экспертной проверке.</span></span></a>` : ""}
+    ${FC.tools ? `<div class="grid two">${feat("#/tools", I.algos, "", "Калькуляторы", "Z-оценки АК и ЛА, ЧСС и механический PR, индексы коарктации и ТАДЛВ, Mod-MPI.")}
+      ${feat("#/protocol", I.views, "", "Протокол скрининга", "Чек-лист шести срезов и готовый текст заключения.")}</div>` : ""}
+    ${VIDEOS.length ? `<a class="card feature" href="#/videos"><span class="tile red">▶</span>
+      <span><h3>Кинопетли</h3><span class="small muted">${VIDEOS.length} клипов автора с аппарата: норма и пороки в движении.</span></span></a>` : ""}
     ${IMAGES.length ? `<a class="card feature" href="#/images"><span class="tile red">${I.views}</span>
       <span><h3>Библиотека эхограмм</h3><span class="small muted">${IMAGES.length} снимков и рисунков из открытых источников с указанием автора и лицензии.</span></span></a>` : ""}
     ${ATLAS.length ? `<a class="card feature" href="#/atlas"><span class="tile">${I.views}</span>
@@ -145,7 +162,7 @@
       <span><h3>3D-сердце плода</h3><span class="small muted">Норма и аномалии дуги аорты: вращайте модель и смотрите, как проходят плоскости 4CV, 3VV и 3VT. Черновик — на экспертной проверке.</span></span></a>` : ""}
     <div class="card">
       <div class="row between"><h3 style="margin:0">Мой прогресс</h3><span class="small muted">${done} из ${total}</span></div>
-      <p class="small muted" style="margin:.4em 0 .8em">Прогресс хранится только в этом браузере. Сохраните его в файл, чтобы перенести на другое устройство.</p>
+      <p class="small muted" style="margin:.4em 0 .8em">${sync.on ? "Прогресс сохраняется в вашем аккаунте и виден преподавателю. Файл — резервная копия." : "Прогресс хранится только в этом браузере. Сохраните его в файл, чтобы перенести на другое устройство."}</p>
       <div class="row"><button class="btn ghost" data-export="1">⤓ Экспорт в JSON</button>
       <button class="btn ghost" data-import="1">⤒ Импорт из файла</button></div>
       <input type="file" id="importFile" accept="application/json,.json" hidden>
@@ -182,6 +199,7 @@
       <h2>Что оценить в норме</h2><ul class="check">${v.check.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
       <h2>Типичные ошибки</h2><ul class="err">${v.errors.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
       <h2>Патологические находки</h2><ul>${v.abnormal.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+      ${vidBlock("view:" + id)}
       ${imgBlock("view:" + id)}
       ${algos.length ? `<h2>Алгоритмы для этого среза</h2>${algos.map(a => item(`#/algo/${a.id}`, I.algos, a.title, esc(a.finding), "a_" + a.id)).join("")}` : ""}
       ${refsBlock(v.references)}
@@ -413,7 +431,7 @@
   let chdFilter = "all";
   function chdList() {
     const list = CHD.filter(c => chdFilter === "all" || c.cat === chdFilter);
-    return `<h1>Атлас пороков</h1>
+    return `<h1>${chdFilter === "rhythm" ? "Нарушения ритма" : "Атлас пороков"}</h1>
       <div class="chips">${[["all", "Все"], ...Object.entries(CATS)].map(([k, t]) =>
         `<button class="chip ${chdFilter === k ? "on" : ""}" data-filter="${k}">${esc(t)}</button>`).join("")}</div>
       ${list.map(c => item(`#/chd/${c.id}`, esc(c.abbr.slice(0, 5)), c.name,
@@ -445,6 +463,7 @@
       <h2 id="s-prog">Ведение и прогноз</h2><p>${esc(c.prognosis)}</p>
       <div class="note info"><b>Тактика:</b> ${esc(c.refer)}</div>
       ${schemes.length ? `<h2 id="s-atlas">Анатомические схемы</h2>${schemes.map(atlasItem).join("")}` : ""}
+      ${vidBlock("chd:" + id)}
       ${imgBlock("chd:" + id)}
       ${refsBlock(c.references)}
       ${algos.length ? `<h2>Где встречается в алгоритмах</h2>${algos.map(a => item(`#/algo/${a.id}`, esc(byId(VIEWS, a.view).abbr), a.title, esc(a.finding), "a_" + a.id)).join("")}` : ""}
@@ -452,36 +471,94 @@
   }
 
   /* ---------- тест ---------- */
+  /* Вопросы по эхограммам строятся автоматически из библиотеки снимков: берутся только снимки
+     с проверенной автором привязкой ровно к одному срезу или одному пороку. Ответ — эта привязка,
+     разбор — подпись автора снимка. Новых медицинских утверждений здесь нет. */
+  const hash = t => { let h = 5381; for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) >>> 0; return h.toString(36); };
+  const qKey = q => q.key || "q-" + hash(q.q);
+  const IMG_GROUPS_CHD = ["Другие ВПС", "Аномалии дуги аорты и вен"];
+  let imgBank = null;
+  function imgQuestions() {
+    if (imgBank) return imgBank;
+    const pick = (pool, right, n) => shuffle(pool.filter(x => x !== right)).slice(0, n);
+    const views = IMAGES.filter(im => im.status === "approved" && im.cards.length === 1 && im.cards[0].startsWith("view:")).map(im => {
+      const v = byId(VIEWS, im.cards[0].slice(5)); if (!v) return null;
+      const opts = shuffle([v, ...pick(VIEWS, v, 3)]);
+      return { key: "i-" + im.id, img: im, q: "Какой стандартный срез на эхограмме?", opts: opts.map(x => `${x.abbr} — ${x.name}`), a: opts.indexOf(v),
+        exp: im.captionRu || im.caption || im.label, href: `#/view/${v.id}`, hrefText: "Открыть срез" };
+    });
+    const pool = CHD.filter(c => c.cat !== "rhythm");
+    const chds = IMAGES.filter(im => im.status === "approved" && IMG_GROUPS_CHD.includes(im.group) && im.cards.filter(c => c.startsWith("chd:")).length === 1).map(im => {
+      const c = byId(CHD, im.cards.find(x => x.startsWith("chd:")).slice(4)); if (!c) return null;
+      const same = pool.filter(x => x.cat === c.cat && x !== c), other = pool.filter(x => x.cat !== c.cat);
+      const opts = shuffle([c, ...[...shuffle(same).slice(0, 2), ...shuffle(other)].slice(0, 3)]);
+      return { key: "i-" + im.id, img: im, q: "Какой порок показан на снимке?", opts: opts.map(x => x.name), a: opts.indexOf(c),
+        exp: im.captionRu || im.caption || im.label, link: c.id };
+    });
+    return imgBank = [...views, ...chds].filter(Boolean);
+  }
+
+  /* Интервальное повторение (система Лейтнера): верный ответ переводит вопрос в следующую «коробку»,
+     ошибка возвращает в первую. Интервалы — 1, 3, 7, 14, 30 дней. Хранится в этом браузере (fc_srs). */
+  const SRS_DAYS = [1, 1, 3, 7, 14, 30];
+  const today = () => new Date().toISOString().slice(0, 10);
+  const addDays = n => { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+  function srsMark(q, right) {
+    const s = store.get("srs", {}), k = qKey(q), cur = s[k] || { b: 0 };
+    const b = right ? Math.min(cur.b + 1, 5) : 1;
+    s[k] = { b, d: right ? addDays(SRS_DAYS[b]) : today() };
+    store.set("srs", s);
+    const st = store.get("stats", { n: 0, ok: 0 });
+    store.set("stats", { n: (st.n || 0) + 1, ok: (st.ok || 0) + (right ? 1 : 0), last: new Date().toISOString() });
+    sync.push();
+  }
+  const allQuestions = () => [...QUIZ, ...imgQuestions()];
+  function dueQuestions() {
+    const s = store.get("srs", {}), t = today();
+    return allQuestions().filter(q => { const e = s[qKey(q)]; return e && e.d <= t; });
+  }
+
   let quiz = null;
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  function startQuiz(n) {
-    quiz = { items: shuffle(QUIZ).slice(0, n).map(q => ({ ...q, order: shuffle(q.opts.map((_, i) => i)) })),
+  function startQuiz(n, mode = "text") {
+    const src = mode === "img" ? imgQuestions() : mode === "review" ? dueQuestions() : QUIZ;
+    quiz = { mode, items: shuffle(src).slice(0, n).map(q => ({ ...q, order: shuffle(q.opts.map((_, i) => i)) })),
       i: 0, score: 0, answered: false, choice: null, wrong: [] };
   }
+  const qLink = q => q.href ? `<a href="${q.href}">${esc(q.hrefText)} →</a>` : q.link ? `<a href="#/chd/${q.link}">Открыть карточку порока →</a>` : "";
+  const qImg = q => q.img ? `<figure class="imgfig quiz-img"><img src="${esc(q.img.file)}" alt="Эхограмма для вопроса" decoding="async"></figure>` : "";
   function quizPage() {
     if (!quiz) {
-      const best = store.get("quizBest", null);
+      const best = store.get("quizBest", null), due = dueQuestions().length, nImg = imgQuestions().length;
+      const seen = Object.keys(store.get("srs", {})).length;
       return `<h1>Проверка знаний</h1>
         <p class="subtitle">Вопросы выбираются случайно, варианты перемешиваются. После каждого ответа — разбор.</p>
         ${best ? `<div class="card row between"><span class="muted">Лучший результат</span><b>${best.score} из ${best.total}</b></div>` : ""}
-        <div class="row" style="margin-top:14px"><button class="btn" data-quiz="10">Начать: 10 вопросов</button><button class="btn ghost" data-quiz="${QUIZ.length}">Все ${QUIZ.length}</button></div>${foot()}`;
+        <div class="row" style="margin-top:14px"><button class="btn" data-quiz="10">Начать: 10 вопросов</button><button class="btn ghost" data-quiz="${QUIZ.length}">Все ${QUIZ.length}</button></div>
+        ${nImg ? `<h2>По эхограммам</h2>
+        <p class="small muted">${nImg} вопросов «какой срез?» и «какой порок?» по снимкам библиотеки с проверенной автором привязкой. Разбор — подпись автора снимка и ссылка на карточку.</p>
+        <div class="row"><button class="btn" data-quiz="10" data-mode="img">10 снимков</button><button class="btn ghost" data-quiz="${nImg}" data-mode="img">Все ${nImg}</button></div>` : ""}
+        <h2>Интервальное повторение</h2>
+        <p class="small muted">Ошибки возвращаются на следующий день, верные ответы — через 1, 3, 7, 14 и 30 дней. ${seen ? `Отвечено вопросов: ${seen}.` : "Начните любой тест — вопросы попадут в повторение."}</p>
+        <div class="row"><button class="btn ${due ? "" : "ghost"}" data-quiz="20" data-mode="review" ${due ? "" : "disabled"}>${due ? `Повторить сегодня: ${due}` : "На сегодня повторять нечего"}</button></div>${foot()}`;
     }
     const total = quiz.items.length;
     if (quiz.i >= total) {
       const best = store.get("quizBest", null);
       const pct = quiz.score / total;
-      if (!best || pct > best.score / best.total) store.set("quizBest", { score: quiz.score, total });
-      const wrong = quiz.wrong.map(q => `<div class="card"><b>${esc(q.q)}</b><br><span class="small">Верно: <b>${esc(q.opts[q.a])}</b></span><br>
-        <span class="small muted">${esc(q.exp)}</span>${q.link ? `<br><a class="small" href="#/chd/${q.link}">Открыть карточку →</a>` : ""}</div>`).join("");
+      if (quiz.mode === "text" && (!best || pct > best.score / best.total)) { store.set("quizBest", { score: quiz.score, total }); sync.push(); }
+      const wrong = quiz.wrong.map(q => `<div class="card">${q.img ? `<img class="quiz-thumb" src="${esc(q.img.file)}" alt="" loading="lazy">` : ""}<b>${esc(q.q)}</b><br><span class="small">Верно: <b>${esc(q.opts[q.a])}</b></span><br>
+        <span class="small muted">${esc(q.exp)}</span>${qLink(q) ? `<br><span class="small">${qLink(q)}</span>` : ""}</div>`).join("");
+      const due = dueQuestions().length;
       return `<div class="card" style="text-align:center;padding:26px 18px">
           <div class="kicker muted">Результат</div><div class="score">${quiz.score} / ${total}</div>
           <div class="progress" style="max-width:280px;margin:14px auto"><i style="width:${Math.round(pct * 100)}%"></i></div>
           <p class="muted" style="margin:0">${pct >= .85 ? "Отличный уровень." : pct >= .6 ? "Хорошая база — повторите разобранные вопросы." : "Стоит вернуться к срезам и алгоритмам."}</p></div>
         ${wrong ? `<h2>Разбор ошибок</h2>${wrong}` : ""}
-        <div class="row" style="margin-top:14px"><button class="btn" data-quiz="10">Ещё раз</button><button class="btn ghost" data-quizreset="1">К началу</button></div>${foot()}`;
+        <div class="row" style="margin-top:14px"><button class="btn" data-quiz="10" data-mode="${quiz.mode === "review" ? "text" : quiz.mode}">Ещё раз</button>${due ? `<button class="btn ghost" data-quiz="20" data-mode="review">Повторить ошибки: ${due}</button>` : ""}<button class="btn ghost" data-quizreset="1">К началу</button></div>${foot()}`;
     }
     const q = quiz.items[quiz.i];
-    const letters = "АБВГ";
+    const letters = "АБВГДЕ";
     const opts = q.order.map((oi, k) => {
       let cls = "opt";
       if (quiz.answered) { if (oi === q.a) cls += " right"; else if (oi === quiz.choice) cls += " wrong"; }
@@ -489,9 +566,10 @@
     }).join("");
     return `<div class="row between"><span class="small muted">Вопрос ${quiz.i + 1} из ${total}</span><span class="badge ok">Верно: ${quiz.score}</span></div>
       <div class="progress"><i style="width:${Math.round(quiz.i / total * 100)}%"></i></div>
-      <h2 style="margin-top:4px">${esc(q.q)}</h2>${opts}
+      <h2 style="margin-top:4px">${esc(q.q)}</h2>${qImg(q)}${opts}
       ${quiz.answered ? `<div class="note ${quiz.choice === q.a ? "info" : ""}">${quiz.choice === q.a ? "<b>Верно.</b> " : "<b>Неверно.</b> "}${esc(q.exp)}
-        ${q.link ? `<br><a href="#/chd/${q.link}">Открыть карточку порока →</a>` : ""}</div>
+        ${q.img ? `<br><a class="small" href="#/img/${q.img.id}">Снимок, источник и лицензия →</a>` : ""}
+        ${qLink(q) ? `<br>${qLink(q)}` : ""}</div>
         <button class="btn" data-next="1">${quiz.i + 1 < total ? "Дальше →" : "Результат"}</button>` : ""}`;
   }
 
@@ -517,6 +595,7 @@
   }
 
   const swCtx = () => ({ esc, statusBadge, foot, byId, VIEWS });
+  const toolCtx = () => ({ esc, statusBadge, foot, VIEWS, REFS, rerender: render });
   const notFound = () => `<h1>Страница не найдена</h1><p><a href="#/">На главную</a></p>`;
 
   /* ---------- роутер ---------- */
@@ -531,13 +610,16 @@
       case "view": html = viewPage(id); nav = "views"; break;
       case "algos": html = algosList(); break;
       case "algo": html = algoPage(id); nav = "algos"; break;
-      case "chd": html = id ? chdPage(id) : chdList(); break;
+      case "chd": if (!id && qs) { const cat = new URLSearchParams(qs).get("cat"); if (cat && (cat === "all" || CATS[cat])) chdFilter = cat; } html = id ? chdPage(id) : chdList(); break;
       case "atlas": html = id ? atlasPage(id) : atlasList(); nav = id && (byId(ATLAS, id)?.chd || byId(ATLAS, id)?.lesion) ? "chd" : "views"; break;
       case "heart3d": html = id ? heart3dPage(id) : heart3dList(); nav = id && id !== "normal" ? "chd" : "views"; break;
       case "sweep": html = FC.sweep ? FC.sweep.html(swCtx()) : notFound(); nav = "views"; break;
       case "images": html = imagesList(); nav = ""; break;
+      case "videos": html = videosPage(); nav = ""; break;
       case "img": html = imagePage(id); nav = ""; break;
       case "quiz": html = quizPage(); break;
+      case "tools": html = FC.tools ? FC.tools.html(toolCtx()) : notFound(); nav = ""; break;
+      case "protocol": html = FC.tools ? FC.tools.protocol(toolCtx()) : notFound(); nav = "views"; break;
       case "search": html = searchPage(decodeURIComponent((qs || "").replace(/^q=/, ""))); nav = ""; break;
       default: html = notFound();
     }
@@ -548,6 +630,7 @@
     document.querySelectorAll("#nav a").forEach(a => a.classList.toggle("active", a.dataset.nav === nav));
     if (p === "atlas" && id) mountAtlas();
     if (p === "sweep" && FC.sweep) FC.sweep.mount(swCtx());
+    if ((p === "tools" || p === "protocol") && FC.tools) FC.tools.mount(toolCtx());
     if (p === "heart3d" && id && byId(H3S, id)) mountHeart3d(byId(H3S, id), new URLSearchParams(qs || "").get("plane"));
   }
 
@@ -597,11 +680,12 @@
       const el = document.getElementById("s-" + t.dataset.jump);
       if (el) window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - 120, behavior: "smooth" });
     }
-    else if (t.dataset.quiz) { startQuiz(+t.dataset.quiz); render(); window.scrollTo(0, 0); }
+    else if (t.dataset.quiz) { startQuiz(+t.dataset.quiz, t.dataset.mode || "text"); render(); window.scrollTo(0, 0); }
     else if (t.dataset.quizreset) { quiz = null; render(); }
     else if (t.dataset.ans !== undefined) {
       const q = quiz.items[quiz.i]; quiz.answered = true; quiz.choice = +t.dataset.ans;
       if (quiz.choice === q.a) quiz.score++; else quiz.wrong.push(q);
+      srsMark(q, quiz.choice === q.a);
       render();
     }
     else if (t.dataset.export) exportProgress();
@@ -633,7 +717,7 @@
   }
 
   function exportProgress() {
-    const data = FC.progress.build({ studied: studied(), quizBest: store.get("quizBest", null) });
+    const data = FC.progress.build({ studied: studied(), quizBest: store.get("quizBest", null), srs: store.get("srs", {}) });
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
@@ -672,6 +756,8 @@
     if (!confirm(msg)) return;
     store.set("studied", res.data.studied);
     nb ? store.set("quizBest", nb) : (() => { try { localStorage.removeItem("fc_quizBest"); } catch {} })();
+    if (res.data.srs) store.set("srs", res.data.srs);
+    sync.push();
     render(); toast("Прогресс импортирован");
   });
 
@@ -682,11 +768,46 @@
     document.getElementById("searchInput").blur();
   });
 
+  /* ---------- синхронизация прогресса с аккаунтом ----------
+     При входе: данные сервера объединяются с данными браузера (изученное — объединение, лучший тест — лучший,
+     повторение — запись с более поздней датой). Затем каждое изменение отправляется на сервер (с задержкой). */
+  const sync = {
+    on: false, timer: null,
+    state() { return { studied: studied(), quizBest: store.get("quizBest", null), srs: store.get("srs", {}), stats: store.get("stats", { n: 0, ok: 0 }) }; },
+    row() { const st = this.state(), d = FC.progress.build(st).data; return { studied: d.studied, quiz_best: d.quizBest, srs: d.srs, stats: st.stats }; },
+    push() {
+      if (!this.on) return;
+      clearTimeout(this.timer);
+      this.timer = setTimeout(() => acc.saveProgress(this.row()).catch(() => { this.dirty = true; }), 1500);
+    },
+    async pull() {
+      if (!acc || !acc.loadProgress || !acc.profile) return;
+      let row;
+      try { row = await acc.loadProgress(); } catch { return; }
+      if (!row) return;
+      this.on = true;
+      const srv = FC.progress.parse({ app: FC.progress.APP, format: FC.progress.FORMAT, data: { studied: row.studied || [], quizBest: row.quiz_best || null, srs: row.srs || {} } }, FC);
+      if (!srv.ok) return;
+      const loc = this.state(), before = JSON.stringify(loc);
+      const studiedM = Object.assign({}, srv.data.studied, loc.studied);
+      const pct = b => b ? b.score / b.total : -1;
+      const best = pct(srv.data.quizBest) > pct(loc.quizBest) ? srv.data.quizBest : loc.quizBest;
+      const srs = Object.assign({}, loc.srs);
+      Object.entries(srv.data.srs || {}).forEach(([k, v]) => { if (!srs[k] || v.d > srs[k].d) srs[k] = v; });
+      const rs = row.stats || {}, stats = (rs.n || 0) > (loc.stats.n || 0) ? { n: rs.n | 0, ok: rs.ok | 0, last: rs.last } : loc.stats;
+      store.set("studied", studiedM); if (best) store.set("quizBest", best); store.set("srs", srs); store.set("stats", stats);
+      if (JSON.stringify(this.state()) !== before) render();
+      if (JSON.stringify(this.row()) !== JSON.stringify({ studied: row.studied, quiz_best: row.quiz_best, srs: row.srs, stats: row.stats })) this.push();
+    }
+  };
+  addEventListener("online", () => { if (sync.dirty) { sync.dirty = false; sync.push(); } });
+
   /* Доступ: без входа приложение закрыто (account.js). Пока сервер не настроен — открыто. */
   const acc = FC.account;
   (acc ? acc.gate() : Promise.resolve(true)).then(ok => {
     if (!ok) return;
     window.addEventListener("hashchange", () => { render(); window.scrollTo(0, 0); });
     render();
+    if (acc && acc.ready) acc.ready.then(() => sync.pull());
   });
 })();

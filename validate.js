@@ -44,6 +44,10 @@ var FC = globalThis.FC = globalThis.FC || {};
       id: "slug", file: "imgpath", label: "str", caption: "text", captionRu: "text", group: "enum:group", cards: "cardrefs",
       status: "enum:status", source: "imgsrc", reviewedBy: "str?", reviewedAt: "date?"
     },
+    VIDEOS: {
+      id: "slug", file: "vidpath", label: "str", caption: "str", cards: "cardrefs", status: "enum:status",
+      author: "str", device: "str?", recorded: "str?", reviewedBy: "str?", reviewedAt: "date?"
+    },
     REFS: {
       organization: "str?", title: "str", authors: "str?", journal: "str?", year: "int",
       volume: "str?", issue: "str?", pages: "str?", doi: "doi?", pmid: "str?", url: "url"
@@ -114,6 +118,7 @@ var FC = globalThis.FC = globalThis.FC || {};
         });
       }
       else if (t === "imgpath") { if (typeof val !== "string" || !/^img\/[a-z0-9][a-z0-9-]*\.(jpg|png|gif|webp)$/.test(val)) err(where, "ожидается img/<имя>.(jpg|png|gif|webp)"); }
+      else if (t === "vidpath") { if (typeof val !== "string" || !/^vid\/[a-z0-9][a-z0-9-]*\.mp4$/.test(val)) err(where, "ожидается vid/<имя>.mp4"); }
       else if (t === "text") { if (typeof val !== "string") err(where, "ожидается строка"); }
       else if (t === "cardrefs") {
         if (!Array.isArray(val)) { err(where, "ожидается массив"); return; }
@@ -168,6 +173,7 @@ var FC = globalThis.FC = globalThis.FC || {};
     if (!D.CATS || typeof D.CATS !== "object") err("CATS", "отсутствует");
     ["VIEWS", "ALGOS", "CHD", "QUIZ", "ATLAS"].forEach(n => Array.isArray(D[n]) ? collection(n, D[n], n !== "QUIZ") : err(n, "отсутствует массив"));
     if (D.IMAGES !== undefined) Array.isArray(D.IMAGES) ? collection("IMAGES", D.IMAGES, false) : err("IMAGES", "ожидается массив");
+    if (D.VIDEOS !== undefined) Array.isArray(D.VIDEOS) ? collection("VIDEOS", D.VIDEOS, false) : err("VIDEOS", "ожидается массив");
     (D.IMAGES || []).forEach(im => { if (im.file && D.IMAGES.filter(x => x.file === im.file).length > 1) err(`IMAGES[${im.id}].file`, "файл используется дважды"); });
     Object.entries(D.REFS || {}).forEach(([id, r]) => {
       if (!SLUG.test(id)) err(`REFS[${id}]`, "id: латиница, цифры, дефис");
