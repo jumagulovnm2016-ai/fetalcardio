@@ -53,7 +53,7 @@
       return `<path d="M176,${y} C140,${y + 2} 92,${y + d * .5} 70,${y + d}"/><path d="M184,${y} C220,${y + 2} 268,${y + d * .5} 290,${y + d}"/>`;
     }).join("");
     const rings = Array.from({ length: 13 }, (_, i) => `M174,${8 + i * 11} L186,${8 + i * 11}`).join(" ");
-    return `<svg class="sw-front" viewBox="0 0 360 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Туловище плода, вид спереди, с плоскостью сканирования" font-family="Inter,system-ui,sans-serif">
+    return `<svg class="sw-front" viewBox="140 200 440 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Туловище плода, вид спереди, с плоскостью сканирования" font-family="Inter,system-ui,sans-serif">
 <defs>
   <radialGradient id="swg-skin" cx=".5" cy=".42" r=".7"><stop offset="0" stop-color="#fde8dc"/><stop offset=".55" stop-color="#f7d2c0"/><stop offset="1" stop-color="#e3a993"/></radialGradient>
   <radialGradient id="swg-head" cx=".45" cy=".35" r=".75"><stop offset="0" stop-color="#fde6d9"/><stop offset=".6" stop-color="#f4c9b4"/><stop offset="1" stop-color="#dc9d86"/></radialGradient>
@@ -79,10 +79,10 @@
 .sw-front .hand{fill:#f4cdb9;stroke:#c98f80;stroke-width:1.1}
 .sw-front .finger{fill:none;stroke:#c98f80;stroke-width:1;opacity:.8}
 .sw-front .vert{fill:#e6dccd;opacity:.42}
-.sw-front .ribs path{fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;opacity:.35}
-.sw-front .lung{fill:url(#swg-lung);stroke:#c99aab;stroke-width:1}
+.sw-front .ribs path{fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;opacity:.25}
+.sw-front .lung{fill:url(#swg-lung);stroke:#c99aab;stroke-width:1;opacity:.55}
 .sw-front .dia{fill:none;stroke:#b77b6e;stroke-width:1.6;stroke-dasharray:4 3;opacity:.7}
-.sw-front .liver{fill:url(#swg-liver);stroke:#5c2216;stroke-width:1}
+.sw-front .liver{fill:url(#swg-liver);stroke:#5c2216;stroke-width:1;opacity:.8}
 .sw-front .st{fill:url(#swg-st);stroke:#0e1219;stroke-width:1}
 .sw-front .bl{fill:url(#swg-st);opacity:.75}
 .sw-front .cord{fill:none;stroke:#f3e4e8;stroke-width:10;stroke-linecap:round;filter:drop-shadow(0 1px 1.5px rgba(120,70,80,.35))}
@@ -98,7 +98,7 @@
 .sw-front .ven .v-o{stroke:#1a2f70} .sw-front .ven .v-m{stroke:#3d63c4} .sw-front .ven .v-h{stroke:#9ab4ef;opacity:.8}
 .sw-front .post{opacity:.55}
 .sw-front .thy{fill:#f4e6c8;fill-opacity:.35;stroke:#b8965a;stroke-width:1.2;stroke-dasharray:3 2}
-.sw-front .lb{fill:var(--sv-text);font-size:10px;font-weight:700;paint-order:stroke;stroke:var(--sv-halo);stroke-width:3.2px}
+.sw-front .lb{fill:var(--sv-text);font-size:12px;font-weight:700;paint-order:stroke;stroke:var(--sv-halo);stroke-width:3.2px}
 .sw-front .lb-in{fill:#fff;font-size:10px;font-weight:700}
 .sw-front .lm{fill:var(--sv-text);font-size:8.5px;font-weight:600;letter-spacing:.08em;opacity:.55}
 .sw-front [data-k]{transition:opacity .3s,filter .3s}
@@ -111,12 +111,9 @@
 .sw-front .pill{fill:#ffb547;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))} .sw-front .pill-t{fill:#2a1a00;font-size:11px;font-weight:800}
 .sw-front #swPlane,.sw-front #swPill{transition:transform .14s linear,opacity .2s}
 </style>
-<ellipse class="sac" cx="180" cy="270" rx="176" ry="262"/>
-<ellipse class="head" cx="180" cy="-26" rx="114" ry="78"/>
-<path class="face" d="M164,26 C172,31 188,31 196,26"/><path class="face" d="M168,40 C176,44 184,44 192,40" style="opacity:.45"/>
-<path class="skin" filter="url(#swf-soft)" d="M158,44 C150,56 132,62 108,66 C84,72 68,86 66,110 C62,150 62,220 64,280 C62,330 56,370 62,404 C70,446 104,476 142,486 C162,490 198,490 218,486 C256,476 290,446 298,404 C304,370 298,330 296,280 C298,220 298,150 294,110 C292,86 276,72 252,66 C228,62 210,56 202,44 Z"/>
-<path class="shade" d="M66,110 C62,150 62,220 64,280 C62,330 56,370 62,404 C70,446 104,476 142,486 L120,470 C90,440 80,400 82,350 C84,280 84,180 90,118 Z"/>
-<path class="shade" d="M294,110 C298,150 298,220 296,280 C298,330 304,370 298,404 C290,446 256,476 218,486 L240,470 C270,440 280,400 278,350 C276,280 276,180 270,118 Z"/>
+<clipPath id="swc-neck"><rect x="-40" y="62" width="440" height="370"/></clipPath>
+<image href="illustrations/sweep-fetus-front.webp" x="140" y="200" width="440" height="520" preserveAspectRatio="none"/>
+<g class="org" clip-path="url(#swc-neck)" transform="matrix(0.95 0 0 0.66 189 289.3)">
 <g class="vert">${vert}</g>
 <path class="lung" d="M104,92 C78,112 70,192 76,276 C104,286 142,274 160,252 C166,192 164,132 152,98 C138,82 116,82 104,92 Z"/>
 <path class="lung" d="M256,92 C282,112 292,192 286,276 C272,286 258,280 250,270 C258,236 244,206 224,192 C220,156 214,118 220,100 C232,84 246,84 256,92 Z"/>
@@ -127,9 +124,6 @@
 ${tube("dao", "M212,148 C208,172 204,204 203,246 L202,476", "art post", 7.5)}
 ${tube(null, "M218,162 C198,160 178,163 158,172", "pul post", 5)}
 <g data-k="tr"><path class="tr-w" d="M173,0 L187,0 L187,146 C195,154 206,162 216,172 L209,179 C200,169 189,161 180,157 C171,161 160,169 151,179 L144,172 C154,162 165,154 173,146 Z"/><path class="tr-r" d="${rings}"/></g>
-<ellipse class="bl" cx="180" cy="482" rx="20" ry="13"/>
-<path class="cord" d="M180,424 C196,440 214,446 236,442 C262,438 282,452 300,470"/><path class="cord2" d="M180,424 C196,440 214,446 236,442 C262,438 282,452 300,470"/>
-<circle cx="180" cy="424" r="7" fill="#e7b8a9" stroke="#c98f80"/>
 ${tube("ivc", "M168,404 C166,360 164,316 163,276", "ven", 9)}
 <g class="heart" filter="url(#swf-soft)">
   <path class="myo" d="M154,212 C142,224 142,262 160,282 C190,298 242,304 272,292 C284,272 278,232 258,210 C242,196 216,190 196,196 C180,192 162,198 154,212 Z"/>
@@ -151,37 +145,24 @@ ${tube("mpa", "M214,206 C218,190 224,176 228,166", "pul", 10)}
 ${tube("duct", "M228,166 C234,150 228,140 214,144", "pul", 8)}
 ${tube(null, "M229,168 C240,168 252,172 264,178", "pul", 5)}
 <path class="thy" data-k="thy" d="M170,120 C176,110 194,108 204,116 C214,108 232,112 236,124 C240,146 230,170 212,178 C200,182 186,180 176,172 C164,160 164,134 170,120 Z"/>
-<text class="lb" x="242" y="128">Тимус</text>
-<g class="limbs">
-  <path class="limb" d="M74,96 C52,110 40,160 40,210 C40,236 48,250 62,252 C74,252 80,238 78,222 C74,190 76,150 88,118 Z"/>
-  <path class="limb" d="M50,236 C56,196 82,140 116,96 C124,86 132,70 138,58 L152,66 C148,82 140,98 130,112 C104,150 80,200 70,244 Z"/>
-  <path class="hand" d="M128,62 C126,46 138,34 152,36 C162,38 166,46 164,56 C162,64 156,70 146,70 C138,70 130,68 128,62 Z"/>
-  <path class="finger" d="M150,38 C152,32 158,32 160,38 M140,40 C140,34 146,32 150,36"/>
-  <path class="limb" d="M286,96 C308,110 320,160 320,210 C320,236 312,250 298,252 C286,252 280,238 282,222 C286,190 284,150 272,118 Z"/>
-  <path class="limb" d="M310,236 C304,196 278,140 244,96 C236,86 228,70 222,58 L208,66 C212,82 220,98 230,112 C256,150 280,200 290,244 Z"/>
-  <path class="hand" d="M232,62 C234,46 222,34 208,36 C198,38 194,46 196,56 C198,64 204,70 214,70 C222,70 230,68 232,62 Z"/>
-  <path class="finger" d="M210,38 C208,32 202,32 200,38 M220,40 C220,34 214,32 210,36"/>
-  <path class="limb" d="M120,446 C92,452 64,470 60,494 C58,512 76,520 98,516 C120,512 142,500 156,486 Z"/>
-  <path class="limb" d="M240,446 C268,452 296,470 300,494 C302,512 284,520 262,516 C240,512 218,500 204,486 Z"/>
-  <path class="hand" d="M92,500 C104,494 126,496 140,504 C146,510 140,518 128,518 C112,520 96,516 92,500 Z"/>
-  <path class="hand" d="M268,500 C256,494 234,496 220,504 C214,510 220,518 232,518 C248,520 264,516 268,500 Z"/>
-</g>
-<text class="lb" x="168" y="16" text-anchor="end">Трахея</text>
-<text class="lb" x="140" y="86" text-anchor="end">ВПВ</text>
-<text class="lb" x="244" y="88">Дуга Ао</text>
-<text class="lb" x="268" y="170">ЛА</text>
-<text class="lb" x="140" y="248" text-anchor="end">ПП</text>
 <text class="lb-in" x="210" y="272" text-anchor="middle">ПЖ</text>
-<text class="lb" x="280" y="262">ЛЖ</text>
-<text class="lb" x="110" y="340">Печень</text>
-<text class="lb" x="262" y="372" text-anchor="middle">Желудок</text>
-<text class="lb" x="156" y="398" text-anchor="end">НПВ</text>
-<text class="lb" x="210" y="404">Нисх. Ао</text>
-<text class="lm" x="8" y="440">ПРАВАЯ</text><text class="lm" x="8" y="451">СТОРОНА</text><text class="lm" x="352" y="440" text-anchor="end">ЛЕВАЯ</text><text class="lm" x="352" y="451" text-anchor="end">СТОРОНА</text>
+</g>
+<text class="lb" x="418.9" y="373.8">Тимус</text>
+<text class="lb" x="348.6" y="328.9" text-anchor="end">Трахея</text>
+<text class="lb" x="322.0" y="346.1" text-anchor="end">ВПВ</text>
+<text class="lb" x="420.8" y="347.4">Дуга Ао</text>
+<text class="lb" x="443.6" y="401.5">ЛА</text>
+<text class="lb" x="322.0" y="453.0" text-anchor="end">ПП</text>
+<text class="lb" x="455.0" y="462.3">ЛЖ</text>
+<text class="lb" x="293.5" y="513.7">Печень</text>
+<text class="lb" x="437.9" y="534.8" text-anchor="middle">Желудок</text>
+<text class="lb" x="337.2" y="552.0" text-anchor="end">НПВ</text>
+<text class="lb" x="388.5" y="556.0">Нисх. Ао</text>
+<text class="lm" x="150" y="696">ПРАВАЯ</text><text class="lm" x="150" y="710">СТОРОНА</text><text class="lm" x="570" y="696" text-anchor="end">ЛЕВАЯ</text><text class="lm" x="570" y="710" text-anchor="end">СТОРОНА</text>
 <g id="swPlane">
-  <rect class="pl-band" x="14" y="-6" width="332" height="12" rx="6"/>
-  <line class="pl-line" x1="10" y1="0" x2="350" y2="0"/>
-  <g id="swPill"><rect class="pill" x="294" y="-26" width="52" height="18" rx="9"/><text class="pill-t" id="swPlaneTx" x="320" y="-13.2" text-anchor="middle"></text></g>
+  <rect class="pl-band" x="150" y="-6" width="420" height="12" rx="6"/>
+  <line class="pl-line" x1="146" y1="0" x2="574" y2="0"/>
+  <g id="swPill"><rect class="pill" x="504" y="-28" width="62" height="21" rx="10.5"/><text class="pill-t" id="swPlaneTx" x="535" y="-13" text-anchor="middle"></text></g>
 </g>
 </svg>`;
   }
@@ -223,6 +204,10 @@ ${tube(null, "M229,168 C240,168 252,172 264,178", "pul", 5)}
   }
 
   /* Уровень на виде спереди → на виде сбоку: та же доля высоты туловища. */
+  /* Вид спереди: органы нарисованы в координатах 360×520 и вписаны в иллюстрацию матрицей
+     (x·0.95 + 189, y·0.66 + 289.3); плоскость переводится тем же способом. */
+  const frontY = y => 289.3 + y * 0.66;
+  const frontA = a => Math.atan(Math.tan(a * Math.PI / 180) * .66 / .95) * 180 / Math.PI;
   /* 3VT (144) → верхнее средостение, 4CV (244) → сердце, Situs (330) → верхний этаж живота на картинке вида сбоку. */
   const sideY = y => 292 + (y - 144) * .6;
 
@@ -285,8 +270,8 @@ ${tube(null, "M229,168 C240,168 252,172 264,178", "pul", 5)}
 
     function draw() {
       const p = +range.value, s = at(p), st = STOPS[s.near], v = byId(VIEWS, st.id), on = s.off < .25;
-      plane.setAttribute("transform", `translate(0 ${s.y.toFixed(1)}) rotate(${s.a.toFixed(1)} 180 0)`);
-      pill.setAttribute("transform", `rotate(${(-s.a).toFixed(1)} 320 -17)`);
+      plane.setAttribute("transform", `translate(0 ${frontY(s.y).toFixed(1)}) rotate(${frontA(s.a).toFixed(1)} 360 0)`);
+      pill.setAttribute("transform", `rotate(${(-frontA(s.a)).toFixed(1)} 535 -17)`);
       probe.setAttribute("transform", `translate(0 ${sideY(s.y).toFixed(1)}) rotate(${(-s.a * .9).toFixed(1)} 262 0)`);
       ptx.textContent = on ? v.abbr : "···"; pill.style.opacity = on ? 1 : .75;
       fsvg.classList.toggle("cutting", on);
