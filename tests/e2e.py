@@ -211,6 +211,25 @@ with sync_playwright() as p:
         check(pg.locator(".sw-front .cut").count() == 0, "sweep: между срезами не должно быть подсветки")
         pg.click("[data-swplay]"); pg.wait_for_timeout(900)
         check(pg.evaluate("+document.getElementById('swRange').value") > 0.1, "sweep: проход не двигает плоскость")
+        pg.click("[data-swplay]")
+        # эхограмма и поворот схемы
+        pg.locator("#swRange").fill("4"); pg.wait_for_timeout(150)
+        pg.click("[data-swtab=echo]"); pg.wait_for_timeout(150)
+        check(pg.locator(".sw-echo img").count() == 1 and pg.locator("#swRot").is_hidden(), "sweep: эхограмма 3VV не показана")
+        pg.click("[data-swtab=scheme]"); pg.click("[data-swrot='180']"); pg.wait_for_timeout(150)
+        check("rotate(180deg)" in (pg.get_attribute("#swScheme", "style") or ""), "sweep: схема не повернулась")
+        # режим «Найди срез»: неверный уровень → подсказка, верный → «Верно»
+        pg.click("[data-swtrain]"); pg.wait_for_timeout(150)
+        check(pg.locator("#swTask").is_visible() and pg.evaluate("document.getElementById('swPlaneTx').textContent") in ("?", "···"), "sweep: режим тренировки не открылся")
+        found = False
+        for i in range(6):
+            pg.evaluate(f"(()=>{{const r=document.getElementById('swRange');r.value={i};r.dispatchEvent(new Event('input'))}})()")
+            pg.click("[data-swcheck]"); pg.wait_for_timeout(60)
+            if "Верно" in pg.inner_text("#swFb"): found = True; break
+            check("Нужный срез" in pg.inner_text("#swFb"), "sweep: нет подсказки при неверном уровне")
+        check(found, "sweep: верный уровень не засчитан")
+        pg.click("[data-swtrain]"); pg.wait_for_timeout(150)
+        check(pg.locator("#swTask").is_hidden(), "sweep: не вышли из режима тренировки")
         check(not errs, f"sweep: ошибки {errs[:3]}")
         ctx.close()
 

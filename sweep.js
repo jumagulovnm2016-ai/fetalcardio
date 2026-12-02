@@ -14,13 +14,13 @@
       move: "Исходная точка: поперечный срез живота на уровне желудка. Сначала определите положение плода и где у него левая сторона." },
     { id: "4cv", y: 244, a: 0,
       move: "Ведите датчик параллельно краниально, через диафрагму до уровня сердца — четырёхкамерный срез." },
-    { id: "lvot", y: 218, a: -13,
+    { id: "lvot", y: 208, a: 13,
       move: "Из 4CV слегка поверните и наклоните датчик к правому плечу плода — аорта выходит из ЛЖ." },
     { id: "rvot", y: 194, a: 0,
       move: "Продолжайте смещение краниально — лёгочный ствол выходит из ПЖ и перекрещивается с аортой." },
     { id: "3vv", y: 166, a: 0,
       move: "Ещё выше, верхнее средостение: лёгочная артерия, аорта и ВПВ в одну линию." },
-    { id: "3vt", y: 138, a: 0,
+    { id: "3vt", y: 144, a: 0,
       move: "Чуть краниальнее: дуга аорты и артериальный проток сходятся в «V» слева от трахеи." }
   ];
   /* Какие структуры вида спереди рассекает плоскость на каждом уровне. */
@@ -28,9 +28,9 @@
     situs: ["liver", "stomach", "ivc", "dao"],
     "4cv": ["ra", "rv", "lv", "la", "dao"],
     lvot: ["rv", "lv", "aoa", "dao"],
-    rvot: ["rv", "mpa", "aoa", "svc", "dao"],
-    "3vv": ["mpa", "aoa", "svc", "dao"],
-    "3vt": ["duct", "arch", "svc", "tr", "dao"]
+    rvot: ["mpa", "aoa", "svc", "dao"],
+    "3vv": ["mpa", "aoa", "svc", "thy", "dao"],
+    "3vt": ["duct", "arch", "svc", "tr", "thy", "dao"]
   };
   const ALL = STOPS.map(s => s.id);
   const lerp = (a, b, t) => a + (b - a) * t;
@@ -86,13 +86,15 @@
 .sw-front .pul .v-o{stroke:#102a6b} .sw-front .pul .v-m{stroke:#2452b8} .sw-front .pul .v-h{stroke:#7aa0ec;opacity:.85}
 .sw-front .ven .v-o{stroke:#1a2f70} .sw-front .ven .v-m{stroke:#3d63c4} .sw-front .ven .v-h{stroke:#9ab4ef;opacity:.8}
 .sw-front .post{opacity:.55}
+.sw-front .thy{fill:#f4e6c8;fill-opacity:.35;stroke:#b8965a;stroke-width:1.2;stroke-dasharray:3 2}
 .sw-front .lb{fill:var(--sv-text);font-size:10px;font-weight:700;paint-order:stroke;stroke:var(--sv-halo);stroke-width:3.2px}
 .sw-front .lb-in{fill:#fff;font-size:10px;font-weight:700}
 .sw-front .lm{fill:var(--sv-text);font-size:8.5px;font-weight:600;letter-spacing:.08em;opacity:.55}
 .sw-front [data-k]{transition:opacity .3s,filter .3s}
 .sw-front.cutting [data-k]{opacity:.32}
 .sw-front.cutting .post[data-k]{opacity:.22}
-.sw-front.cutting [data-k].cut{opacity:1;filter:drop-shadow(0 0 2px #ffb547) drop-shadow(0 0 5px rgba(255,181,71,.8))}
+.sw-front.cutting [data-k].cut{opacity:1;filter:drop-shadow(0 0 1.6px #ffb547) drop-shadow(0 0 3px rgba(255,181,71,.55))}
+.sw-front.cutting .thy[data-k]{opacity:.5} .sw-front.cutting .thy[data-k].cut{opacity:1;fill-opacity:.3;filter:none;stroke:#e08a00;stroke-width:1.6}
 .sw-front .pl-band{fill:rgba(255,181,71,.18)}
 .sw-front .pl-line{stroke:url(#swg-plane);stroke-width:3;stroke-linecap:round}
 .sw-front .pill{fill:#ffb547;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))} .sw-front .pill-t{fill:#2a1a00;font-size:11px;font-weight:800}
@@ -118,7 +120,7 @@ ${tube("ivc", "M168,404 C166,360 164,316 163,276", "ven", 9)}
   <path class="ch-b" data-k="ra" d="M157,214 C147,226 147,260 163,278 C169,268 173,240 177,212 C171,204 163,206 157,214 Z"/>
   <path class="ch-b" data-k="rv" d="M180,210 C176,240 172,266 166,280 C196,293 228,298 248,294 C240,266 230,234 218,204 C206,197 190,199 180,210 Z"/>
   <path class="ch-r" data-k="lv" d="M222,204 C234,234 244,266 252,294 C260,295 266,292 269,289 C280,270 274,234 255,213 C246,204 234,200 222,204 Z"/>
-  <path class="ch-r" data-k="la" d="M248,204 C256,194 270,196 270,207 C266,214 255,216 248,212 Z"/>
+  <path class="ch-r post" data-k="la" d="M240,236 C248,226 268,228 270,240 C268,252 252,256 242,250 Z"/>
   <path class="groove" d="M220,204 C232,236 242,266 250,294"/>
   <path class="groove" d="M178,212 C174,240 170,264 165,280" style="opacity:.6"/>
 </g>
@@ -130,8 +132,10 @@ ${tube(null, "M215,138 C222,122 230,110 240,100", "art", 3.6)}
 ${tube("aoa", "M202,206 C196,188 192,172 193,156", "art", 10)}
 ${tube("arch", "M193,156 C192,128 212,120 220,134 C223,141 218,147 213,152", "art", 10)}
 ${tube("mpa", "M214,206 C218,190 224,176 228,166", "pul", 10)}
-${tube("duct", "M228,166 C232,154 224,146 214,150", "pul", 8)}
+${tube("duct", "M228,166 C234,150 228,140 214,144", "pul", 8)}
 ${tube(null, "M229,168 C240,168 252,172 264,178", "pul", 5)}
+<path class="thy" data-k="thy" d="M170,120 C176,110 194,108 204,116 C214,108 232,112 236,124 C240,146 230,170 212,178 C200,182 186,180 176,172 C164,160 164,134 170,120 Z"/>
+<text class="lb" x="242" y="128">Тимус</text>
 <text class="lb" x="168" y="16" text-anchor="end">Трахея</text>
 <text class="lb" x="140" y="86" text-anchor="end">ВПВ</text>
 <text class="lb" x="244" y="88">Дуга Ао</text>
@@ -170,10 +174,11 @@ ${tube(null, "M229,168 C240,168 252,172 264,178", "pul", 5)}
 </style>
 <path class="sk" d="M72,4 C96,4 110,22 110,44 C110,54 106,62 100,66 C118,78 128,104 128,144 C128,200 122,250 108,292 L52,292 C42,252 38,202 40,146 C40,108 48,82 60,70 C48,62 44,52 44,42 C44,20 54,4 72,4 Z"/>
 <g class="vt">${vt}</g>
-<path class="lv" d="M44,176 C66,170 96,176 114,186 C112,208 94,218 66,216 C50,214 44,200 44,176 Z"/>
-<ellipse class="st" cx="104" cy="208" rx="10" ry="8"/>
-<path d="M48,126 C48,112 64,108 76,112 C90,116 92,134 84,146 C74,156 54,152 48,140 Z" fill="#c41d22" opacity=".9"/>
-<path d="M50,128 C52,118 62,114 70,116 C68,130 66,140 60,148 C52,144 48,136 50,128 Z" fill="#2452b8" opacity=".95"/>
+<path class="lv" d="M44,194 C66,188 96,194 114,204 C112,226 94,236 66,234 C50,232 44,218 44,194 Z"/>
+<ellipse class="st" cx="104" cy="222" rx="10" ry="8"/>
+<g transform="translate(0 36)"><path d="M48,126 C48,112 64,108 76,112 C90,116 92,134 84,146 C74,156 54,152 48,140 Z" fill="#c41d22" opacity=".9"/>
+<path d="M50,128 C52,118 62,114 70,116 C68,130 66,140 60,148 C52,144 48,136 50,128 Z" fill="#2452b8" opacity=".95"/></g>
+<path d="M58,104 C64,98 78,98 84,104 C86,114 80,122 70,124 C62,122 56,114 58,104 Z" fill="#f4e6c8" stroke="#c9ab74" stroke-width=".8" opacity=".7"/>
 <g id="swProbe">
   <path d="M24,0 L138,-16 L138,16 Z" fill="url(#swg-fan)"/>
   <path d="M2,-15 L19,-12 C24,-6 24,6 19,12 L2,15 C-1,9 -1,-9 2,-15 Z" fill="url(#swg-probe)" stroke="#202833" stroke-width="1"/>
@@ -208,11 +213,15 @@ ${tube(null, "M229,168 C240,168 252,172 264,178", "pul", 5)}
             <button type="button" class="btn sw-play" data-swplay="1" aria-pressed="false">▶ Пройти все срезы</button>
             <button type="button" class="sw-round" data-swstep="1" aria-label="Следующий срез (краниальнее)">›</button>
           </div>
+          <div class="sw-mode"><button type="button" class="btn ghost" data-swtrain="1">🎯 Режим «Найди срез»</button></div>
         </section>
         <div class="sw-col">
+          <section class="card sw-task" id="swTask" hidden></section>
           <section class="sw-screen card">
-            <div class="sw-screen-h"><span class="sw-step" id="swStep"></span><b id="swAbbr"></b><span class="small muted">схема среза</span></div>
-            <div id="swScheme"></div>
+            <div class="sw-screen-h"><span class="sw-step" id="swStep"></span><b id="swAbbr"></b>
+              <span class="sw-tabs" role="tablist"><button type="button" role="tab" data-swtab="scheme" aria-selected="true">Схема</button><button type="button" role="tab" data-swtab="echo" aria-selected="false">Эхограмма</button></span></div>
+            <div class="sw-view" id="swView"><div id="swScheme"></div></div>
+            <div class="sw-rot" id="swRot"><span class="small muted">Спина плода:</span>${[0, 90, 180, 270].map((d, i) => `<button type="button" data-swrot="${d}" aria-pressed="${i ? "false" : "true"}">${["6 ч", "9 ч", "12 ч", "3 ч"][i]}</button>`).join("")}</div>
             <p class="sw-cap" id="swCap"></p>
           </section>
           <section class="card sw-info" id="swInfo" aria-live="polite"></section>
@@ -223,7 +232,9 @@ ${tube(null, "M229,168 C240,168 252,172 264,178", "pul", 5)}
       <ul class="err">
         <li>Анатомия вида спереди: положение сердца, дуги аорты, протока, ВПВ/НПВ, трахеи относительно уровней плоскостей.</li>
         <li>Подсказки о движении датчика между срезами (блок «Как перейти»).</li>
-        <li>Набор структур, подсвечиваемых на каждом уровне.</li>
+        <li>Набор структур, подсвечиваемых на каждом уровне (добавлен тимус на 3VV и 3VT).</li>
+        <li>Исправления 02.12.2026: сердце на виде сбоку — на уровне 4CV; плоскость LVOT наклонена к правому плечу плода и показана наклоном датчика сбоку; ЛП — на уровне 4CV; на RVOT ПЖ не подсвечивается; 3VT проходит через дугу и проток.</li>
+        <li>Поворот схемы по положению спины плода (6, 9, 12, 3 ч) и подбор эхограмм к уровням.</li>
       </ul>${foot()}`;
   }
 
@@ -241,19 +252,18 @@ ${tube(null, "M229,168 C240,168 252,172 264,178", "pul", 5)}
       const p = +range.value, s = at(p), st = STOPS[s.near], v = byId(VIEWS, st.id), on = s.off < .25;
       plane.setAttribute("transform", `translate(0 ${s.y.toFixed(1)}) rotate(${s.a.toFixed(1)} 180 0)`);
       pill.setAttribute("transform", `rotate(${(-s.a).toFixed(1)} 320 -17)`);
-      probe.setAttribute("transform", `translate(0 ${sideY(s.y).toFixed(1)})`);
+      probe.setAttribute("transform", `translate(0 ${sideY(s.y).toFixed(1)}) rotate(${(-s.a * .9).toFixed(1)} 20 0)`);
       ptx.textContent = on ? v.abbr : "···"; pill.style.opacity = on ? 1 : .75;
       fsvg.classList.toggle("cutting", on);
       fsvg.querySelectorAll("[data-k]").forEach(n => n.classList.toggle("cut", on && CUT[st.id].includes(n.dataset.k)));
       fill.style.width = (p / (STOPS.length - 1) * 100) + "%";
       root.querySelectorAll(".sw-tick").forEach(c => { const i = +c.dataset.swgo; c.classList.toggle("on", on && i === s.near); c.classList.toggle("past", i <= p + .001); });
       info.classList.toggle("between", !on);
+      if (train) { ptx.textContent = on ? "?" : "···"; return; }
       if (shown !== st.id) {
-        shown = st.id;
+        shown = st.id; imgI = 0;
         step.textContent = `${s.near + 1} / ${STOPS.length}`; abbr.textContent = v.abbr;
-        box.innerHTML = typeof SCHEMES !== "undefined" && SCHEMES[st.id] ? SCHEMES[st.id]() : "";
-        box.style.animation = "none"; void box.offsetWidth; box.style.animation = "";
-        cap.textContent = "Схема проверена автором. Верх — кпереди, низ — позвоночник, левая сторона плода — справа.";
+        paintView(st.id);
         info.innerHTML = `<h3>${esc(v.name)}</h3>
           <div class="sw-move"><span class="sw-move-i" aria-hidden="true">↥</span><span><b>Как перейти</b>${esc(st.move)}</span></div>
           <div class="sw-between small">Плоскость между срезами — продолжайте движение датчика.</div>
@@ -262,13 +272,91 @@ ${tube(null, "M229,168 C240,168 252,172 264,178", "pul", 5)}
           <a class="sw-more" href="#/view/${v.id}">Весь чек-лист и ошибки среза ${esc(v.abbr)} →</a>`;
       }
     }
+    /* ---------- схема / эхограмма, поворот ---------- */
+    const view = $("#swView"), rotBox = $("#swRot"), task = $("#swTask");
+    let tab = "scheme", rot = 0, imgI = 0, train = null;
+    const echoes = id => {
+      const atlas = (FC.ATLAS || []).find(t => t.id === id + "-normal");
+      const pref = (atlas && atlas.images) || [];
+      const all = (FC.IMAGES || []).filter(im => im.status === "approved" && im.cards.includes("view:" + id));
+      return [...pref.map(x => all.find(im => im.id === x)).filter(Boolean), ...all.filter(im => !pref.includes(im.id))];
+    };
+    function paintView(id, opts = {}) {
+      const list = echoes(id), echo = tab === "echo" && list.length;
+      root.querySelectorAll("[data-swtab]").forEach(b => b.setAttribute("aria-selected", b.dataset.swtab === tab));
+      const eb = root.querySelector('[data-swtab="echo"]'); eb.disabled = !list.length; eb.title = list.length ? "" : "Проверенного снимка этого среза пока нет";
+      rotBox.hidden = !!echo;
+      if (echo) {
+        const im = list[imgI % list.length], src = im.source || {};
+        view.innerHTML = `<figure class="sw-echo"><img src="${esc(im.file)}" alt="Эхограмма среза" decoding="async"></figure>`;
+        cap.innerHTML = opts.hideCap ? "" : `${esc(im.captionRu || im.caption || "")}<br><span class="muted">${esc(src.authors || "")} ${esc(src.journal || "")} ${src.year || ""}${src.license ? ", " + esc(src.license) : ""} · <a href="#/img/${esc(im.id)}">источник</a>${list.length > 1 ? ` · <button type="button" class="linkbtn" data-swnext="1">другой снимок (${imgI % list.length + 1}/${list.length})</button>` : ""}</span>`;
+      } else {
+        view.innerHTML = `<div id="swScheme" style="transform:rotate(${rot}deg)">${typeof SCHEMES !== "undefined" && SCHEMES[id] ? SCHEMES[id]() : ""}</div>`;
+        cap.textContent = opts.hideCap ? "" : rot ? "Схема повёрнута так, как срез выглядит при другом положении спины плода: взаимное расположение структур не меняется. Левую сторону определяют по положению плода, затем проверяют: желудок и верхушка сердца — слева." : "Схема проверена автором. Верх — кпереди, низ — позвоночник, левая сторона плода — справа.";
+      }
+      const box2 = view.firstElementChild; box2.style.animation = "none"; void box2.offsetWidth; box2.style.animation = "";
+    }
+
+    /* ---------- режим «Найди срез» ---------- */
+    const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    function trainStart() {
+      stopPlay();
+      train = { order: shuffle(ALL.map((_, i) => i)), k: 0, score: 0, tries: 0, done: false };
+      root.classList.add("training"); $("[data-swtrain]").textContent = "Выйти из режима";
+      range.value = 0; shown = null; trainShow(); draw();
+    }
+    function trainStop() {
+      train = null; root.classList.remove("training"); task.hidden = true; $("[data-swtrain]").textContent = "🎯 Режим «Найди срез»";
+      shown = null; draw();
+    }
+    function trainShow() {
+      const ti = train.order[train.k], id = STOPS[ti].id;
+      const useEcho = echoes(id).length && Math.random() < .5;
+      tab = useEcho ? "echo" : "scheme"; imgI = Math.floor(Math.random() * 9);
+      step.textContent = `${train.k + 1} / ${STOPS.length}`; abbr.textContent = "Какой это срез?";
+      paintView(id, { hideCap: true });
+      task.hidden = false;
+      task.innerHTML = `<b>Задание ${train.k + 1} из ${STOPS.length}.</b> Поставьте плоскость на уровень, где получается срез с ${useEcho ? "эхограммы" : "схемы"} ниже, и нажмите «Проверить».
+        <div class="row" style="margin-top:10px"><button type="button" class="btn" data-swcheck="1">Проверить</button><span class="badge ok">Верно: ${train.score}</span></div><div id="swFb"></div>`;
+    }
+    function trainCheck() {
+      const p = +range.value, s = at(p), ti = train.order[train.k], v = byId(VIEWS, STOPS[ti].id), fb = $("#swFb");
+      train.tries++;
+      if (s.off < .25 && s.near === ti) {
+        if (train.tries === 1) train.score++;
+        fb.innerHTML = `<div class="note info"><b>Верно — ${esc(v.abbr)}.</b> ${esc(STOPS[ti].move)}</div><button type="button" class="btn" data-swnexttask="1">${train.k + 1 < STOPS.length ? "Следующий срез →" : "Результат"}</button>`;
+        abbr.textContent = v.abbr; range.disabled = true;
+      } else {
+        const here = s.off < .25 ? byId(VIEWS, STOPS[s.near].id).abbr : "между срезами";
+        fb.innerHTML = `<div class="note">Сейчас: <b>${esc(here)}</b>. Нужный срез ${ti > p ? "выше — ведите датчик краниальнее" : "ниже — ведите датчик каудальнее"}.</div>`;
+      }
+    }
+    function trainNext() {
+      range.disabled = false; train.k++; train.tries = 0;
+      if (train.k >= STOPS.length) {
+        let best = 0; try { best = +localStorage.getItem("fc_sweepBest") || 0; if (train.score > best) localStorage.setItem("fc_sweepBest", train.score); } catch {}
+        task.innerHTML = `<b>Результат: ${train.score} из ${STOPS.length}</b> с первой попытки.${best ? ` Лучший: ${Math.max(best, train.score)} из ${STOPS.length}.` : ""}
+          <div class="row" style="margin-top:10px"><button type="button" class="btn" data-swagain="1">Ещё раз</button><button type="button" class="btn ghost" data-swtrain="1">Выйти</button></div>`;
+        return;
+      }
+      trainShow();
+    }
+
     const stopPlay = () => { clearInterval(timer); timer = null; const b = $("[data-swplay]"); if (b) { b.textContent = "▶ Пройти все срезы"; b.setAttribute("aria-pressed", "false"); } };
     range.addEventListener("input", () => { stopPlay(); draw(); });
     root.addEventListener("click", e => {
       const b = e.target.closest("button"); if (!b) return;
-      if (b.dataset.swgo !== undefined) { stopPlay(); range.value = b.dataset.swgo; draw(); }
-      else if (b.dataset.swstep) { stopPlay(); range.value = Math.max(0, Math.min(STOPS.length - 1, Math.round(+range.value) + +b.dataset.swstep)); draw(); }
+      if (b.dataset.swtab) { if (b.disabled || train) return; tab = b.dataset.swtab; paintView(STOPS[at(+range.value).near].id); return; }
+      if (b.dataset.swrot !== undefined) { rot = +b.dataset.swrot; rotBox.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); if (!train) paintView(STOPS[at(+range.value).near].id); else { const d = view.querySelector("#swScheme"); if (d) d.style.transform = `rotate(${rot}deg)`; } return; }
+      if (b.dataset.swnext) { imgI++; paintView(STOPS[at(+range.value).near].id); return; }
+      if (b.dataset.swtrain) { train ? trainStop() : trainStart(); return; }
+      if (b.dataset.swcheck) return trainCheck();
+      if (b.dataset.swnexttask) return trainNext();
+      if (b.dataset.swagain) return trainStart();
+      if (b.dataset.swgo !== undefined) { if (range.disabled) return; stopPlay(); range.value = b.dataset.swgo; draw(); }
+      else if (b.dataset.swstep) { if (range.disabled) return; stopPlay(); range.value = Math.max(0, Math.min(STOPS.length - 1, Math.round(+range.value) + +b.dataset.swstep)); draw(); }
       else if (b.dataset.swplay) {
+        if (train) return;
         if (timer) return stopPlay();
         if (+range.value >= STOPS.length - 1) { range.value = 0; draw(); }
         b.textContent = "■ Остановить"; b.setAttribute("aria-pressed", "true");
