@@ -67,6 +67,8 @@
 </defs>
 <style>
 .sw-front .skin{fill:url(#swg-skin);stroke:#c98f80;stroke-width:1.6}
+.sw-front .limb{fill:#efcabd;stroke:#c98f80;stroke-width:1.3}
+.sw-front .head{fill:#f3d6cb;stroke:#c98f80;stroke-width:1.4}
 .sw-front .vert{fill:#e6dccd;opacity:.42}
 .sw-front .ribs path{fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;opacity:.35}
 .sw-front .lung{fill:url(#swg-lung);stroke:#c99aab;stroke-width:1}
@@ -100,14 +102,19 @@
 .sw-front .pill{fill:#ffb547;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))} .sw-front .pill-t{fill:#2a1a00;font-size:11px;font-weight:800}
 .sw-front #swPlane,.sw-front #swPill{transition:transform .14s linear,opacity .2s}
 </style>
-<path class="skin" filter="url(#swf-soft)" d="M156,0 L156,36 C136,44 98,46 74,56 C50,66 36,86 34,112 L34,134 C35,143 47,145 53,137 L60,121 C58,172 59,240 62,292 C66,362 72,420 92,468 C112,510 248,510 268,468 C288,420 294,362 298,292 C301,240 302,172 300,121 L307,137 C313,145 325,143 326,134 L326,112 C324,86 310,66 286,56 C262,46 224,44 204,36 L204,0 Z"/>
+<path class="limb" d="M66,100 C44,112 34,150 36,196 C38,232 50,260 72,268 C86,272 96,262 92,248 C78,236 70,206 70,176 C70,146 76,122 84,108 Z"/>
+<path class="limb" d="M294,100 C316,112 326,150 324,196 C322,232 310,260 288,268 C274,272 264,262 268,248 C282,236 290,206 290,176 C290,146 284,122 276,108 Z"/>
+<path class="limb" d="M96,452 C70,468 62,500 80,516 C100,530 150,524 170,504 L176,478 Z"/>
+<path class="limb" d="M264,452 C290,468 298,500 280,516 C260,530 210,524 190,504 L184,478 Z"/>
+<ellipse class="head" cx="180" cy="-34" rx="118" ry="76"/>
+<path class="skin" filter="url(#swf-soft)" d="M158,36 C150,50 132,58 108,64 C84,70 68,84 66,108 C62,150 62,220 64,280 C62,330 56,370 62,404 C70,446 104,476 142,486 C162,490 198,490 218,486 C256,476 290,446 298,404 C304,370 298,330 296,280 C298,220 298,150 294,108 C292,84 276,70 252,64 C228,58 210,50 202,36 Z"/>
 <g class="vert">${vert}</g>
 <path class="lung" d="M104,92 C78,112 70,192 76,276 C104,286 142,274 160,252 C166,192 164,132 152,98 C138,82 116,82 104,92 Z"/>
 <path class="lung" d="M256,92 C282,112 292,192 286,276 C272,286 258,280 250,270 C258,236 244,206 224,192 C220,156 214,118 220,100 C232,84 246,84 256,92 Z"/>
 <g class="ribs">${ribs}</g>
 <path class="dia" d="M62,292 C96,262 146,266 180,278 C214,266 264,262 298,292"/>
-<path class="liver" data-k="liver" filter="url(#swf-soft)" d="M62,298 C108,270 170,274 226,292 C226,340 186,372 130,374 C94,372 68,350 62,298 Z"/>
-<path class="st" data-k="stomach" d="M232,312 C248,298 278,302 284,322 C288,340 274,352 256,350 C242,348 236,340 232,330 C230,324 230,318 232,312 Z"/>
+<path class="st" data-k="stomach" d="M232,306 C250,294 282,300 288,322 C292,342 276,356 256,354 C242,352 234,342 230,330 C228,322 228,312 232,306 Z"/>
+<path class="liver" data-k="liver" filter="url(#swf-soft)" d="M64,296 C110,270 192,270 252,292 C254,306 246,318 236,326 C218,342 214,364 196,378 C168,398 118,404 88,388 C70,374 62,340 64,296 Z"/>
 ${tube("dao", "M212,148 C208,172 204,204 203,246 L202,476", "art post", 7.5)}
 ${tube(null, "M218,162 C198,160 178,163 158,172", "pul post", 5)}
 <g data-k="tr"><path class="tr-w" d="M173,0 L187,0 L187,146 C195,154 206,162 216,172 L209,179 C200,169 189,161 180,157 C171,161 160,169 151,179 L144,172 C154,162 165,154 173,146 Z"/><path class="tr-r" d="${rings}"/></g>
@@ -143,11 +150,11 @@ ${tube(null, "M229,168 C240,168 252,172 264,178", "pul", 5)}
 <text class="lb" x="140" y="248" text-anchor="end">ПП</text>
 <text class="lb-in" x="210" y="272" text-anchor="middle">ПЖ</text>
 <text class="lb" x="280" y="262">ЛЖ</text>
-<text class="lb" x="106" y="328">Печень</text>
-<text class="lb" x="258" y="368" text-anchor="middle">Желудок</text>
+<text class="lb" x="110" y="340">Печень</text>
+<text class="lb" x="262" y="372" text-anchor="middle">Желудок</text>
 <text class="lb" x="156" y="398" text-anchor="end">НПВ</text>
 <text class="lb" x="210" y="404">Нисх. Ао</text>
-<text class="lm" x="40" y="514">ПРАВАЯ СТОРОНА</text><text class="lm" x="320" y="514" text-anchor="end">ЛЕВАЯ СТОРОНА</text>
+<text class="lm" x="8" y="440">ПРАВАЯ</text><text class="lm" x="8" y="451">СТОРОНА</text><text class="lm" x="352" y="440" text-anchor="end">ЛЕВАЯ</text><text class="lm" x="352" y="451" text-anchor="end">СТОРОНА</text>
 <g id="swPlane">
   <rect class="pl-band" x="14" y="-6" width="332" height="12" rx="6"/>
   <line class="pl-line" x1="10" y1="0" x2="350" y2="0"/>
@@ -158,8 +165,8 @@ ${tube(null, "M229,168 C240,168 252,172 264,178", "pul", 5)}
 
   /* Плод сбоку: передняя стенка слева, позвоночник справа; конвексный датчик и веер луча. */
   function side() {
-    const vt = Array.from({ length: 15 }, (_, i) => `<rect x="${(112 - i * .2).toFixed(1)}" y="${86 + i * 13.5}" width="9" height="9" rx="3"/>`).join("");
-    return `<svg class="sw-side" viewBox="0 0 150 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Плод сбоку и положение датчика" font-family="Inter,system-ui,sans-serif">
+    const vt = Array.from({ length: 15 }, (_, i) => `<rect x="${(110 + 10 * Math.sin(Math.PI * i / 14)).toFixed(1)}" y="${84 + i * 13.6}" width="9" height="9" rx="3"/>`).join("");
+    return `<svg class="sw-side" viewBox="0 0 150 322" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Плод сбоку и положение датчика" font-family="Inter,system-ui,sans-serif">
 <defs>
   <linearGradient id="swg-sk2" x1="0" x2="1"><stop offset="0" stop-color="#fcefea"/><stop offset=".7" stop-color="#f6dcd4"/><stop offset="1" stop-color="#e2b3a6"/></linearGradient>
   <linearGradient id="swg-fan" x1="0" x2="1"><stop offset="0" stop-color="#ffb547" stop-opacity=".6"/><stop offset="1" stop-color="#ffb547" stop-opacity=".06"/></linearGradient>
@@ -172,7 +179,12 @@ ${tube(null, "M229,168 C240,168 252,172 264,178", "pul", 5)}
 .sw-side .lm{fill:var(--sv-text);font-size:8.5px;font-weight:600;letter-spacing:.06em;opacity:.55}
 .sw-side #swProbe{transition:transform .14s linear}
 </style>
-<path class="sk" d="M72,4 C96,4 110,22 110,44 C110,54 106,62 100,66 C118,78 128,104 128,144 C128,200 122,250 108,292 L52,292 C42,252 38,202 40,146 C40,108 48,82 60,70 C48,62 44,52 44,42 C44,20 54,4 72,4 Z"/>
+<path class="sk" d="M104,286 C84,290 58,296 40,304 C28,310 30,320 44,320 C66,318 92,310 112,300 Z"/>
+<path class="sk" d="M78,2 C106,2 124,22 124,48 C124,62 118,72 110,78 C126,98 136,130 136,170 C136,214 130,256 118,290 C112,304 96,308 80,302 C60,296 44,282 38,262 C30,236 30,206 34,176 C36,146 42,118 54,98 C50,94 46,90 44,84 C40,82 38,78 40,74 C36,72 34,68 36,64 C32,62 30,58 34,54 C34,48 36,40 40,32 C48,12 62,2 78,2 Z"/>
+<path d="M44,84 C48,86 52,88 56,86" fill="none" stroke="#c98f80" stroke-width="1"/>
+<circle cx="52" cy="46" r="2" fill="#a77466"/>
+<path d="M92,40 C100,38 104,46 100,52 C98,56 94,56 92,52" fill="none" stroke="#c98f80" stroke-width="1.2"/>
+<path d="M60,150 C54,170 52,196 60,214 C64,222 72,222 74,214" fill="none" stroke="#d9aa9b" stroke-width="7" stroke-linecap="round" opacity=".7"/>
 <g class="vt">${vt}</g>
 <path class="lv" d="M44,194 C66,188 96,194 114,204 C112,226 94,236 66,234 C50,232 44,218 44,194 Z"/>
 <ellipse class="st" cx="104" cy="222" rx="10" ry="8"/>
@@ -184,7 +196,7 @@ ${tube(null, "M229,168 C240,168 252,172 264,178", "pul", 5)}
   <path d="M2,-15 L19,-12 C24,-6 24,6 19,12 L2,15 C-1,9 -1,-9 2,-15 Z" fill="url(#swg-probe)" stroke="#202833" stroke-width="1"/>
   <path d="M19,-12 C24,-6 24,6 19,12" fill="none" stroke="#ffb547" stroke-width="2.5"/>
 </g>
-<text class="lm" x="4" y="298">КПЕРЕДИ</text><text class="lm" x="146" y="298" text-anchor="end">СПИНА</text>
+<text class="lm" x="2" y="318">КПЕРЕДИ</text><text class="lm" x="148" y="290" text-anchor="end">СПИНА</text>
 </svg>`;
   }
 
