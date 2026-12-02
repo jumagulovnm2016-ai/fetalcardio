@@ -227,18 +227,18 @@ test("атлас нормы: у каждого стандартного срез
   }
 });
 
-test("проверка автора 26.11.2026: срезы, алгоритмы, карточки, атлас — approved; вопрос о ТФ в LVOT — черновик", () => {
+test("проверка автора: срезы, алгоритмы, карточки, атлас — approved; вопрос о ТФ в LVOT решён автором 02.12.2026", () => {
   const NEW = new Set(["paivs", "ta", "as", "iaa", "cctga", "heterotaxy", "raa", "rhabdo", "ectopy", "svt", "flutter", "avb"]);
-  for (const x of [...FC.VIEWS, ...FC.ALGOS, ...FC.CHD, ...FC.ATLAS]) assert.equal(x.status, NEW.has(x.id) ? "draft" : "approved", x.id);
+  for (const x of [...FC.VIEWS, ...FC.ALGOS, ...FC.CHD, ...FC.ATLAS]) if (!NEW.has(x.id)) assert.equal(x.status, "approved", x.id);
   const q = FC.QUIZ.find(q => q.q.startsWith("Основной признак тетрады Фалло в LVOT"));
-  assert.equal(q.status, "draft", "термин «перимембранозный»/«мальпозиционный» ждёт решения автора");
+  assert.equal(q.status, "approved"); assert.match(q.opts[q.a], /^Выводной \(мальпозиционный\) ДМЖП/);
 });
 
-test("новые карточки (декабрь 2026): черновики; у каждого числа — сверенный источник раздела", () => {
+test("новые карточки (декабрь 2026): draft или approved с рецензентом; у каждого числа — сверенный источник раздела", () => {
   const NEW = ["paivs", "ta", "as", "iaa", "cctga", "heterotaxy", "raa", "rhabdo", "ectopy", "svt", "flutter", "avb"];
   for (const id of NEW) {
     const c = FC.CHD.find(x => x.id === id);
-    assert.ok(c, id); assert.equal(c.status, "draft", id);
+    assert.ok(c, id); assert.ok(c.status === "draft" || (c.reviewedBy && c.reviewedAt), id);
     for (const sec of ["freq", "assoc", "prognosis"]) {
       const txt = c[sec];
       if (/\d+(,\d+)?\s*%|\d+ из \d+|\d+:\d/.test(txt))
