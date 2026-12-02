@@ -119,7 +119,29 @@
   }).join("")}</div>`;
 
   const foot = () => `<footer class="foot">${esc(META.title)} ${esc(META.version)} · ${esc(META.author)} · ${esc(META.updated)}<br>
-    Учебный материал для врачей. Не заменяет экспертную фетальную ЭхоКГ и клиническое решение. Схемы условные, не являются УЗ-изображениями. Эхограммы — из открытых источников, авторы и лицензии указаны у каждого снимка.</footer>`;
+    Учебный материал для врачей. Не заменяет экспертную фетальную ЭхоКГ и клиническое решение. Схемы условные, не являются УЗ-изображениями. Эхограммы — из открытых источников, авторы и лицензии указаны у каждого снимка.<br><a href="#/about">Об авторе и проверке материалов</a></footer>`;
+
+  /* ---------- об авторе и проверке ---------- */
+  function aboutPage() {
+    const all = [...VIEWS, ...ALGOS, ...CHD, ...(FC.ATLAS || [])];
+    const ok = all.filter(x => x.status === "approved").length;
+    const q = QUIZ.filter(x => x.status !== "draft").length;
+    const verified = new Set(CHD.flatMap(c => c.references.filter(r => r.verified).map(r => r.source)));
+    const dates = all.map(x => x.reviewedAt).filter(Boolean).sort();
+    return `<h1>Об авторе и проверке материалов</h1>
+      <section class="card"><h2 style="margin-top:0">Автор</h2>
+        <p><b>Жумагулов Нургалы Маматкалыкович</b> — врач ультразвуковой диагностики, АДЦ «Сономедплюс» (Ош). Преподаватель кафедры хирургических специальностей Южного филиала КГМИ переподготовки и повышения квалификации им. С.Б. Даниярова; ведёт курсы первичной специализации по ультразвуковой диагностике.</p></section>
+      <section class="card"><h2 style="margin-top:0">Как проверяется содержание</h2>
+        <ul class="check">
+          <li>Каждый срез, алгоритм, карточка порока, схема атласа и вопрос теста публикуется как черновик и переводится в «проверено» только после проверки автором — с датой проверки.</li>
+          <li>Сейчас проверено автором: ${ok} из ${all.length} разделов и схем, ${q} из ${QUIZ.length} вопросов теста${dates.length ? `; последняя проверка — ${esc(dates[dates.length - 1].split("-").reverse().join("."))}` : ""}.</li>
+          <li>Числа в карточках (частоты, исходы, пороги) берутся только из опубликованных работ. Раздел, где число сверено с текстом статьи, отмечен у источника. Сверенных источников: ${verified.size}.</li>
+          <li>Эхограммы — из статей и архивов с открытой лицензией; автор, лицензия и ссылка указаны у каждого снимка.</li>
+        </ul></section>
+      <section class="card"><h2 style="margin-top:0">Внешнее рецензирование</h2>
+        <p>Внешнее рецензирование независимым фетальным кардиологом пока не проводилось. Когда оно состоится, здесь будут указаны рецензент и дата.</p></section>
+      <div class="note"><b>Назначение.</b> Учебный ресурс для врачей ультразвуковой диагностики. Не является медицинским изделием, не предназначен для постановки диагноза и принятия клинических решений и не заменяет экспертную фетальную эхокардиографию.</div>${foot()}`;
+  }
 
   const doneBtn = key => `<button class="btn ${isDone(key) ? "done" : ""}" data-done="${key}">${isDone(key) ? "✓ Изучено" : "Отметить как изученное"}</button>`;
 
@@ -616,6 +638,7 @@
       case "sweep": html = FC.sweep ? FC.sweep.html(swCtx()) : notFound(); nav = "views"; break;
       case "images": html = imagesList(); nav = ""; break;
       case "videos": html = videosPage(); nav = ""; break;
+      case "about": html = aboutPage(); nav = ""; break;
       case "img": html = imagePage(id); nav = ""; break;
       case "quiz": html = quizPage(); break;
       case "tools": html = FC.tools ? FC.tools.html(toolCtx()) : notFound(); nav = ""; break;

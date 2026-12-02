@@ -8,7 +8,7 @@ BASE = os.environ.get("BASE", "http://localhost:8765/")
 OUT = sys.argv[1] if len(sys.argv) > 1 else None
 ROUTES = ["", "views", "sweep", "sweep?v=3vt", "view/situs", "view/4cv", "view/lvot", "view/rvot", "view/3vv", "view/3vt",
           "algos", "algo/rv-gt-lv", "algo/overriding", "algo/reverse-flow", "chd",
-          "chd/vsd", "chd/avsd", "chd/tof", "chd/tga", "chd/dorv", "chd/cat", "chd/hlhs", "chd/coa", "chd/ebstein", "chd/tapvr", "chd/paivs", "chd/ta", "chd/as", "chd/iaa", "chd/cctga", "chd/heterotaxy", "chd/raa", "chd/rhabdo", "chd/ectopy", "chd/svt", "chd/flutter", "chd/avb", "chd?cat=rhythm", "tools", "protocol", "videos",
+          "chd/vsd", "chd/avsd", "chd/tof", "chd/tga", "chd/dorv", "chd/cat", "chd/hlhs", "chd/coa", "chd/ebstein", "chd/tapvr", "chd/paivs", "chd/ta", "chd/as", "chd/iaa", "chd/cctga", "chd/heterotaxy", "chd/raa", "chd/rhabdo", "chd/ectopy", "chd/svt", "chd/flutter", "chd/avb", "chd?cat=rhythm", "tools", "protocol", "videos", "about",
           "atlas", "atlas/4cv-normal", "atlas/situs-normal", "atlas/lvot-normal", "atlas/rvot-normal", "atlas/3vv-normal", "atlas/3vt-normal", "atlas/vsd-types", "atlas/vsd-4cv", "atlas/vsd-5cv",
           *("atlas/" + x for x in ["coa-3vt", "coa-arch", "hlhs-4cv", "hlhs-3vt", "avsd-4cv", "ebstein-4cv", "tapvr-4cv", "tof-lvot", "tof-3vv", "cat-lvot", "tga-lvot", "tga-3vv", "dorv-lvot", "ps-rvot", "as-lvot", "rai-situs", "lai-situs", "rab-3vt", "cctga-4cv"]), "chd/vsd", "images", "img/pmc4928259-f8", "img/commons-tgvecho1",
           "heart3d", "heart3d/normal", "heart3d/normal?plane=3vt", "heart3d/coa?plane=3vt", "heart3d/raa", "heart3d/daa?plane=4cv", "quiz", "search?q=" + "%D1%84%D0%B0%D0%BB%D0%BB%D0%BE", "nonexistent"]
