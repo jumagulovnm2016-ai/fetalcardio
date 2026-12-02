@@ -331,7 +331,7 @@ figure.imgfig .cap-en p{margin:6px 0 0}
 .sw>*,.sw-col>*{min-width:0}
 .sw-col{display:grid;gap:14px;align-content:start}
 .sw-stage{padding:14px 14px 12px;background:radial-gradient(120% 70% at 30% 0%,color-mix(in srgb,var(--sv-accent) 7%,var(--surface)),var(--surface) 60%)}
-.sw-figs{display:grid;grid-template-columns:minmax(0,1fr) 118px;gap:10px;align-items:start}
+.sw-figs{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:10px;align-items:start}
 .sw-fig{margin:0;display:flex;flex-direction:column;align-items:center;gap:6px}
 .sw-fig figcaption{align-self:flex-start;font:700 .7rem var(--body);letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
 .sw-front{display:block;width:100%;max-width:380px;height:auto}
@@ -372,7 +372,7 @@ figure.imgfig .cap-en p{margin:6px 0 0}
 .sw-lbl{margin:14px 0 4px;font:700 .72rem var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .sw-more{display:inline-block;margin-top:6px;font-weight:600;font-size:.9rem}
 @media (min-width:900px){.sw{grid-template-columns:1.1fr 1fr;align-items:start}.sw-stage{position:sticky;top:76px}}
-@media (max-width:440px){.sw-figs{grid-template-columns:minmax(0,1fr) 86px;gap:6px}.sw-side{margin-top:16px}.sw-note{font-size:.66rem}.sw-tick span{font-size:.68rem}.sw-play{min-width:0;flex:1}}
+@media (max-width:440px){.sw-figs{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:6px}.sw-side{margin-top:16px}.sw-note{font-size:.66rem}.sw-tick span{font-size:.68rem}.sw-play{min-width:0;flex:1}}
 .sw-track input[type=range]:focus,.sw-track input[type=range]:focus-visible{outline:none}
 /* тест по эхограммам */
 figure.quiz-img{margin:6px 0 12px;text-align:center}
