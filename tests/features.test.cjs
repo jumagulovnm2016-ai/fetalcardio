@@ -159,7 +159,7 @@ test("протокол: заключение по отметкам срезов"
   const T = require("../tools.js");
   const VIEWS = FC.VIEWS;
   T._setProto({ ga: "21", hr: "145", views: Object.fromEntries(VIEWS.map(v => [v.id, "ok"])) });
-  assert.match(T.protoText({ VIEWS }), /патологии не выявлено/);
+  assert.match(T.protoText({ VIEWS }), /срезы сердца плода соответствуют норме\. Скрининговое исследование не исключает все ВПС\./);
   T._setProto({ views: { ...Object.fromEntries(VIEWS.map(v => [v.id, "ok"])), "3vt": "ab" }, notes: { "3vt": "аорта справа от трахеи" } });
   const t = T.protoText({ VIEWS });
   assert.match(t, /3VT: аорта справа от трахеи/); assert.match(t, /экспертная эхокардиография/);

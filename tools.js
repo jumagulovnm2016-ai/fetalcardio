@@ -102,7 +102,7 @@
     const { esc, statusBadge, foot, VIEWS } = ctx;
     return `<h1>Протокол скрининга сердца</h1>
       <p class="subtitle">Отметьте каждый срез. Пункты «что оценить» — из проверенных автором карточек срезов. Внизу — текст заключения для копирования в протокол.</p>
-      <div>${statusBadge("draft")} <span class="small muted">Шаблон текста заключения — черновик, формулировки на проверке автором.</span></div>
+      <div>${statusBadge("approved")} <span class="small muted">Шаблон заключения проверен автором (Жумагулов Н.М., 02.12.2026).</span></div>
       <section class="card"><div class="tgrid">
         <label class="tl">Срок, нед.<input data-pf="ga" inputmode="decimal"></label>
         <label class="tl">ЧСС, уд/мин<input data-pf="hr" inputmode="numeric"></label>
@@ -135,7 +135,7 @@
     L.push("");
     L.push("Заключение: " + (ab.length ? `выявлены изменения — ${ab.join("; ")}. Рекомендована экспертная эхокардиография плода.`
       : miss.length ? `срезы ${miss.join(", ")} не получены; рекомендовано повторное исследование.`
-      : ctx.VIEWS.every(v => (P.views || {})[v.id] === "ok") ? "при скрининговом исследовании сердца плода патологии не выявлено." : "оценка не завершена."));
+      : ctx.VIEWS.every(v => (P.views || {})[v.id] === "ok") ? "скрининговые срезы сердца плода соответствуют норме. Скрининговое исследование не исключает все ВПС." : "оценка не завершена."));
     return L.join("\n");
   }
 
