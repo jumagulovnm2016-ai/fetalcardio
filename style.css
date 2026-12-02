@@ -389,3 +389,21 @@ textarea.pout{width:100%;font:500 .92rem/1.5 var(--body);padding:12px;border-rad
 /* кинопетли */
 figure.vid{margin:12px 0;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:10px}
 figure.vid video{width:100%;max-height:60vh;border-radius:10px;background:#000}
+/* Sweep: эхограммы, поворот схемы, режим «Найди срез» */
+.sw-tabs{margin-left:auto;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.sw-tabs button{border:0;background:none;padding:5px 11px;font:600 .78rem var(--body);color:var(--muted);cursor:pointer}
+.sw-tabs button[aria-selected=true]{background:#ffb547;color:#2a1a00}
+.sw-tabs button:disabled{opacity:.4;cursor:not-allowed}
+.sw-view>#swScheme{transition:transform .35s ease}
+.sw-echo{margin:0;text-align:center}.sw-echo img{max-width:100%;max-height:46vh;border-radius:10px;object-fit:contain;background:#000}
+.sw-rot{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;margin-top:6px}
+.sw-rot button{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:999px;padding:4px 10px;font:600 .78rem var(--body);cursor:pointer}
+.sw-rot button[aria-pressed=true]{border-color:#ffb547;background:color-mix(in srgb,#ffb547 22%,var(--surface))}
+.sw-mode{display:flex;justify-content:center;margin-top:10px}
+.sw-task{border:1.5px solid #ffb547}
+.linkbtn{border:0;background:none;padding:0;color:var(--accent,#3b5bdb);font:inherit;cursor:pointer;text-decoration:underline}
+.sw.training .sw-tick span{visibility:hidden}
+.sw.training .sw-info{display:none}
+.sw.training .sw-front .lb{opacity:1}
+@media (max-width:899px){.sw-stage{display:flex;flex-direction:column}.sw-stage .sw-track{order:-2;margin-top:2px}.sw-stage .sw-ctl{order:-1;margin-bottom:8px}}
+.sw-rot[hidden]{display:none}
