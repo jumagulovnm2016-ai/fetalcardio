@@ -53,7 +53,7 @@
       return `<path d="M176,${y} C140,${y + 2} 92,${y + d * .5} 70,${y + d}"/><path d="M184,${y} C220,${y + 2} 268,${y + d * .5} 290,${y + d}"/>`;
     }).join("");
     const rings = Array.from({ length: 13 }, (_, i) => `M174,${8 + i * 11} L186,${8 + i * 11}`).join(" ");
-    return `<svg class="sw-front" viewBox="0 0 360 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Туловище плода, вид спереди, с плоскостью сканирования" font-family="Inter,system-ui,sans-serif">
+    return `<svg class="sw-front" viewBox="140 182 440 557" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Туловище плода, вид спереди, с плоскостью сканирования" font-family="Inter,system-ui,sans-serif">
 <defs>
   <radialGradient id="swg-skin" cx=".5" cy=".42" r=".7"><stop offset="0" stop-color="#fde8dc"/><stop offset=".55" stop-color="#f7d2c0"/><stop offset="1" stop-color="#e3a993"/></radialGradient>
   <radialGradient id="swg-head" cx=".45" cy=".35" r=".75"><stop offset="0" stop-color="#fde6d9"/><stop offset=".6" stop-color="#f4c9b4"/><stop offset="1" stop-color="#dc9d86"/></radialGradient>
@@ -79,10 +79,10 @@
 .sw-front .hand{fill:#f4cdb9;stroke:#c98f80;stroke-width:1.1}
 .sw-front .finger{fill:none;stroke:#c98f80;stroke-width:1;opacity:.8}
 .sw-front .vert{fill:#e6dccd;opacity:.42}
-.sw-front .ribs path{fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;opacity:.35}
-.sw-front .lung{fill:url(#swg-lung);stroke:#c99aab;stroke-width:1}
+.sw-front .ribs path{fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;opacity:.25}
+.sw-front .lung{fill:url(#swg-lung);stroke:#c99aab;stroke-width:1;opacity:.55}
 .sw-front .dia{fill:none;stroke:#b77b6e;stroke-width:1.6;stroke-dasharray:4 3;opacity:.7}
-.sw-front .liver{fill:url(#swg-liver);stroke:#5c2216;stroke-width:1}
+.sw-front .liver{fill:url(#swg-liver);stroke:#5c2216;stroke-width:1;opacity:.8}
 .sw-front .st{fill:url(#swg-st);stroke:#0e1219;stroke-width:1}
 .sw-front .bl{fill:url(#swg-st);opacity:.75}
 .sw-front .cord{fill:none;stroke:#f3e4e8;stroke-width:10;stroke-linecap:round;filter:drop-shadow(0 1px 1.5px rgba(120,70,80,.35))}
@@ -98,7 +98,7 @@
 .sw-front .ven .v-o{stroke:#1a2f70} .sw-front .ven .v-m{stroke:#3d63c4} .sw-front .ven .v-h{stroke:#9ab4ef;opacity:.8}
 .sw-front .post{opacity:.55}
 .sw-front .thy{fill:#f4e6c8;fill-opacity:.35;stroke:#b8965a;stroke-width:1.2;stroke-dasharray:3 2}
-.sw-front .lb{fill:var(--sv-text);font-size:10px;font-weight:700;paint-order:stroke;stroke:var(--sv-halo);stroke-width:3.2px}
+.sw-front .lb{fill:var(--sv-text);font-size:12px;font-weight:700;paint-order:stroke;stroke:var(--sv-halo);stroke-width:3.2px}
 .sw-front .lb-in{fill:#fff;font-size:10px;font-weight:700}
 .sw-front .lm{fill:var(--sv-text);font-size:8.5px;font-weight:600;letter-spacing:.08em;opacity:.55}
 .sw-front [data-k]{transition:opacity .3s,filter .3s}
@@ -111,12 +111,10 @@
 .sw-front .pill{fill:#ffb547;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))} .sw-front .pill-t{fill:#2a1a00;font-size:11px;font-weight:800}
 .sw-front #swPlane,.sw-front #swPill{transition:transform .14s linear,opacity .2s}
 </style>
-<ellipse class="sac" cx="180" cy="270" rx="176" ry="262"/>
-<ellipse class="head" cx="180" cy="-26" rx="114" ry="78"/>
-<path class="face" d="M164,26 C172,31 188,31 196,26"/><path class="face" d="M168,40 C176,44 184,44 192,40" style="opacity:.45"/>
-<path class="skin" filter="url(#swf-soft)" d="M158,44 C150,56 132,62 108,66 C84,72 68,86 66,110 C62,150 62,220 64,280 C62,330 56,370 62,404 C70,446 104,476 142,486 C162,490 198,490 218,486 C256,476 290,446 298,404 C304,370 298,330 296,280 C298,220 298,150 294,110 C292,86 276,72 252,66 C228,62 210,56 202,44 Z"/>
-<path class="shade" d="M66,110 C62,150 62,220 64,280 C62,330 56,370 62,404 C70,446 104,476 142,486 L120,470 C90,440 80,400 82,350 C84,280 84,180 90,118 Z"/>
-<path class="shade" d="M294,110 C298,150 298,220 296,280 C298,330 304,370 298,404 C290,446 256,476 218,486 L240,470 C270,440 280,400 278,350 C276,280 276,180 270,118 Z"/>
+<clipPath id="swc-neck"><rect x="-40" y="62" width="440" height="370"/></clipPath>
+<clipPath id="swc-fr"><rect x="140" y="182" width="440" height="557" rx="20"/></clipPath>
+<image href="illustrations/sweep-fetus-front.webp" x="140" y="182" width="440" height="557" clip-path="url(#swc-fr)" preserveAspectRatio="none"/>
+<g class="org" clip-path="url(#swc-neck)" transform="matrix(0.95 0 0 0.66 189 289.3)">
 <g class="vert">${vert}</g>
 <path class="lung" d="M104,92 C78,112 70,192 76,276 C104,286 142,274 160,252 C166,192 164,132 152,98 C138,82 116,82 104,92 Z"/>
 <path class="lung" d="M256,92 C282,112 292,192 286,276 C272,286 258,280 250,270 C258,236 244,206 224,192 C220,156 214,118 220,100 C232,84 246,84 256,92 Z"/>
@@ -127,9 +125,6 @@
 ${tube("dao", "M212,148 C208,172 204,204 203,246 L202,476", "art post", 7.5)}
 ${tube(null, "M218,162 C198,160 178,163 158,172", "pul post", 5)}
 <g data-k="tr"><path class="tr-w" d="M173,0 L187,0 L187,146 C195,154 206,162 216,172 L209,179 C200,169 189,161 180,157 C171,161 160,169 151,179 L144,172 C154,162 165,154 173,146 Z"/><path class="tr-r" d="${rings}"/></g>
-<ellipse class="bl" cx="180" cy="482" rx="20" ry="13"/>
-<path class="cord" d="M180,424 C196,440 214,446 236,442 C262,438 282,452 300,470"/><path class="cord2" d="M180,424 C196,440 214,446 236,442 C262,438 282,452 300,470"/>
-<circle cx="180" cy="424" r="7" fill="#e7b8a9" stroke="#c98f80"/>
 ${tube("ivc", "M168,404 C166,360 164,316 163,276", "ven", 9)}
 <g class="heart" filter="url(#swf-soft)">
   <path class="myo" d="M154,212 C142,224 142,262 160,282 C190,298 242,304 272,292 C284,272 278,232 258,210 C242,196 216,190 196,196 C180,192 162,198 154,212 Z"/>
@@ -151,80 +146,74 @@ ${tube("mpa", "M214,206 C218,190 224,176 228,166", "pul", 10)}
 ${tube("duct", "M228,166 C234,150 228,140 214,144", "pul", 8)}
 ${tube(null, "M229,168 C240,168 252,172 264,178", "pul", 5)}
 <path class="thy" data-k="thy" d="M170,120 C176,110 194,108 204,116 C214,108 232,112 236,124 C240,146 230,170 212,178 C200,182 186,180 176,172 C164,160 164,134 170,120 Z"/>
-<text class="lb" x="242" y="128">Тимус</text>
-<g class="limbs">
-  <path class="limb" d="M74,96 C52,110 40,160 40,210 C40,236 48,250 62,252 C74,252 80,238 78,222 C74,190 76,150 88,118 Z"/>
-  <path class="limb" d="M50,236 C56,196 82,140 116,96 C124,86 132,70 138,58 L152,66 C148,82 140,98 130,112 C104,150 80,200 70,244 Z"/>
-  <path class="hand" d="M128,62 C126,46 138,34 152,36 C162,38 166,46 164,56 C162,64 156,70 146,70 C138,70 130,68 128,62 Z"/>
-  <path class="finger" d="M150,38 C152,32 158,32 160,38 M140,40 C140,34 146,32 150,36"/>
-  <path class="limb" d="M286,96 C308,110 320,160 320,210 C320,236 312,250 298,252 C286,252 280,238 282,222 C286,190 284,150 272,118 Z"/>
-  <path class="limb" d="M310,236 C304,196 278,140 244,96 C236,86 228,70 222,58 L208,66 C212,82 220,98 230,112 C256,150 280,200 290,244 Z"/>
-  <path class="hand" d="M232,62 C234,46 222,34 208,36 C198,38 194,46 196,56 C198,64 204,70 214,70 C222,70 230,68 232,62 Z"/>
-  <path class="finger" d="M210,38 C208,32 202,32 200,38 M220,40 C220,34 214,32 210,36"/>
-  <path class="limb" d="M120,446 C92,452 64,470 60,494 C58,512 76,520 98,516 C120,512 142,500 156,486 Z"/>
-  <path class="limb" d="M240,446 C268,452 296,470 300,494 C302,512 284,520 262,516 C240,512 218,500 204,486 Z"/>
-  <path class="hand" d="M92,500 C104,494 126,496 140,504 C146,510 140,518 128,518 C112,520 96,516 92,500 Z"/>
-  <path class="hand" d="M268,500 C256,494 234,496 220,504 C214,510 220,518 232,518 C248,520 264,516 268,500 Z"/>
-</g>
-<text class="lb" x="168" y="16" text-anchor="end">Трахея</text>
-<text class="lb" x="140" y="86" text-anchor="end">ВПВ</text>
-<text class="lb" x="244" y="88">Дуга Ао</text>
-<text class="lb" x="268" y="170">ЛА</text>
-<text class="lb" x="140" y="248" text-anchor="end">ПП</text>
 <text class="lb-in" x="210" y="272" text-anchor="middle">ПЖ</text>
-<text class="lb" x="280" y="262">ЛЖ</text>
-<text class="lb" x="110" y="340">Печень</text>
-<text class="lb" x="262" y="372" text-anchor="middle">Желудок</text>
-<text class="lb" x="156" y="398" text-anchor="end">НПВ</text>
-<text class="lb" x="210" y="404">Нисх. Ао</text>
-<text class="lm" x="8" y="440">ПРАВАЯ</text><text class="lm" x="8" y="451">СТОРОНА</text><text class="lm" x="352" y="440" text-anchor="end">ЛЕВАЯ</text><text class="lm" x="352" y="451" text-anchor="end">СТОРОНА</text>
+</g>
+<text class="lb" x="418.9" y="373.8">Тимус</text>
+<text class="lb" x="348.6" y="328.9" text-anchor="end">Трахея</text>
+<text class="lb" x="322.0" y="346.1" text-anchor="end">ВПВ</text>
+<text class="lb" x="420.8" y="347.4">Дуга Ао</text>
+<text class="lb" x="443.6" y="401.5">ЛА</text>
+<text class="lb" x="322.0" y="453.0" text-anchor="end">ПП</text>
+<text class="lb" x="455.0" y="462.3">ЛЖ</text>
+<text class="lb" x="293.5" y="513.7">Печень</text>
+<text class="lb" x="437.9" y="534.8" text-anchor="middle">Желудок</text>
+<text class="lb" x="337.2" y="552.0" text-anchor="end">НПВ</text>
+<text class="lb" x="388.5" y="556.0">Нисх. Ао</text>
+<text class="lm" x="150" y="716">ПРАВАЯ</text><text class="lm" x="150" y="730">СТОРОНА</text><text class="lm" x="570" y="716" text-anchor="end">ЛЕВАЯ</text><text class="lm" x="570" y="730" text-anchor="end">СТОРОНА</text>
 <g id="swPlane">
-  <rect class="pl-band" x="14" y="-6" width="332" height="12" rx="6"/>
-  <line class="pl-line" x1="10" y1="0" x2="350" y2="0"/>
-  <g id="swPill"><rect class="pill" x="294" y="-26" width="52" height="18" rx="9"/><text class="pill-t" id="swPlaneTx" x="320" y="-13.2" text-anchor="middle"></text></g>
+  <rect class="pl-band" x="150" y="-6" width="420" height="12" rx="6"/>
+  <line class="pl-line" x1="146" y1="0" x2="574" y2="0"/>
+  <g id="swPill"><rect class="pill" x="504" y="-28" width="62" height="21" rx="10.5"/><text class="pill-t" id="swPlaneTx" x="535" y="-13" text-anchor="middle"></text></g>
 </g>
 </svg>`;
   }
 
   /* Плод сбоку: передняя стенка слева, позвоночник справа; конвексный датчик и веер луча. */
   function side() {
-    /* Вид сбоку — иллюстрация автора (плод в позе сгибания, отзеркалена: передняя поверхность слева),
-       поверх — «просвечивающие» органы, позвоночник и датчик. Координаты — пиксели исходной картинки
-       (кадр 200…580 × 60…600). */
-    const sp = Array.from({ length: 13 }, (_, i) => { const t = i / 12, y = 300 + t * 176, x = 472 + 14 * Math.sin(Math.PI * t); return `<rect x="${(x - 5).toFixed(1)}" y="${y.toFixed(1)}" width="10" height="9" rx="3"/>`; }).join("");
-    return `<svg class="sw-side" viewBox="200 60 380 540" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Плод сбоку в позе сгибания и положение датчика" font-family="Inter,system-ui,sans-serif">
+    /* Вид сбоку — оригинальная иллюстрация проекта (сгенерирована для FetalCardio, плод в позе
+       сгибания, передняя поверхность слева); поверх — «просвечивающие» органы, позвоночник и датчик.
+       Координаты — пиксели исходной картинки 720×720 (кадр 263…577 × 163…561, масштаб и высоты совпадают с видом спереди). */
+    /* Позвонки по контуру спины на иллюстрации (контур выделен по цвету кожи, отступ внутрь ≈ 19 px):
+       от основания черепа до крестца (шейный отдел — выше плеча), органы — кпереди от позвоночника, тела позвонков развёрнуты поперёк оси позвоночника. [x, y, угол оси, размер] */
+    const sp = [[475,233,55,0.65],[481,244,57,0.70],[489,256,59,0.75],[496,268,59,0.80],[504,282,65,0.85],[511,299,67,0.90],[516,311,72,0.95],[520,326,75,1.00],[524,341,77,1.05],[526,352,89,1.10],[525,368,90,1.10],[525,387,89,1.10],[525,401,94,1.10],[523,414,99,1.10],[521,432,102,1.10],[517,446,106,1.10],[512,460,109,1.10],[507,474,115,1.10],[500,486,122,1.10],[492,499,122,1.00],[483,513,122,0.90],[473,529,123,0.80],[465,541,128,0.70],[456,551,132,0.70],[446,562,134,0.70],[435,573,136,0.70]].map(([x, y, a, k]) => `<rect x="${(x - 6 * k).toFixed(1)}" y="${(y - 3.6 * k).toFixed(1)}" width="${(12 * k).toFixed(1)}" height="${(7.2 * k).toFixed(1)}" rx="${(2.4 * k).toFixed(1)}" transform="rotate(${a - 90} ${x} ${y})"/>`).join("");
+    return `<svg class="sw-side" viewBox="263 163 314 398" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Плод сбоку в позе сгибания и положение датчика" font-family="Inter,system-ui,sans-serif">
 <defs>
   <linearGradient id="swg-fan" x1="0" x2="1"><stop offset="0" stop-color="#ffb547" stop-opacity=".65"/><stop offset="1" stop-color="#ffb547" stop-opacity=".08"/></linearGradient>
   <linearGradient id="swg-probe" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#3b4658"/><stop offset=".5" stop-color="#8794a8"/><stop offset="1" stop-color="#3b4658"/></linearGradient>
-  <clipPath id="swc-ph"><rect x="200" y="60" width="380" height="540" rx="18"/></clipPath>
+  <clipPath id="swc-ph"><rect x="263" y="163" width="314" height="398" rx="14"/></clipPath>
 </defs>
 <style>
-.sw-side .vt{fill:#f1e6d8;stroke:#c9b49c;stroke-width:1;opacity:.75}
+.sw-side .vt{fill:#f6eee3;stroke:#b39a7c;stroke-width:.9;opacity:.85}
 .sw-side .org{opacity:.82}
-.sw-side .lm{fill:#3a3f4e;font-size:15px;font-weight:700;letter-spacing:.06em;opacity:.6}
+.sw-side .lm{fill:#2e3350;font-size:11px;font-weight:700;letter-spacing:.06em;opacity:.65}
 .sw-side #swProbe{transition:transform .14s linear}
 </style>
-<image href="illustrations/sweep-fetus-side.webp" x="200" y="60" width="380" height="540" clip-path="url(#swc-ph)" preserveAspectRatio="none"/>
+<image href="illustrations/sweep-fetus-side.webp" x="263" y="163" width="314" height="398" clip-path="url(#swc-ph)" preserveAspectRatio="none"/>
 <g class="vt">${sp}</g>
 <g class="org">
-  <path d="M360,306 C368,296 392,296 398,306 C400,318 390,326 378,326 C368,324 358,316 360,306 Z" fill="#f4e6c8" stroke="#c9ab74" stroke-width="1.4"/>
-  <path d="M368,350 C368,330 396,326 414,334 C432,344 432,372 418,384 C402,396 378,392 370,378 Z" fill="#c41d22"/>
-  <path d="M370,352 C372,336 388,330 398,334 C396,352 392,370 384,386 C374,380 368,366 370,352 Z" fill="#2452b8"/>
-  <path d="M362,396 C392,388 438,392 462,402 C460,422 436,434 400,432 C376,430 362,418 362,396 Z" fill="#a4472f"/>
-  <ellipse cx="452" cy="420" rx="14" ry="11" fill="#232b3a"/>
+  <path d="M412,288 C422,278 448,278 456,290 C458,304 446,314 432,314 C420,312 410,302 412,288 Z" fill="#f4e6c8" stroke="#c9ab74" stroke-width="1.6"/>
+  <path d="M414,350 C414,326 448,320 470,330 C492,342 492,374 474,388 C454,402 424,398 416,380 Z" fill="#c41d22"/>
+  <path d="M416,352 C418,334 438,326 450,330 C448,352 442,374 432,392 C420,386 414,370 416,352 Z" fill="#2452b8"/>
+  <path d="M404,398 C438,388 482,392 504,402 C502,424 480,438 448,438 C422,436 404,424 404,398 Z" fill="#a4472f"/>
+  <ellipse cx="489" cy="418" rx="13" ry="11" fill="#232b3a"/>
 </g>
 <g id="swProbe">
-  <path d="M262,0 L540,-26 L540,26 Z" fill="url(#swg-fan)"/>
-  <g transform="translate(222 0) scale(1.7)"><path d="M2,-15 L19,-12 C24,-6 24,6 19,12 L2,15 C-1,9 -1,-9 2,-15 Z" fill="url(#swg-probe)" stroke="#202833" stroke-width="1"/>
+  <path d="M292,0 L580,-22 L580,22 Z" fill="url(#swg-fan)"/>
+  <g transform="translate(266 0) scale(1.15)"><path d="M2,-15 L19,-12 C24,-6 24,6 19,12 L2,15 C-1,9 -1,-9 2,-15 Z" fill="url(#swg-probe)" stroke="#202833" stroke-width="1"/>
   <path d="M19,-12 C24,-6 24,6 19,12" fill="none" stroke="#ffb547" stroke-width="2.5"/></g>
 </g>
-<text class="lm" x="210" y="588">КПЕРЕДИ</text><text class="lm" x="570" y="588" text-anchor="end">СПИНА</text>
+<text class="lm" x="271" y="553">КПЕРЕДИ</text><text class="lm" x="569" y="553" text-anchor="end">СПИНА</text>
 </svg>`;
   }
 
   /* Уровень на виде спереди → на виде сбоку: та же доля высоты туловища. */
-  /* 3VT (144) → верхнее средостение, Situs (330) → верхний этаж живота на картинке вида сбоку. */
-  const sideY = y => 305 + (y - 144) * (405 - 305) / (330 - 144);
+  /* Вид спереди: органы нарисованы в координатах 360×520 и вписаны в иллюстрацию матрицей
+     (x·0.95 + 189, y·0.66 + 289.3); плоскость переводится тем же способом. */
+  const frontY = y => 289.3 + y * 0.66;
+  const frontA = a => Math.atan(Math.tan(a * Math.PI / 180) * .66 / .95) * 180 / Math.PI;
+  /* Вид сбоку выровнен по виду спереди: плод в том же масштабе, подбородок и пупок на тех же высотах,
+     поэтому луч датчика стоит на той же высоте экрана, что и плоскость спереди. */
+  const sideY = y => 163 + (frontY(y) - 182) / 557 * 398;
 
   function html({ esc, statusBadge, foot, byId, VIEWS }) {
     const ticks = STOPS.map((s, i) => `<button type="button" class="sw-tick" data-swgo="${i}" style="--i:${i}" aria-label="Перейти к срезу ${esc(byId(VIEWS, s.id).abbr)}"><i></i><span>${esc(byId(VIEWS, s.id).abbr)}</span></button>`).join("");
@@ -285,9 +274,9 @@ ${tube(null, "M229,168 C240,168 252,172 264,178", "pul", 5)}
 
     function draw() {
       const p = +range.value, s = at(p), st = STOPS[s.near], v = byId(VIEWS, st.id), on = s.off < .25;
-      plane.setAttribute("transform", `translate(0 ${s.y.toFixed(1)}) rotate(${s.a.toFixed(1)} 180 0)`);
-      pill.setAttribute("transform", `rotate(${(-s.a).toFixed(1)} 320 -17)`);
-      probe.setAttribute("transform", `translate(0 ${sideY(s.y).toFixed(1)}) rotate(${(-s.a * .9).toFixed(1)} 262 0)`);
+      plane.setAttribute("transform", `translate(0 ${frontY(s.y).toFixed(1)}) rotate(${frontA(s.a).toFixed(1)} 360 0)`);
+      pill.setAttribute("transform", `rotate(${(-frontA(s.a)).toFixed(1)} 535 -17)`);
+      probe.setAttribute("transform", `translate(0 ${sideY(s.y).toFixed(1)}) rotate(${(-s.a * .9).toFixed(1)} 292 0)`);
       ptx.textContent = on ? v.abbr : "···"; pill.style.opacity = on ? 1 : .75;
       fsvg.classList.toggle("cutting", on);
       fsvg.querySelectorAll("[data-k]").forEach(n => n.classList.toggle("cut", on && CUT[st.id].includes(n.dataset.k)));
