@@ -240,7 +240,7 @@
     const list = (t.images || []).map(id => byId(IMAGES, id)).filter(Boolean);
     if (!list.length) return t.chd || t.lesion ? "" : `<h2 id="s-img">Эхограммы этого среза</h2><p class="small muted">Эхограммы нормы для этой схемы пока не добавлены.</p>`;
     return `<h2 id="s-img">Эхограммы этого среза</h2>
-      <p class="small muted">${statusBadge("draft")} Подбор снимков к схеме не проверен автором. Нажмите на снимок — откроется подпись, источник и лицензия. Ориентация снимка может отличаться от схемы.</p>
+      <p class="small muted">${t.status === "approved" && list.every(im => im.status === "approved") ? statusBadge("approved") + " Подбор снимков к схеме проверен автором." : statusBadge("draft") + " Подбор снимков к схеме не проверен автором."} Нажмите на снимок — откроется подпись, источник и лицензия. Ориентация снимка может отличаться от схемы.</p>
       ${thumbs(list)}`;
   }
 

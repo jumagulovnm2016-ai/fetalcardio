@@ -58,7 +58,7 @@ test("тест: ответы корректны", () => {
   }
 });
 
-test("статусы: все карточки — draft до экспертной проверки; approved только с рецензентом", () => {
+test("статусы: draft или approved с рецензентом", () => {
   for (const x of [...FC.VIEWS, ...FC.ALGOS, ...FC.CHD]) {
     if (x.status === "approved") assert.ok(x.reviewedBy && /^\d{4}-\d{2}-\d{2}$/.test(x.reviewedAt), `${x.id}: approved без рецензента`);
     else assert.equal(x.status, "draft", x.id);
@@ -71,7 +71,7 @@ test("валидатор ловит битую ссылку в ddx", () => asser
 test("валидатор ловит дубликат id", () => assert.ok(broken(D => D.CHD[1].id = D.CHD[0].id).some(e => e.includes("повторяющийся id"))));
 test("валидатор ловит отсутствующее поле", () => assert.ok(broken(D => delete D.CHD[0].prognosis).some(e => e.includes("prognosis"))));
 test("валидатор ловит неверный индекс ответа", () => assert.ok(broken(D => D.QUIZ[0].a = 9).some(e => e.includes("вне диапазона"))));
-test("валидатор ловит approved без рецензента", () => assert.ok(broken(D => D.CHD[0].status = "approved").some(e => e.includes("reviewedBy"))));
+test("валидатор ловит approved без рецензента", () => assert.ok(broken(D => { D.CHD[0].status = "approved"; delete D.CHD[0].reviewedBy; }).some(e => e.includes("reviewedBy"))));
 test("валидатор ловит неизвестный источник", () => assert.ok(broken(D => D.CHD[0].references[0].source = "fake").some(e => e.includes("fake"))));
 test("валидатор ловит лишнее поле", () => assert.ok(broken(D => D.CHD[0].extra = "x").some(e => e.includes("extra"))));
 
@@ -142,7 +142,6 @@ test("валидатор ловит ошибки атласа", () => {
 test("атлас пороков: схемы ДМЖП привязаны к карточке, без привязки — ошибка", () => {
   const vsd = FC.ATLAS.filter(t => t.chd === "vsd").map(t => t.id).sort();
   assert.equal(vsd.join(","), "vsd-4cv,vsd-5cv,vsd-types");
-  for (const id of vsd) assert.equal(FC.ATLAS.find(t => t.id === id).status, "draft", `${id}: до проверки автором — черновик`);
   const d = { ...FC, ATLAS: clone(FC.ATLAS) }, t = d.ATLAS.find(x => x.id === "vsd-types");
   delete t.chd;
   assert.ok(FC.validate(d).errors.some(e => e.includes("нужна привязка")));
@@ -199,11 +198,11 @@ test("банк теста: не меньше 100 вопросов; approved то
   }
 });
 
-test("атлас пороков: схемы ВПС — черновики, без карточки привязаны к срезу", () => {
+test("атлас пороков: схемы ВПС — статус с рецензентом, без карточки привязаны к срезу", () => {
   const chd = FC.ATLAS.filter(t => t.chd || t.lesion);
   assert.ok(chd.length >= 20, "схемы пороков");
   for (const t of chd) {
-    assert.equal(t.status, "draft", `${t.id}: до проверки автором — черновик`);
+    assert.ok(t.status === "draft" || (t.reviewedBy && t.reviewedAt), `${t.id}: approved без рецензента`);
     if (t.lesion) assert.ok(t.view, `${t.id}: lesion без среза`);
     assert.ok(t.normal.length && t.review.length, `${t.id}: ключевые признаки и пункты проверки`);
     const nums = t.structures.map(s => s.n).filter(n => n !== null);
@@ -223,8 +222,13 @@ test("атлас нормы: у каждого стандартного срез
     const nums = t.structures.map(s => s.n).filter(n => n !== null).sort((a, b) => a - b);
     assert.deepEqual([...nums], Array.from({ length: nums.length }, (_, i) => i + 1), `${t.id}: номера по порядку`);
     if (t.status === "approved") assert.ok(t.reviewedBy && t.reviewedAt, `${t.id}: у проверенной схемы указаны автор и дата проверки`);
-    if (!["4cv-normal", "lvot-normal"].includes(t.id)) assert.equal(t.status, "draft", `${t.id}: до проверки автором — черновик`);
     for (const x of [...t.normal, ...t.structures.map(s => s.note || "")])
       assert.doesNotMatch(x, /\d+\s*(мм|см|%|°)/, `${t.id}: числовой критерий без источника: ${x}`);
   }
+});
+
+test("проверка автора 26.11.2026: срезы, алгоритмы, карточки, атлас — approved; вопрос о ТФ в LVOT — черновик", () => {
+  for (const x of [...FC.VIEWS, ...FC.ALGOS, ...FC.CHD, ...FC.ATLAS]) assert.equal(x.status, "approved", x.id);
+  const q = FC.QUIZ.find(q => q.q.startsWith("Основной признак тетрады Фалло в LVOT"));
+  assert.equal(q.status, "draft", "термин «перимембранозный»/«мальпозиционный» ждёт решения автора");
 });

@@ -1,5 +1,6 @@
 """Браузерная проверка FetalCardio (Playwright).
 Запуск: python3 -m http.server 8765  →  python3 tests/e2e.py [папка_для_скриншотов]"""
+import re
 import sys, json, os
 from playwright.sync_api import sync_playwright
 
@@ -28,7 +29,11 @@ with sync_playwright() as p:
     } catch (e) {} })();"""
     _new_context = b.new_context
     def new_context(**kw):
-        c = _new_context(**kw); c.add_init_script(LOGIN); return c
+        c = _new_context(**kw); c.add_init_script(LOGIN)
+        # Шрифты Google в тестах не нужны: пустой ответ, чтобы отсутствие сети не давало ошибок консоли
+        c.route(re.compile(r"https://fonts\.(googleapis|gstatic)\.com/.*"),
+                lambda r: r.fulfill(status=200, body="", content_type="text/css", headers={"Access-Control-Allow-Origin": "*"}))
+        return c
     b.new_context = new_context
 
     # 1. Все страницы, три ширины, две темы: без ошибок JS и без горизонтальной прокрутки
