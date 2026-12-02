@@ -188,68 +188,43 @@ ${tube(null, "M229,168 C240,168 252,172 264,178", "pul", 5)}
 
   /* Плод сбоку: передняя стенка слева, позвоночник справа; конвексный датчик и веер луча. */
   function side() {
-    /* Профиль плода в позе сгибания (передняя поверхность слева): большая голова с закрытым глазом,
-       ручки у лица, C-образная спина, согнутые ножки, пуповина. Органы — «просвечивают». */
-    const vt = Array.from({ length: 15 }, (_, i) => `<rect x="${(116 + 12 * Math.sin(Math.PI * i / 14)).toFixed(1)}" y="${86 + i * 13.6}" width="9" height="8.5" rx="3"/>`).join("");
-    return `<svg class="sw-side" viewBox="-6 -4 172 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Плод сбоку в позе сгибания и положение датчика" font-family="Inter,system-ui,sans-serif">
+    /* Вид сбоку — иллюстрация автора (плод в позе сгибания, отзеркалена: передняя поверхность слева),
+       поверх — «просвечивающие» органы, позвоночник и датчик. Координаты — пиксели исходной картинки
+       (кадр 200…580 × 60…600). */
+    const sp = Array.from({ length: 13 }, (_, i) => { const t = i / 12, y = 300 + t * 176, x = 472 + 14 * Math.sin(Math.PI * t); return `<rect x="${(x - 5).toFixed(1)}" y="${y.toFixed(1)}" width="10" height="9" rx="3"/>`; }).join("");
+    return `<svg class="sw-side" viewBox="200 60 380 540" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Плод сбоку в позе сгибания и положение датчика" font-family="Inter,system-ui,sans-serif">
 <defs>
-  <radialGradient id="swg-sk2" cx=".55" cy=".4" r=".7"><stop offset="0" stop-color="#fde8dc"/><stop offset=".6" stop-color="#f6cfbc"/><stop offset="1" stop-color="#e0a38c"/></radialGradient>
-  <radialGradient id="swg-hd2" cx=".6" cy=".35" r=".7"><stop offset="0" stop-color="#fdeadf"/><stop offset=".65" stop-color="#f5ccb8"/><stop offset="1" stop-color="#dd9f88"/></radialGradient>
-  <radialGradient id="swg-sac2" cx=".5" cy=".5" r=".55"><stop offset=".78" stop-color="#e9ecfb" stop-opacity="0"/><stop offset=".95" stop-color="#dfe4fb" stop-opacity=".6"/><stop offset="1" stop-color="#ffffff" stop-opacity=".95"/></radialGradient>
-  <linearGradient id="swg-fan" x1="0" x2="1"><stop offset="0" stop-color="#ffb547" stop-opacity=".6"/><stop offset="1" stop-color="#ffb547" stop-opacity=".06"/></linearGradient>
+  <linearGradient id="swg-fan" x1="0" x2="1"><stop offset="0" stop-color="#ffb547" stop-opacity=".65"/><stop offset="1" stop-color="#ffb547" stop-opacity=".08"/></linearGradient>
   <linearGradient id="swg-probe" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#3b4658"/><stop offset=".5" stop-color="#8794a8"/><stop offset="1" stop-color="#3b4658"/></linearGradient>
-  <filter id="swf-s2" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="0" dy="3" stdDeviation="3.5" flood-color="#7a3a2a" flood-opacity=".22"/></filter>
+  <clipPath id="swc-ph"><rect x="200" y="60" width="380" height="540" rx="18"/></clipPath>
 </defs>
 <style>
-.sw-side .sk{fill:url(#swg-sk2);stroke:#d49c86;stroke-width:1.2}
-.sw-side .hd{fill:url(#swg-hd2);stroke:#d49c86;stroke-width:1.2}
-.sw-side .ln{fill:none;stroke:#bf8370;stroke-width:1.2;stroke-linecap:round}
-.sw-side .vt{fill:#efe4d6;stroke:#d6c6b2;stroke-width:.6;opacity:.8}
-.sw-side .lv{fill:#a4472f;opacity:.9} .sw-side .st{fill:#232b3a;opacity:.9}
-.sw-side .cd{fill:none;stroke:#f3e4e8;stroke-width:7;stroke-linecap:round}
-.sw-side .cd2{fill:none;stroke:#d3b4bf;stroke-width:1.6;stroke-dasharray:2.5 5;stroke-linecap:round}
-.sw-side .lm{fill:var(--sv-text);font-size:8.5px;font-weight:600;letter-spacing:.06em;opacity:.55}
+.sw-side .vt{fill:#f1e6d8;stroke:#c9b49c;stroke-width:1;opacity:.75}
+.sw-side .org{opacity:.82}
+.sw-side .lm{fill:#3a3f4e;font-size:15px;font-weight:700;letter-spacing:.06em;opacity:.6}
 .sw-side #swProbe{transition:transform .14s linear}
 </style>
-<ellipse cx="82" cy="160" rx="86" ry="168" fill="url(#swg-sac2)"/>
-<!-- пуповина -->
-<path class="cd" d="M42,246 C18,250 6,276 14,300 C22,318 44,314 50,298"/><path class="cd2" d="M42,246 C18,250 6,276 14,300 C22,318 44,314 50,298"/>
-<!-- туловище: передняя поверхность слева, спина справа (C-образная) -->
-<path class="sk" filter="url(#swf-s2)" d="M56,96 C70,88 104,84 122,92 C140,110 148,150 146,190 C144,236 134,272 116,292 C102,306 80,308 64,300 C48,292 38,272 36,248 C32,214 34,180 38,150 C40,126 46,106 56,96 Z"/>
-<!-- позвоночник -->
-<g class="vt">${vt}</g>
-<!-- ножка: бедро вперёд, голень вниз, стопа -->
-<path class="sk" d="M110,252 C92,248 64,250 46,262 C34,270 34,284 46,288 C64,292 88,288 106,282 Z"/>
-<path class="sk" d="M56,262 C44,270 36,288 40,302 C42,312 50,316 58,312 C64,300 66,284 68,270 Z"/>
-<path class="sk" d="M36,304 C30,310 30,318 38,320 C50,322 62,318 64,312 C60,306 48,304 36,304 Z"/>
-<!-- органы (просвечивают) -->
-<path d="M58,104 C64,98 78,98 84,104 C86,114 80,122 70,124 C62,122 56,114 58,104 Z" fill="#f4e6c8" stroke="#c9ab74" stroke-width=".8" opacity=".75"/>
-<g transform="translate(2 36)"><path d="M48,126 C48,112 64,108 76,112 C90,116 92,134 84,146 C74,156 54,152 48,140 Z" fill="#c41d22" opacity=".9"/>
-<path d="M50,128 C52,118 62,114 70,116 C68,130 66,140 60,148 C52,144 48,136 50,128 Z" fill="#2452b8" opacity=".95"/></g>
-<path class="lv" d="M44,194 C66,188 96,194 114,204 C112,226 94,236 66,234 C50,232 44,218 44,194 Z"/>
-<ellipse class="st" cx="104" cy="222" rx="10" ry="8"/>
-<!-- голова: наклонена вперёд, лицо слева; глаз закрыт, ухо, нос, губы -->
-<path class="hd" filter="url(#swf-s2)" d="M90,4 C122,4 144,28 144,58 C144,82 132,100 112,106 C100,110 84,108 72,102 C62,98 56,92 50,86 C44,84 40,80 40,74 C36,72 34,68 36,64 C32,62 30,58 32,54 C30,48 32,40 38,34 C48,14 68,4 90,4 Z"/>
-<path class="ln" d="M48,50 C52,53 58,53 62,50"/>
-<path class="ln" d="M38,66 C42,68 46,68 48,66" style="opacity:.6"/>
-<path class="ln" d="M104,44 C114,40 120,50 116,58 C113,64 106,64 104,58" style="stroke-width:1.5"/>
-<path class="ln" d="M44,82 C50,86 56,88 62,86" style="opacity:.5"/>
-<!-- ручка: плечо, предплечье к лицу, кулачок у подбородка -->
-<path class="sk" d="M98,108 C84,114 72,132 70,152 C68,166 74,174 82,172 C90,170 92,158 94,146 C96,132 102,120 110,112 Z" opacity=".6"/>
-<path class="sk" d="M72,160 C62,150 52,128 48,108 C46,98 50,90 58,90 C66,92 68,104 70,116 C74,132 80,146 86,156 Z" opacity=".75"/>
-<path class="sk" d="M44,96 C40,86 46,78 56,78 C64,80 66,90 62,98 C58,104 48,104 44,96 Z"/>
-<path class="ln" d="M48,86 C52,84 56,86 58,88" style="opacity:.6"/>
-<g id="swProbe">
-  <path d="M24,0 L156,-16 L156,16 Z" fill="url(#swg-fan)"/>
-  <path d="M2,-15 L19,-12 C24,-6 24,6 19,12 L2,15 C-1,9 -1,-9 2,-15 Z" fill="url(#swg-probe)" stroke="#202833" stroke-width="1"/>
-  <path d="M19,-12 C24,-6 24,6 19,12" fill="none" stroke="#ffb547" stroke-width="2.5"/>
+<image href="img/sweep-fetus-side.webp" x="200" y="60" width="380" height="540" clip-path="url(#swc-ph)" preserveAspectRatio="none"/>
+<g class="vt">${sp}</g>
+<g class="org">
+  <path d="M360,306 C368,296 392,296 398,306 C400,318 390,326 378,326 C368,324 358,316 360,306 Z" fill="#f4e6c8" stroke="#c9ab74" stroke-width="1.4"/>
+  <path d="M368,350 C368,330 396,326 414,334 C432,344 432,372 418,384 C402,396 378,392 370,378 Z" fill="#c41d22"/>
+  <path d="M370,352 C372,336 388,330 398,334 C396,352 392,370 384,386 C374,380 368,366 370,352 Z" fill="#2452b8"/>
+  <path d="M362,396 C392,388 438,392 462,402 C460,422 436,434 400,432 C376,430 362,418 362,396 Z" fill="#a4472f"/>
+  <ellipse cx="452" cy="420" rx="14" ry="11" fill="#232b3a"/>
 </g>
-<text class="lm" x="-2" y="323">КПЕРЕДИ</text><text class="lm" x="164" y="323" text-anchor="end">СПИНА</text>
+<g id="swProbe">
+  <path d="M262,0 L540,-26 L540,26 Z" fill="url(#swg-fan)"/>
+  <g transform="translate(222 0) scale(1.7)"><path d="M2,-15 L19,-12 C24,-6 24,6 19,12 L2,15 C-1,9 -1,-9 2,-15 Z" fill="url(#swg-probe)" stroke="#202833" stroke-width="1"/>
+  <path d="M19,-12 C24,-6 24,6 19,12" fill="none" stroke="#ffb547" stroke-width="2.5"/></g>
+</g>
+<text class="lm" x="210" y="588">КПЕРЕДИ</text><text class="lm" x="570" y="588" text-anchor="end">СПИНА</text>
 </svg>`;
   }
 
   /* Уровень на виде спереди → на виде сбоку: та же доля высоты туловища. */
-  const sideY = y => 66 + (y - 36) * (292 - 66) / (500 - 36);
+  /* 3VT (144) → верхнее средостение, Situs (330) → верхний этаж живота на картинке вида сбоку. */
+  const sideY = y => 305 + (y - 144) * (405 - 305) / (330 - 144);
 
   function html({ esc, statusBadge, foot, byId, VIEWS }) {
     const ticks = STOPS.map((s, i) => `<button type="button" class="sw-tick" data-swgo="${i}" style="--i:${i}" aria-label="Перейти к срезу ${esc(byId(VIEWS, s.id).abbr)}"><i></i><span>${esc(byId(VIEWS, s.id).abbr)}</span></button>`).join("");
@@ -312,7 +287,7 @@ ${tube(null, "M229,168 C240,168 252,172 264,178", "pul", 5)}
       const p = +range.value, s = at(p), st = STOPS[s.near], v = byId(VIEWS, st.id), on = s.off < .25;
       plane.setAttribute("transform", `translate(0 ${s.y.toFixed(1)}) rotate(${s.a.toFixed(1)} 180 0)`);
       pill.setAttribute("transform", `rotate(${(-s.a).toFixed(1)} 320 -17)`);
-      probe.setAttribute("transform", `translate(0 ${sideY(s.y).toFixed(1)}) rotate(${(-s.a * .9).toFixed(1)} 20 0)`);
+      probe.setAttribute("transform", `translate(0 ${sideY(s.y).toFixed(1)}) rotate(${(-s.a * .9).toFixed(1)} 262 0)`);
       ptx.textContent = on ? v.abbr : "···"; pill.style.opacity = on ? 1 : .75;
       fsvg.classList.toggle("cutting", on);
       fsvg.querySelectorAll("[data-k]").forEach(n => n.classList.toggle("cut", on && CUT[st.id].includes(n.dataset.k)));
