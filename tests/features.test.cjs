@@ -147,12 +147,10 @@ test("прогресс: интервальное повторение экспо
   assert.equal(old.data.srs, null);
 });
 
-test("калькулятор Z (Tongprasert 2011): уравнения из резюме статьи", () => {
+test("калькуляторы убраны: остаётся только протокол", () => {
   const T = require("../tools.js");
-  const r = T.zTong("av", "ga", 20, 2.9202);
-  assert.ok(Math.abs(r.mean - 2.9202) < 1e-9 && Math.abs(r.sd - 0.4602) < 1e-9 && Math.abs(r.z) < 1e-9);
-  const p = T.zTong("pv", "bpd", 50, -1.6830 + 0.1083 * 50 + 2 * (0.1971 + 0.0059 * 50));
-  assert.ok(Math.abs(p.z - 2) < 1e-9);
+  assert.equal(T.html, undefined);
+  assert.equal(typeof T.protocol, "function");
 });
 
 test("протокол: заключение по отметкам срезов", () => {
