@@ -172,8 +172,7 @@
     </div>
     ${FC.sweep ? `<a class="card feature" href="#/sweep"><span class="tile">${I.views}</span>
       <span><h3>Sweep-тренажёр</h3><span class="small muted">Ведите плоскость от живота к шее плода и смотрите, как Situs переходит в 4CV, LVOT, RVOT, 3VV и 3VT. Черновик — на экспертной проверке.</span></span></a>` : ""}
-    ${FC.tools ? `<div class="grid two">${feat("#/tools", I.algos, "", "Калькуляторы", "Z-оценки АК и ЛА, ЧСС и механический PR, индексы коарктации и ТАДЛВ, Mod-MPI.")}
-      ${feat("#/protocol", I.views, "", "Протокол скрининга", "Чек-лист шести срезов и готовый текст заключения.")}</div>` : ""}
+    ${FC.tools ? feat("#/protocol", I.views, "", "Протокол скрининга", "Чек-лист шести срезов и готовый текст заключения.") : ""}
     ${VIDEOS.length ? `<a class="card feature" href="#/videos"><span class="tile red">▶</span>
       <span><h3>Кинопетли</h3><span class="small muted">${VIDEOS.length} клипов автора с аппарата: норма и пороки в движении.</span></span></a>` : ""}
     ${IMAGES.length ? `<a class="card feature" href="#/images"><span class="tile red">${I.views}</span>
@@ -641,7 +640,7 @@
       case "about": html = aboutPage(); nav = ""; break;
       case "img": html = imagePage(id); nav = ""; break;
       case "quiz": html = quizPage(); break;
-      case "tools": html = FC.tools ? FC.tools.html(toolCtx()) : notFound(); nav = ""; break;
+      case "tools": location.replace("#/protocol"); return;
       case "protocol": html = FC.tools ? FC.tools.protocol(toolCtx()) : notFound(); nav = "views"; break;
       case "search": html = searchPage(decodeURIComponent((qs || "").replace(/^q=/, ""))); nav = ""; break;
       default: html = notFound();
@@ -653,7 +652,7 @@
     document.querySelectorAll("#nav a").forEach(a => a.classList.toggle("active", a.dataset.nav === nav));
     if (p === "atlas" && id) mountAtlas();
     if (p === "sweep" && FC.sweep) FC.sweep.mount(swCtx());
-    if ((p === "tools" || p === "protocol") && FC.tools) FC.tools.mount(toolCtx());
+    if (p === "protocol" && FC.tools) FC.tools.mount(toolCtx());
     if (p === "heart3d" && id && byId(H3S, id)) mountHeart3d(byId(H3S, id), new URLSearchParams(qs || "").get("plane"));
   }
 

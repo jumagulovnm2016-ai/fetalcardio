@@ -1,94 +1,7 @@
-/* FetalCardio — инструменты у аппарата: калькуляторы (#/tools) и протокол скрининга сердца (#/protocol).
-   Формулы и пороги — только из указанных источников (data/references.js); где источник даёт порог
-   для узкой выборки, это сказано рядом с полем. Черновик до проверки автором.
-   Подключается до app.js. */
+/* FetalCardio — протокол скрининга сердца (#/protocol): чек-лист шести срезов и шаблон заключения.
+   Калькуляторы убраны по решению автора 03.12.2026. Подключается до app.js. */
 (() => {
   const FC = globalThis.FC = globalThis.FC || {};
-  const num = v => { const x = parseFloat(String(v).replace(",", ".")); return Number.isFinite(x) ? x : null; };
-  const f1 = x => x.toFixed(1).replace(".", ","), f2 = x => x.toFixed(2).replace(".", ",");
-
-  /* Tongprasert F, et al. Prenat Diagn 2011;31:439–45 (STIC, 14–40 нед., 606 объёмов) — уравнения из резюме статьи. */
-  const TONG = {
-    av: { ga: [-2.4838, 0.2702, 0.1482, 0.0156], bpd: [-1.5952, 0.0989, 0.1672, 0.00572], name: "Аортальный клапан" },
-    pv: { ga: [-2.5924, 0.2935, 0.2317, 0.01524], bpd: [-1.6830, 0.1083, 0.1971, 0.0059], name: "Клапан лёгочной артерии" }
-  };
-  function zTong(kind, by, x, d) {
-    const [a, b, c, e] = TONG[kind][by], mean = a + b * x, sd = c + e * x;
-    return { mean, sd, z: (d - mean) / sd };
-  }
-
-  const CALCS = [
-    { id: "z", title: "Z-оценка диаметра АК и клапана ЛА", refs: ["tongprasert-2011-z"],
-      note: "Уравнения Tongprasert 2011: 14–40 недель, измерения по STIC (мультипланарная реконструкция), одна популяция. При измерении в 2D и в другой популяции Z-оценка ориентировочная.",
-      fields: [["by", "Расчёт по", "select", [["ga", "сроку беременности (нед.)"], ["bpd", "БПР (мм)"]]], ["x", "Срок (нед.) или БПР (мм)", "num"], ["av", "Диаметр АК, мм", "num"], ["pv", "Диаметр клапана ЛА, мм", "num"]],
-      run(v) {
-        const x = num(v.x); if (x === null) return "";
-        if (v.by === "ga" && (x < 14 || x > 40)) return "Уравнения получены для 14–40 недель.";
-        const out = [];
-        ["av", "pv"].forEach(k => {
-          const d = num(v[k]); if (d === null) return;
-          const r = zTong(k, v.by, x, d);
-          out.push(`<b>${TONG[k].name}:</b> Z = ${f2(r.z)} (ожидаемо ${f1(r.mean)} мм, 95% диапазон ${f1(r.mean - 1.96 * r.sd)}–${f1(r.mean + 1.96 * r.sd)} мм)`);
-        });
-        const av = num(v.av), pv = num(v.pv);
-        if (av !== null && pv !== null) out.push(`Отношение ЛА/АК = ${f2(pv / av)}.`);
-        return out.join("<br>");
-      } },
-    { id: "rate", title: "ЧСС и механический PR", refs: ["veduta-2021-arrhythmia", "friedman-2008-pride"],
-      note: "Механический PR — от начала волны A митрального притока до начала выброса в аорту (широкий контрольный объём на МК и АК в пятикамерном срезе).",
-      fields: [["hr", "ЧСС желудочков, уд/мин", "num"], ["pr", "Механический PR, мс", "num"]],
-      run(v) {
-        const hr = num(v.hr), pr = num(v.pr), out = [];
-        if (hr !== null) out.push(`ЧСС ${hr} уд/мин. Пороги из источника: обычный диапазон 110–160; тахикардия — устойчиво > 180; брадикардия — устойчиво < 110; 60–90 — описана при блокированной бигеминии и AV-блокаде II степени; < 60 — обычно при полной AV-блокаде.`);
-        if (pr !== null) out.push(`Механический PR ${pr} мс. Пороги из источников: норма 120 ± 20 мс, верхняя граница 140 мс (150 мс в поздние сроки); в исследовании PRIDE удлинённым считали PR > 150 мс.`);
-        return out.join("<br>");
-      } },
-    { id: "coa", title: "Индексы при подозрении на коарктацию", refs: ["beattie-2016-coa", "tavares-2026-csai", "fricke-2020-coa"],
-      note: "Пороги перенесены из карточки «Коарктация аорты», проверенной автором. Комбинированный индекс получен в III триместре (в среднем 34 недели) в одном центре — на скрининг в 20 недель его не переносить.",
-      fields: [["arch", "Диаметр дуги у левой подключичной артерии, мм", "num"], ["dist", "Расстояние левая сонная — левая подключичная, мм", "num"],
-        ["isth", "Перешеек в 3VT, мм", "num"], ["duct", "Проток в 3VT, мм", "num"], ["mv", "МК (4CV), мм", "num"], ["tv", "ТК (4CV), мм", "num"]],
-      run(v) {
-        const out = [], a = num(v.arch), d = num(v.dist), i = num(v.isth), du = num(v.duct), m = num(v.mv), t = num(v.tv);
-        if (a !== null && d) out.push(`Каротидно-подключичный индекс = ${f2(a / d)}. Порог в исследованиях: < 0,78 описан при КоА. При общем стволе брахиоцефальных артерий индекс в норме ниже.`);
-        if (i !== null && du && m !== null && t) out.push(`(Перешеек/проток) × (МК/ТК) = ${f2((i / du) * (m / t))}. Порог в исследовании: < 0,37 описан при КоА (III триместр).`);
-        return out.join("<br>");
-      } },
-    { id: "tapvr", title: "Пространство позади ЛП (ТАДЛВ)", refs: ["anuwutnavin-2023-tapvc"],
-      note: "Порог перенесён из карточки «ТАДЛВ», проверенной автором.",
-      fields: [["gap", "Расстояние ЛП — нисходящая аорта, мм", "num"], ["dao", "Диаметр нисходящей аорты, мм", "num"]],
-      run(v) { const g = num(v.gap), a = num(v.dao); if (g === null || !a) return ""; return `Индекс = ${f2(g / a)}. Порог в исследовании: ≥ 1 описан при ТАДЛВ.`; } },
-    { id: "pv", title: "Поток в лёгочных венах при СГЛОС", refs: ["aha-2014-fetal", "ase-2023-fetal-echo"],
-      note: "Порог перенесён из карточки «СГЛОС», проверенной автором.",
-      fields: [["fwd", "VTI прямой волны, см", "num"], ["rev", "VTI обратной волны, см", "num"]],
-      run(v) { const f = num(v.fwd), r = num(v.rev); if (f === null || !r) return ""; return `Отношение = ${f2(f / r)}. Порог в источниках: < 3 описан при рестрикции межпредсердного сообщения у плодов с СГЛОС.`; } },
-    { id: "mpi", title: "Mod-MPI левого желудочка", refs: ["hernandez-andrade-2007-modmpi", "peixoto-2021-modmpi"],
-      note: "Mod-MPI = (ВИС + ВИР) / ВИ. Сравнивайте с референсными значениями для срока в указанных источниках — здесь только расчёт.",
-      fields: [["ict", "Время изоволюмического сокращения, мс", "num"], ["irt", "Время изоволюмического расслабления, мс", "num"], ["et", "Время изгнания, мс", "num"]],
-      run(v) { const a = num(v.ict), b = num(v.irt), e = num(v.et); if (a === null || b === null || !e) return ""; return `Mod-MPI = ${f2((a + b) / e)}.`; } }
-  ];
-
-  function fieldHtml(c, [k, label, type, opts]) {
-    const id = `t-${c.id}-${k}`;
-    return type === "select"
-      ? `<label class="tl" for="${id}">${label}<select id="${id}" data-tc="${c.id}" data-tk="${k}">${opts.map(([v, t]) => `<option value="${v}">${t}</option>`).join("")}</select></label>`
-      : `<label class="tl" for="${id}">${label}<input id="${id}" inputmode="decimal" autocomplete="off" data-tc="${c.id}" data-tk="${k}"></label>`;
-  }
-  const refLine = (ctx, ids) => ids.map(id => ctx.REFS[id]).filter(Boolean)
-    .map(s => `<a href="${ctx.esc(s.url)}" target="_blank" rel="noopener">${ctx.esc((s.organization || s.authors).split(",")[0])} ${s.year}</a>`).join(", ");
-
-  function toolsHtml(ctx) {
-    const { esc, statusBadge, foot } = ctx;
-    return `<h1>Калькуляторы</h1>
-      <p class="subtitle">Учебные расчёты: Z-оценки, индексы и пороги из опубликованных работ. Калькулятор показывает число и порог из источника — вывода он не делает.</p>
-      <div class="note"><b>Учебный инструмент.</b> Не предназначен для постановки диагноза и принятия клинических решений. Пороги получены на конкретных выборках и методиках; решение принимает врач по совокупности данных.</div>
-      <div>${statusBadge("draft")} <span class="badge review">DRAFT · REQUIRE EXPERT REVIEW</span></div>
-      <a class="card feature" href="#/protocol"><span class="tile">✓</span><span><h3>Протокол скрининга сердца</h3><span class="small muted">Чек-лист шести срезов и шаблон заключения для копирования.</span></span></a>
-      ${CALCS.map(c => `<section class="card tcalc" id="tc-${c.id}"><h2 style="margin-top:0">${esc(c.title)}</h2>
-        <div class="tgrid">${c.fields.map(f => fieldHtml(c, f)).join("")}</div>
-        <div class="note info tout" data-tout="${c.id}" hidden></div>
-        <p class="small muted">${esc(c.note)} Источник: ${refLine(ctx, c.refs)}.</p></section>`).join("")}
-      <div class="note">Учебный инструмент, не для клинических решений. При любой находке — экспертная фетальная ЭхоКГ.</div>${foot()}`;
-  }
 
   /* ---------- протокол ---------- */
   const ST = [["ok", "норма"], ["ab", "отклонение"], ["no", "не получен"]];
@@ -136,14 +49,6 @@
 
   function mount(ctx) {
     const app = document.getElementById("app");
-    app.querySelectorAll("[data-tc]").forEach(el => el.addEventListener("input", () => calc(el.dataset.tc)));
-    app.querySelectorAll("select[data-tc]").forEach(el => el.addEventListener("change", () => calc(el.dataset.tc)));
-    function calc(id) {
-      const c = CALCS.find(x => x.id === id), v = {};
-      app.querySelectorAll(`[data-tc="${id}"]`).forEach(el => v[el.dataset.tk] = el.value);
-      const out = app.querySelector(`[data-tout="${id}"]`), html = c.run(v);
-      out.hidden = !html; out.innerHTML = html;
-    }
     const pout = document.getElementById("protoOut");
     if (pout) {
       const upd = () => { pout.value = protoText(ctx); };
@@ -170,6 +75,6 @@
     }
   }
 
-  FC.tools = { html: toolsHtml, protocol: protoHtml, mount, zTong, protoText: ctx => protoText(ctx), _setProto: p => { proto = p; } };
+  FC.tools = { protocol: protoHtml, mount, protoText: ctx => protoText(ctx), _setProto: p => { proto = p; } };
   if (typeof module !== "undefined" && module.exports) module.exports = FC.tools;
 })();
