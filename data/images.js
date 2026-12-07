@@ -1510,6 +1510,104 @@ FC.IMAGES = [
   "reviewedAt": "2026-11-12"
  },
  {
+  "id": "pmc9675103-f1",
+  "file": "img/pmc9675103-f1.jpg",
+  "label": "BMC Pregnancy Childbirth 2022, рис. 1",
+  "caption": "Ultrasonographic observation of fetal TOF. A In the left ventricular outflow tract view, a malalignment-type VSD was detected, and the aorta root overrode the ventricular septum. B In the short axis view of great arteries, the conal septum moved anteriorly, and stenosis of the RVOT and PA were identified. C The diameters of branch pulmonary arteries were slightly small but closed to normal. D The typical “double-peak” pattern in systole of spectral Doppler ultrasound in the PA confirmed stenosis of the PA",
+  "captionRu": "Эхография ТФ у плода. A — срез выходного тракта ЛЖ: мальпозиционный ДМЖП, корень аорты «сидит верхом» на межжелудочковой перегородке. B — короткая ось магистральных артерий: конусная перегородка смещена кпереди, видны сужение выходного тракта ПЖ и лёгочной артерии. C — диаметры ветвей лёгочной артерии немного уменьшены, но близки к норме. D — типичный «двугорбый» систолический спектр при импульсно-волновом допплере в лёгочной артерии подтверждает её стеноз.",
+  "group": "Другие ВПС",
+  "cards": [
+   "chd:tof",
+   "view:lvot"
+  ],
+  "status": "draft",
+  "source": {
+   "kind": "article",
+   "authors": "Gou Z, Zhou Y, Jia H, et al.",
+   "title": "Prenatal diagnosis and mRNA profiles of fetal tetralogy of Fallot.",
+   "journal": "BMC Pregnancy Childbirth",
+   "year": 2022,
+   "figure": "Fig. 1",
+   "pmcid": "PMC9675103",
+   "url": "https://doi.org/10.1186/s12884-022-05190-0",
+   "license": "CC BY",
+   "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  }
+ },
+ {
+  "id": "pmc6687652-f2",
+  "file": "img/pmc6687652-f2.jpg",
+  "label": "Mol Genet Genomic Med 2019, рис. 2",
+  "caption": "Echocardiographic images of the second fetus (Figure 1. III-3) demonstrate pulmonary artery stenosis (a, b) and aortic overriding and ventricular septal defects (c, d). AO, aorta; DA, ductus arteriosus; DAO, descending aorta; LA, left atrium; LV, left ventricle; PA, pulmonary artery; RV, right ventricle",
+  "captionRu": "Эхограммы плода с ТФ: стеноз лёгочной артерии — узкая ЛА рядом с широкой аортой (a, b; на b — допплер в ЛА); декстропозиция аорты («аорта верхом») и ДМЖП (c, d; на d — ЦДК). AO — аорта, DA — артериальный проток, DAO — нисходящая аорта, LA — левое предсердие, LV — левый желудочек, PA — лёгочная артерия, RV — правый желудочек.",
+  "group": "Другие ВПС",
+  "cards": [
+   "chd:tof"
+  ],
+  "status": "draft",
+  "source": {
+   "kind": "article",
+   "authors": "Chen W, Li X, Sun L, et al.",
+   "title": "A rare mosaic 22q11.2 microdeletion identified in a Chinese family with recurrent fetal conotruncal defects.",
+   "journal": "Mol Genet Genomic Med",
+   "year": 2019,
+   "figure": "Figure 2",
+   "pmcid": "PMC6687652",
+   "url": "https://doi.org/10.1002/mgg3.847",
+   "license": "CC BY",
+   "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  }
+ },
+ {
+  "id": "pmc10706830-f19",
+  "file": "img/pmc10706830-f19.jpg",
+  "label": "Diagnostics 2023, рис. 19",
+  "caption": "Tetralogy of Fallot with pulmonary atresia using Spatiotemporal Image Correlation with HDlive Flow Silhouette technique. Note the overriding of the aorta and the retrograde flow from the ductus arteriosus to the pulmonary artery (= pulmonary atresia). L, left side; R, right side; RV, right ventricle; LV, left ventricle; Ao, aorta; PA, pulmonary artery.",
+  "captionRu": "ТФ с атрезией лёгочной артерии: STIC в режиме HDlive Flow Silhouette. Видны аорта «верхом» и ретроградный кровоток из артериального протока в лёгочную артерию (= атрезия ЛА, дуктус-зависимый лёгочный кровоток). L — слева, R — справа, RV — правый желудочек, LV — левый желудочек, Ao — аорта, PA — лёгочная артерия.",
+  "group": "Другие ВПС",
+  "cards": [
+   "chd:tof"
+  ],
+  "status": "draft",
+  "source": {
+   "kind": "article",
+   "authors": "Magioli Bravo-Valenzuela NJ, Malho AS, Nieblas CO, et al.",
+   "title": "Evolution of Fetal Cardiac Imaging over the Last 20 Years.",
+   "journal": "Diagnostics (Basel)",
+   "year": 2023,
+   "figure": "Figure 19",
+   "pmcid": "PMC10706830",
+   "url": "https://doi.org/10.3390/diagnostics13233509",
+   "license": "CC BY",
+   "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  }
+ },
+ {
+  "id": "pmc8604842-f4",
+  "file": "img/pmc8604842-f4.jpg",
+  "label": "Int J Cardiovasc Imaging 2021, рис. 4",
+  "caption": "Transverse views of the upper mediastinum in a 20-week gestational-age fetus with RAA and type 2 AD. The gray-scale image (a) shows the transverse AA to the right of the trachea. To the left of the proximal AA, a cross section of the AD is seen. The white arrow indicates the lower portion of the brachiocephalic artery from which the AD originates. With color flow mapping and a low scale setting (b), the AD is color-coded despite the unfavorable alignment with the ultrasound beam. The cartoon (c) allows better appreciation of the relationships between the AD and the confluence of the pulmonary arteries underneath, in light blue. This example was associated with TOF and severe obstruction to the pulmonary outflow. d Neonatal aortography, in anterior–posterior projection, in the same case as in a and b. This image shows the left-sided brachiocephalic artery with RAA. From the lower portion of this artery, the AD runs on a vertical plane and with slightly arched course to join the confluence of the pulmonary arteries inferiorly. The white dotted line indicates the level of section planes shown in Fig. 4a, b. AAO ascending aorta, BCA brachiocephalic artery, DAO descending aorta, L left, LCCA left common carotid artery, LSA left subclavian artery, PAs confluence of pulmonary arteries, R right, SVC superior vena cava, T trachea",
+  "captionRu": "Поперечные срезы верхнего средостения, 20 недель: правая дуга аорты и артериальный проток 2-го типа при ТФ с тяжёлой обструкцией выхода в лёгочную артерию. (a) Серая шкала: поперечная дуга аорты справа от трахеи; слева от проксимальной части дуги — поперечное сечение протока; белая стрелка — нижний отдел брахиоцефальной артерии, от которого отходит проток. (b) ЦДК с низкой шкалой скоростей: проток прокрашивается, несмотря на неблагоприятный угол. (c) Схема: проток и конфлюенс лёгочных артерий (голубой) под ним. (d) Аортография новорождённого (прямая проекция), тот же случай: левая брахиоцефальная артерия при правой дуге; от её нижнего отдела проток идёт вертикально к конфлюенсу лёгочных артерий; пунктир — уровень срезов a, b. AAO — восходящая аорта, BCA — брахиоцефальная артерия, DAO — нисходящая аорта, LCCA — левая общая сонная артерия, LSA — левая подключичная артерия, PAs — конфлюенс лёгочных артерий, SVC — верхняя полая вена, T — трахея.",
+  "group": "Другие ВПС",
+  "cards": [
+   "chd:tof",
+   "chd:raa"
+  ],
+  "status": "draft",
+  "source": {
+   "kind": "article",
+   "authors": "Chiappa E, Ridolfi C, Cordisco A, et al.",
+   "title": "The multiform sonographic spectrum of arterial duct in right aortic arch.",
+   "journal": "Int J Cardiovasc Imaging",
+   "year": 2021,
+   "figure": "Fig. 4",
+   "pmcid": "PMC8604842",
+   "url": "https://doi.org/10.1007/s10554-021-02325-w",
+   "license": "CC BY",
+   "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  }
+ },
+ {
   "id": "pmc5481875-f4",
   "file": "img/pmc5481875-f4.jpg",
   "label": "Cardiovasc Ultrasound 2017, рис. 4",
@@ -1974,10 +2072,11 @@ FC.IMAGES = [
   "label": "Cardiovasc Ultrasound 2022, рис. 1",
   "caption": "Measurements of the fetal cardiac parameters. In the right ventricular outflow tract view, pulmonary valve annulus is measured from hinge point to hinge point at the location of maximal expansion during peak systole (A, arrow). In the three-vessel view, the right pulmonary artery is measured at the proximal part of its bifurcation (B, arrow). In the left ventricular outflow tract view, the aortic valve annulus is measured from hinge point to hinge point at the location of maximal expansion during peak systole (C, arrow). In the ductal arch view, pulmonary valve peak systolic velocity is measured at the level of the pulmonary valve using pulsed Doppler (D). In the aortic arch view, the descending aorta is measured at the level of the diaphragm (E, arrow)",
   "captionRu": "Измерение параметров сердца плода. На срезе выходного тракта ПЖ фиброзное кольцо клапана лёгочной артерии измеряют от точки прикрепления до точки прикрепления створок в момент максимального раскрытия в пиковую систолу (A, стрелка). На срезе трёх сосудов правую лёгочную артерию измеряют в проксимальной части у бифуркации (B, стрелка). На срезе выходного тракта ЛЖ фиброзное кольцо аортального клапана измеряют от точки до точки прикрепления створок в момент максимального раскрытия в пиковую систолу (C, стрелка). На срезе дуги протока пиковую систолическую скорость на клапане лёгочной артерии измеряют импульсно-волновым допплером на уровне клапана (D). На срезе дуги аорты нисходящую аорту измеряют на уровне диафрагмы (E, стрелка).",
-  "group": "Другие ВПС",
+  "group": "Норма и методика",
   "cards": [
-   "chd:tof",
-   "view:rvot"
+   "view:rvot",
+   "view:lvot",
+   "view:3vv"
   ],
   "status": "approved",
   "source": {
@@ -1993,7 +2092,7 @@ FC.IMAGES = [
    "licenseUrl": ""
   },
   "reviewedBy": "Жумагулов Н.М.",
-  "reviewedAt": "2026-11-12"
+  "reviewedAt": "2026-12-07"
  },
  {
   "id": "pmc9589048-f1",
