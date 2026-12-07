@@ -1974,10 +1974,11 @@ FC.IMAGES = [
   "label": "Cardiovasc Ultrasound 2022, рис. 1",
   "caption": "Measurements of the fetal cardiac parameters. In the right ventricular outflow tract view, pulmonary valve annulus is measured from hinge point to hinge point at the location of maximal expansion during peak systole (A, arrow). In the three-vessel view, the right pulmonary artery is measured at the proximal part of its bifurcation (B, arrow). In the left ventricular outflow tract view, the aortic valve annulus is measured from hinge point to hinge point at the location of maximal expansion during peak systole (C, arrow). In the ductal arch view, pulmonary valve peak systolic velocity is measured at the level of the pulmonary valve using pulsed Doppler (D). In the aortic arch view, the descending aorta is measured at the level of the diaphragm (E, arrow)",
   "captionRu": "Измерение параметров сердца плода. На срезе выходного тракта ПЖ фиброзное кольцо клапана лёгочной артерии измеряют от точки прикрепления до точки прикрепления створок в момент максимального раскрытия в пиковую систолу (A, стрелка). На срезе трёх сосудов правую лёгочную артерию измеряют в проксимальной части у бифуркации (B, стрелка). На срезе выходного тракта ЛЖ фиброзное кольцо аортального клапана измеряют от точки до точки прикрепления створок в момент максимального раскрытия в пиковую систолу (C, стрелка). На срезе дуги протока пиковую систолическую скорость на клапане лёгочной артерии измеряют импульсно-волновым допплером на уровне клапана (D). На срезе дуги аорты нисходящую аорту измеряют на уровне диафрагмы (E, стрелка).",
-  "group": "Другие ВПС",
+  "group": "Норма и методика",
   "cards": [
-   "chd:tof",
-   "view:rvot"
+   "view:rvot",
+   "view:lvot",
+   "view:3vv"
   ],
   "status": "approved",
   "source": {
@@ -1993,7 +1994,7 @@ FC.IMAGES = [
    "licenseUrl": ""
   },
   "reviewedBy": "Жумагулов Н.М.",
-  "reviewedAt": "2026-11-12"
+  "reviewedAt": "2026-12-07"
  },
  {
   "id": "pmc9589048-f1",
