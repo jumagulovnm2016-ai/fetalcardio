@@ -13,6 +13,7 @@
 Запуск: python3 tools/heart3d/build_glb.py <папка t2w_black_blood атласа> [id ...]
   id: normal, coa, raa, daa (по умолчанию все) → models/heart-<id>.glb, tools/heart3d/build-info-<id>.json
 Нужны: nibabel, numpy, scipy, scikit-image, trimesh, fast-simplification.
+После сборки: python3 tools/heart3d/clean_septa.py models/heart-*.glb — убирает из МЖП/МПП обрывки наружной стенки.
 """
 import sys, json, numpy as np, nibabel as nib, trimesh
 from scipy import ndimage
