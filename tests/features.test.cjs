@@ -131,7 +131,8 @@ test("3D-сердце: модели, просмотрщик и three.js на м�
     for (const s of H.structures) assert.ok(nodes.has(s.key), `${H.id}: в модели нет узла ${s.key}`);
     assert.equal(nodes.size, H.structures.length, `${H.id}: лишние узлы в модели`);
     for (const p of H.planes) assert.ok(FC.VIEWS.some(v => v.id === p.view), `${H.id}: срез ${p.view}`);
-    assert.equal(H.status, "draft");
+    assert.equal(H.status, "approved", `${H.id}: проверено автором 07.12.2026`);
+    assert.ok(H.reviewedBy && H.reviewedAt, `${H.id}: кто и когда проверил`);
   }
   assert.equal(FC.validate(FC).errors.length, 0);
 });

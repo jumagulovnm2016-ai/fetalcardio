@@ -338,7 +338,7 @@
   function heart3dList() {
     return `<div class="crumb"><a href="#/atlas">Атлас</a> / 3D</div>
       <h1>3D-сердце плода</h1>
-      <p class="subtitle">Объёмные модели из популяционных МРТ-атласов III триместра. Вращайте модель, включайте плоскости 4CV, 3VV, 3VT и сравнивайте норму с аномалиями дуги аорты. Все модели — черновики на экспертной проверке.</p>
+      <p class="subtitle">Объёмные модели из популяционных МРТ-атласов III триместра. Вращайте модель, включайте плоскости 4CV, 3VV, 3VT и сравнивайте норму с аномалиями дуги аорты.${H3S.every(h => h.status === "approved") ? " Все модели проверены автором." : " Часть моделей — черновики на экспертной проверке."}</p>
       <h2>Норма</h2>${H3S.filter(h => h.id === "normal").map(h3Item).join("")}
       <h2>Аномалии дуги аорты</h2>${H3S.filter(h => h.id !== "normal").map(h3Item).join("")}${foot()}`;
   }
@@ -415,7 +415,7 @@
     const ids = [...(t.images || []), ...(h3model.chd && !c.norm ? IMAGES.filter(im => im.cards.includes("chd:" + h3model.chd)).map(im => im.id) : [])];
     const imgs = [...new Set(ids)].map(x => byId(IMAGES, x)).filter(Boolean);
     box.innerHTML = `<h3>Сравните со схемой${imgs.length ? " и эхограммами" : ""}</h3>
-      <p class="small muted">${statusBadge("draft")} Подбор схемы и снимков к модели не проверен автором.${c.norm ? " Для этой модели показана схема <b>нормы</b> — для сравнения." : ""}</p>
+      <p class="small muted">${h3model.status === "approved" ? statusBadge("approved") + " Подбор схемы к модели проверен автором." : statusBadge("draft") + " Подбор схемы и снимков к модели не проверен автором."}${c.norm ? " Для этой модели показана схема <b>нормы</b> — для сравнения." : ""}</p>
       <a class="h3-scheme" href="#/atlas/${esc(t.id)}"><img src="${esc(t.svg)}" alt="${esc(t.title)}" loading="lazy"><span class="small"><b>${esc(t.title)}</b> · ${t.status === "approved" ? "проверено" : "черновик"} · открыть схему с легендой →</span></a>
       ${imgs.length ? thumbs(imgs) : ""}`;
   }
