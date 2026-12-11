@@ -283,8 +283,10 @@ FC.IMAGES = [
   "caption": "Aortic stenosis: Four chamber view ((Foetus 26 weeks)",
   "captionRu": "Аортальный стеноз: четырёхкамерный срез (плод 26 недель).",
   "group": "Другие ВПС",
-  "cards": [],
-  "status": "approved",
+  "cards": [
+    "chd:as"
+  ],
+  "status": "draft",
   "source": {
    "kind": "commons",
    "authors": "Mirmillon",
@@ -292,9 +294,7 @@ FC.IMAGES = [
    "url": "https://commons.wikimedia.org/wiki/File:Aortic_stenosis_1.JPG",
    "license": "Public domain",
    "licenseUrl": ""
-  },
-  "reviewedBy": "Жумагулов Н.М.",
-  "reviewedAt": "2026-11-12"
+  }
  },
  {
   "id": "commons-aortic-stenosis-2",
@@ -303,8 +303,10 @@ FC.IMAGES = [
   "caption": "Aortic stenosis: Narrowed aorta 3mm ((Foetus 26 weeks)",
   "captionRu": "Аортальный стеноз: суженная аорта 3 мм (плод 26 недель).",
   "group": "Другие ВПС",
-  "cards": [],
-  "status": "approved",
+  "cards": [
+    "chd:as"
+  ],
+  "status": "draft",
   "source": {
    "kind": "commons",
    "authors": "Mirmillon",
@@ -312,9 +314,7 @@ FC.IMAGES = [
    "url": "https://commons.wikimedia.org/wiki/File:Aortic_stenosis_2.JPG",
    "license": "Public domain",
    "licenseUrl": ""
-  },
-  "reviewedBy": "Жумагулов Н.М.",
-  "reviewedAt": "2026-11-12"
+  }
  },
  {
   "id": "commons-aortic-stenosis-3",
@@ -323,8 +323,10 @@ FC.IMAGES = [
   "caption": "Aortic stenosis: Pulmonary arteria 7 mm ((Foetus 26 weeks)",
   "captionRu": "Аортальный стеноз: лёгочная артерия 7 мм (плод 26 недель).",
   "group": "Другие ВПС",
-  "cards": [],
-  "status": "approved",
+  "cards": [
+    "chd:as"
+  ],
+  "status": "draft",
   "source": {
    "kind": "commons",
    "authors": "Mirmillon",
@@ -332,9 +334,7 @@ FC.IMAGES = [
    "url": "https://commons.wikimedia.org/wiki/File:Aortic_stenosis_3.JPG",
    "license": "Public domain",
    "licenseUrl": ""
-  },
-  "reviewedBy": "Жумагулов Н.М.",
-  "reviewedAt": "2026-11-12"
+  }
  },
  {
   "id": "commons-reprodmed-03-00005-g004-550",
@@ -557,8 +557,10 @@ FC.IMAGES = [
   "caption": "Initial echocardiogram at 25 weeks of gestational ageLeft ventricular outflow tract (LVOT) view demonstrating a dilated ascending aorta diameter measuring 7.99 mm, immediately distal to the LVOT at the initial echocardiogram at 25 weeks of gestation",
   "captionRu": "Первая эхокардиография в 25 недель. Срез выходного тракта левого желудочка (LVOT): расширенная восходящая аорта диаметром 7,99 мм сразу дистальнее выходного тракта.",
   "group": "Другие ВПС",
-  "cards": [],
-  "status": "approved",
+  "cards": [
+    "chd:as"
+  ],
+  "status": "draft",
   "source": {
    "kind": "article",
    "authors": "Weymon A, Huebner KT, Sommerfield J, et al.",
@@ -570,9 +572,7 @@ FC.IMAGES = [
    "url": "https://doi.org/10.7759/cureus.42931",
    "license": "CC BY",
    "licenseUrl": ""
-  },
-  "reviewedBy": "Жумагулов Н.М.",
-  "reviewedAt": "2026-11-12"
+  }
  },
  {
   "id": "pmc10475158-f2",
@@ -581,8 +581,10 @@ FC.IMAGES = [
   "caption": "Apical four-chamber and transverse view at 25 weeks of gestational ageApical four-chamber view (A) and transverse view (B) demonstrating an absence of ventricular hypertrophy, endocardial fibroelastosis (EFE), or pericardial effusion at the initial echocardiogram at 25 weeks of gestation",
   "captionRu": "Апикальный четырёхкамерный и поперечный срезы в 25 недель. Апикальный четырёхкамерный (A) и поперечный (B) срезы: нет гипертрофии желудочков, эндокардиального фиброэластоза и перикардиального выпота (первое исследование в 25 недель).",
   "group": "Другие ВПС",
-  "cards": [],
-  "status": "approved",
+  "cards": [
+    "chd:as"
+  ],
+  "status": "draft",
   "source": {
    "kind": "article",
    "authors": "Weymon A, Huebner KT, Sommerfield J, et al.",
@@ -594,9 +596,7 @@ FC.IMAGES = [
    "url": "https://doi.org/10.7759/cureus.42931",
    "license": "CC BY",
    "licenseUrl": ""
-  },
-  "reviewedBy": "Жумагулов Н.М.",
-  "reviewedAt": "2026-11-12"
+  }
  },
  {
   "id": "pmc10475158-f3",
@@ -605,8 +605,10 @@ FC.IMAGES = [
   "caption": "Doppler echocardiogram at 25 weeks of gestational agePulsed wave Doppler demonstrating markedly increased pressures across the aortic valve with a maximum peak gradient of 53 mmHg and a mean of 32 mmHg (peak velocity: 3.6 m/s)",
   "captionRu": "Допплерэхокардиография в 25 недель. Импульсно-волновой допплер: значительно повышенный градиент на аортальном клапане — пиковый 53 мм рт. ст., средний 32 мм рт. ст. (пиковая скорость 3,6 м/с).",
   "group": "Другие ВПС",
-  "cards": [],
-  "status": "approved",
+  "cards": [
+    "chd:as"
+  ],
+  "status": "draft",
   "source": {
    "kind": "article",
    "authors": "Weymon A, Huebner KT, Sommerfield J, et al.",
@@ -618,9 +620,7 @@ FC.IMAGES = [
    "url": "https://doi.org/10.7759/cureus.42931",
    "license": "CC BY",
    "licenseUrl": ""
-  },
-  "reviewedBy": "Жумагулов Н.М.",
-  "reviewedAt": "2026-11-12"
+  }
  },
  {
   "id": "pmc10475158-f4",
@@ -629,8 +629,10 @@ FC.IMAGES = [
   "caption": "Echocardiogram at 32 and 6/7 weeks of gestation(A) LVOT view demonstrating turbulent blood flow through the narrowed aortic outflow tract. (B) Apical four-chamber view of the fetal heart minimal pericardial effusion measuring 4.2 mm on echocardiography performed at 32 and 6/7 weeks of gestationLVOT: left ventricular outflow tract",
   "captionRu": "Эхокардиография в 32 6/7 недели. (A) Срез LVOT: турбулентный поток через суженный выходной тракт аорты. (B) Апикальный четырёхкамерный срез сердца плода: минимальный перикардиальный выпот 4,2 мм. LVOT — выходной тракт левого желудочка.",
   "group": "Другие ВПС",
-  "cards": [],
-  "status": "approved",
+  "cards": [
+    "chd:as"
+  ],
+  "status": "draft",
   "source": {
    "kind": "article",
    "authors": "Weymon A, Huebner KT, Sommerfield J, et al.",
@@ -642,9 +644,7 @@ FC.IMAGES = [
    "url": "https://doi.org/10.7759/cureus.42931",
    "license": "CC BY",
    "licenseUrl": ""
-  },
-  "reviewedBy": "Жумагулов Н.М.",
-  "reviewedAt": "2026-11-12"
+  }
  },
  {
   "id": "pmc10475158-f5",
@@ -653,8 +653,10 @@ FC.IMAGES = [
   "caption": "M-mode image at 32 and 6/7 weeks of gestationM-mode recording in SVT with 1:1 AV relation; fetal HR of 257 bpm seen at 32 and 6/7 weeks of gestationSVT, supraventricular tachycardia; AV, atrioventricular; HR, heart rate; bpm, beats per minute",
   "captionRu": "М-режим в 32 6/7 недели: наджелудочковая тахикардия с атриовентрикулярным проведением 1:1, ЧСС плода 257 уд/мин. SVT — наджелудочковая тахикардия; AV — атриовентрикулярный; HR — ЧСС; bpm — уд/мин.",
   "group": "Другие ВПС",
-  "cards": [],
-  "status": "approved",
+  "cards": [
+    "chd:svt"
+  ],
+  "status": "draft",
   "source": {
    "kind": "article",
    "authors": "Weymon A, Huebner KT, Sommerfield J, et al.",
@@ -666,9 +668,7 @@ FC.IMAGES = [
    "url": "https://doi.org/10.7759/cureus.42931",
    "license": "CC BY",
    "licenseUrl": ""
-  },
-  "reviewedBy": "Жумагулов Н.М.",
-  "reviewedAt": "2026-11-12"
+  }
  },
  {
   "id": "pmc10772931-f1",
@@ -677,8 +677,10 @@ FC.IMAGES = [
   "caption": "Transabdominal two-dimensional fetal echocardiogram, 4-chamber view, demonstrates a severely hypoplastic, hypertrophied, and aneurysmal RV with an atretic tricuspid valve (asterisk). LA, Left atrium; RA, right atrium.",
   "captionRu": "Трансабдоминальная двумерная фетальная эхокардиография, четырёхкамерный срез: резко гипоплазированный, гипертрофированный и аневризматически изменённый ПЖ с атрезией трикуспидального клапана (звёздочка). LA — левое предсердие; RA — правое предсердие.",
   "group": "Другие ВПС",
-  "cards": [],
-  "status": "approved",
+  "cards": [
+    "chd:ta"
+  ],
+  "status": "draft",
   "source": {
    "kind": "article",
    "authors": "Sourour W, Powell SK",
@@ -690,9 +692,7 @@ FC.IMAGES = [
    "url": "https://doi.org/10.1016/j.case.2023.09.002",
    "license": "CC BY",
    "licenseUrl": ""
-  },
-  "reviewedBy": "Жумагулов Н.М.",
-  "reviewedAt": "2026-11-12"
+  }
  },
  {
   "id": "pmc10772931-f2",
@@ -701,8 +701,10 @@ FC.IMAGES = [
   "caption": "Transabdominal two-dimensional fetal echocardiogram, outflow tract view, demonstrates a normal-sized MPA and no evidence of PV leaflets (asterisk). Ao, Aorta; SVC, superior vena cava.",
   "captionRu": "Трансабдоминальная двумерная фетальная эхокардиография, срез выходных трактов: ствол лёгочной артерии нормального размера, створки клапана лёгочной артерии не определяются (звёздочка). Ao — аорта; SVC — верхняя полая вена.",
   "group": "Другие ВПС",
-  "cards": [],
-  "status": "approved",
+  "cards": [
+    "chd:ta"
+  ],
+  "status": "draft",
   "source": {
    "kind": "article",
    "authors": "Sourour W, Powell SK",
@@ -714,9 +716,7 @@ FC.IMAGES = [
    "url": "https://doi.org/10.1016/j.case.2023.09.002",
    "license": "CC BY",
    "licenseUrl": ""
-  },
-  "reviewedBy": "Жумагулов Н.М.",
-  "reviewedAt": "2026-11-12"
+  }
  },
  {
   "id": "pmc10894161-f1",
@@ -1061,8 +1061,10 @@ FC.IMAGES = [
   "caption": "Four-chamber view in case nr 1 and case nr 2 with critical aortic stenosis, with schematic presentation of functional parameters for the left and right ventricles in fetuses at 35 weeks of pregnancy, with significantly reduced parameters: GS—global strain; FAC—fractional area change; and EF—ejection for left akinetic. Dilated left ventricle with endocardial fibroelastosis for case 2. End-diastole and end-systole are defined in different colors.",
   "captionRu": "Четырёхкамерный срез у случаев 1 и 2 с критическим аортальным стенозом и схематичное представление функциональных параметров левого и правого желудочков у плодов в 35 недель; параметры значительно снижены: GS — глобальная деформация (strain); FAC — фракционное изменение площади; EF — фракция выброса (для акинетичного левого желудочка). В случае 2 — дилатированный левый желудочек с эндокардиальным фиброэластозом. Конец диастолы и конец систолы обозначены разными цветами.",
   "group": "Другие ВПС",
-  "cards": [],
-  "status": "approved",
+  "cards": [
+    "chd:as"
+  ],
+  "status": "draft",
   "source": {
    "kind": "article",
    "authors": "Murlewska J, Witkowski S, Strzelecka I, et al.",
@@ -1074,9 +1076,7 @@ FC.IMAGES = [
    "url": "https://doi.org/10.3390/diagnostics15202591",
    "license": "CC BY",
    "licenseUrl": ""
-  },
-  "reviewedBy": "Жумагулов Н.М.",
-  "reviewedAt": "2026-11-12"
+  }
  },
  {
   "id": "pmc12771062-f1",
@@ -1159,8 +1159,10 @@ FC.IMAGES = [
   "caption": "Four-chamber viewA. Inversion of the ventricles, with the morphological right ventricle (RV) (thin arrow) positioned on the left; the morphological left ventricle (LV) positioned on the right (white arrow); the left atrium (star) connected to the morphological right ventricle (RV); the right atrium (blue arrow) connected to the morphological left ventricle (LV)B. Pulmonary artery (blue arrow) originating from the morphological left ventricle (LV) (white arrow)C. Aorta (blue arrow) originating from the morphological right ventricle (RV) (white arrow)Maternal right (MR), Maternal left (ML), Fetal right (R), Fetal left (L)",
   "captionRu": "Четырёхкамерный срез. A. Инверсия желудочков: морфологически правый желудочек (RV, тонкая стрелка) расположен слева, морфологически левый (LV) — справа (белая стрелка); левое предсердие (звёздочка) соединено с морфологически правым желудочком, правое предсердие (синяя стрелка) — с морфологически левым. B. Лёгочная артерия (синяя стрелка) отходит от морфологически левого желудочка (белая стрелка). C. Аорта (синяя стрелка) отходит от морфологически правого желудочка (белая стрелка). MR — справа у матери, ML — слева у матери, R — справа у плода, L — слева у плода.",
   "group": "Другие ВПС",
-  "cards": [],
-  "status": "approved",
+  "cards": [
+    "chd:cctga"
+  ],
+  "status": "draft",
   "source": {
    "kind": "article",
    "authors": "Chavhan AR, Sahu J, Mitra K, et al.",
@@ -1172,9 +1174,7 @@ FC.IMAGES = [
    "url": "https://doi.org/10.7759/cureus.103097",
    "license": "CC BY",
    "licenseUrl": ""
-  },
-  "reviewedBy": "Жумагулов Н.М.",
-  "reviewedAt": "2026-11-12"
+  }
  },
  {
   "id": "pmc12967494-f2",
@@ -1183,8 +1183,10 @@ FC.IMAGES = [
   "caption": "Color Doppler imagingA. The pulmonary artery originating from the morphological left ventricle (LV); B. The aorta (white arrow) originating from the morphological right ventricle (RV) (thin arrow)",
   "captionRu": "Цветовое допплеровское картирование. A. Лёгочная артерия отходит от морфологически левого желудочка (LV). B. Аорта (белая стрелка) отходит от морфологически правого желудочка (RV, тонкая стрелка).",
   "group": "Другие ВПС",
-  "cards": [],
-  "status": "approved",
+  "cards": [
+    "chd:cctga"
+  ],
+  "status": "draft",
   "source": {
    "kind": "article",
    "authors": "Chavhan AR, Sahu J, Mitra K, et al.",
@@ -1196,9 +1198,7 @@ FC.IMAGES = [
    "url": "https://doi.org/10.7759/cureus.103097",
    "license": "CC BY",
    "licenseUrl": ""
-  },
-  "reviewedBy": "Жумагулов Н.М.",
-  "reviewedAt": "2026-11-12"
+  }
  },
  {
   "id": "pmc2778174-f1",
@@ -1338,8 +1338,10 @@ FC.IMAGES = [
   "caption": "Sonographic images of a 22-gestational-week fetus diagnosed with ccTGA. The 4CV (a) showed four symmetric chambers that were considered to be normal by sonographers under Protocol A. However, it was confirmed as atrioventricular discordance by carefully visualizing the position of the atrioventricular valves that insert into the septum. In addition, the left (b) and right (c) outflow tract views substantiate that MPA was connected to morphological LV, while AAO connected to morphological RV. Sequential segmental analysis allowed sonographers under Protocol B to detect this anomaly. 4CV, four-chamber view; AAO, ascending aorta; ccTGA, congenitally corrected transposition of the great arteries; DAO, descending aorta; LA, left atrium; LPA, left pulmonary artery; LV, left ventricle; MPA, main pulmonary artery; RA, right atrium; RPA, right pulmonary artery; RV, right ventricle; S, spine",
   "captionRu": "Эхограммы плода 22 недель с корригированной ТМА. На 4CV (a) — четыре симметричные камеры, которые врачи по протоколу A сочли нормальными. Однако при внимательной оценке мест прикрепления атриовентрикулярных клапанов к перегородке подтверждена атриовентрикулярная дискордантность. Кроме того, на срезах левого (b) и правого (c) выходных трактов видно, что ствол лёгочной артерии соединён с морфологически левым желудочком, а восходящая аорта — с морфологически правым. Последовательный сегментарный анализ позволил врачам по протоколу B выявить порок. 4CV — четырёхкамерный срез; AAO — восходящая аорта; ccTGA — корригированная транспозиция магистральных артерий; DAO — нисходящая аорта; LA — левое предсердие; LPA — левая лёгочная артерия; LV — левый желудочек; MPA — ствол лёгочной артерии; RA — правое предсердие; RPA — правая лёгочная артерия; RV — правый желудочек; S — позвоночник.",
   "group": "Другие ВПС",
-  "cards": [],
-  "status": "approved",
+  "cards": [
+    "chd:cctga"
+  ],
+  "status": "draft",
   "source": {
    "kind": "article",
    "authors": "Zhang Y, Cai AL, Ren WD, et al.",
@@ -1351,9 +1353,7 @@ FC.IMAGES = [
    "url": "https://doi.org/10.1186/s12884-016-0933-9",
    "license": "CC BY",
    "licenseUrl": ""
-  },
-  "reviewedBy": "Жумагулов Н.М.",
-  "reviewedAt": "2026-11-12"
+  }
  },
  {
   "id": "pmc4928259-f6",
@@ -1844,8 +1844,10 @@ FC.IMAGES = [
   "caption": "The diagnostic classification of pulmonary atresia with intact ventricular septum. (A) Type I—pulmonary atresia (narrow), the presence of right ventricular inlet portion, trabecular portion and infundibulum portion, the absence of venticulo-coronary artery communication; (B) Type II—pulmonary atresia (narrow), the absence of right ventricular trabecular portion, the presence of right ventricular inlet portion and infundibulum portion but the cavity is small, the absence of venticulo-coronary artery communication; (C) Type III—pulmonary atresia (narrow), the absence of right ventricular trabecular portion and infundibulum, only a small inlet portion, venticulo-coronary artery communication (circle in the right ventricular myocardium indicates sinusoids ). A = left atrium, AO = aorta, LV = left ventricle, PA = pulmonary atresia, RA = right atrium, RV = right ventricle.",
   "captionRu": "Диагностическая классификация атрезии лёгочной артерии с интактной межжелудочковой перегородкой. (A) Тип I — атрезия лёгочной артерии (сужение); присутствуют приточный, трабекулярный и инфундибулярный отделы правого желудочка, вентрикулокоронарных сообщений нет. (B) Тип II — атрезия лёгочной артерии (сужение); трабекулярного отдела ПЖ нет, приточный и инфундибулярный отделы есть, но полость мала; вентрикулокоронарных сообщений нет. (C) Тип III — атрезия лёгочной артерии (сужение); нет трабекулярного и инфундибулярного отделов ПЖ, только небольшой приточный отдел; есть вентрикулокоронарные сообщения (кружок в миокарде ПЖ — синусоиды). A — левое предсердие, AO — аорта, LV — левый желудочек, PA — атрезия лёгочной артерии, RA — правое предсердие, RV — правый желудочек.",
   "group": "Другие ВПС",
-  "cards": [],
-  "status": "approved",
+  "cards": [
+    "chd:paivs"
+  ],
+  "status": "draft",
   "source": {
    "kind": "article",
    "authors": "Liu L, Wang H, Cui C, et al.",
@@ -1857,9 +1859,7 @@ FC.IMAGES = [
    "url": "https://doi.org/10.1097/md.0000000000017492",
    "license": "CC BY",
    "licenseUrl": ""
-  },
-  "reviewedBy": "Жумагулов Н.М.",
-  "reviewedAt": "2026-11-12"
+  }
  },
  {
   "id": "pmc6824646-f3",
@@ -1868,8 +1868,10 @@ FC.IMAGES = [
   "caption": "The prenatal and postnatal echocardiography of type I pulmonary atresia with intact ventricular septum. (A) The prenatal echocardiography at 23 weeks’ gestation, four-chamber view shows right ventricle is well developed, no venticulo-coronary artery communication, intact ventricular septum. (B) The 3-vessel-trachea view shows pulmonary atresia (narrow). (C) The postnatal echocardiography of the same fetus, four-chamber view shows right ventricle is well developed, severe tricuspid regurgitation, no venticulo-coronary artery communication. (D) Parasternal short axis shows pulmonary atresia (arrow), patent ductus arteriosus. AO = aorta, DAo = descending aorta, LA = left atrium, LPA = left pulmonary artery, LV = left ventricle, PA = pulmonary atresia, PDA = patent ductus arteriosus, RA = right atrium, RPA = right pulmonary artery, RV = right ventricle, SVC = superior vena cava, VCAC = ventriculo-coronary artery communication.",
   "captionRu": "Пренатальная и постнатальная эхокардиография при атрезии лёгочной артерии с интактной МЖП, тип I. (A) Пренатально в 23 недели, четырёхкамерный срез: правый желудочек хорошо развит, вентрикулокоронарных сообщений нет, МЖП интактна. (B) Срез трёх сосудов и трахеи: атрезия лёгочной артерии (сужение). (C) Постнатальная эхокардиография того же ребёнка, четырёхкамерный срез: ПЖ хорошо развит, выраженная трикуспидальная регургитация, вентрикулокоронарных сообщений нет. (D) Парастернальная короткая ось: атрезия лёгочной артерии (стрелка), открытый артериальный проток. AO — аорта, DAo — нисходящая аорта, LA — левое предсердие, LPA — левая лёгочная артерия, LV — левый желудочек, PA — атрезия лёгочной артерии, PDA — открытый артериальный проток, RA — правое предсердие, RPA — правая лёгочная артерия, RV — правый желудочек, SVC — верхняя полая вена, VCAC — вентрикулокоронарное сообщение.",
   "group": "Другие ВПС",
-  "cards": [],
-  "status": "approved",
+  "cards": [
+    "chd:paivs"
+  ],
+  "status": "draft",
   "source": {
    "kind": "article",
    "authors": "Liu L, Wang H, Cui C, et al.",
@@ -1881,9 +1883,7 @@ FC.IMAGES = [
    "url": "https://doi.org/10.1097/md.0000000000017492",
    "license": "CC BY",
    "licenseUrl": ""
-  },
-  "reviewedBy": "Жумагулов Н.М.",
-  "reviewedAt": "2026-11-12"
+  }
  },
  {
   "id": "pmc6824646-f4",
@@ -1892,8 +1892,10 @@ FC.IMAGES = [
   "caption": "The prenatal and postnatal echocardiography of type II pulmonary atresia with intact ventricular septum. (A) The prenatal echocardiography at 22 weeks’ gestation, four-chamber view shows the absence of right ventricular trabecular portion, no venticulo-coronary artery communication, intact ventricular septum. (B) The 3-vessel-trachea view shows pulmonary atresia (narrow). (C) The postnatal echocardiography of the same fetus, four-chamber view shows the absence of right ventricular trabecular portion, no venticulo-coronary artery communication, no tricuspid regurgitation. (D) Parasternal short axis shows pulmonary atresia (arrow), patent ductus arteriosus. AO = aorta, DAo = descending aorta, LA = left atrium, LPA = left pulmonary artery, LV = left ventricle, PA = pulmonary atresia, PDA = patent ductus arteriosus, RA = right atrium, RPA = right pulmonary artery, RV = right ventricle, SVC = superior vena cava, VCAC = ventriculo-coronary artery communication.",
   "captionRu": "Пренатальная и постнатальная эхокардиография при атрезии лёгочной артерии с интактной МЖП, тип II. (A) Пренатально в 22 недели, четырёхкамерный срез: трабекулярного отдела ПЖ нет, вентрикулокоронарных сообщений нет, МЖП интактна. (B) Срез трёх сосудов и трахеи: атрезия лёгочной артерии (сужение). (C) Постнатальная эхокардиография того же ребёнка, четырёхкамерный срез: трабекулярного отдела ПЖ нет, вентрикулокоронарных сообщений нет, трикуспидальной регургитации нет. (D) Парастернальная короткая ось: атрезия лёгочной артерии (стрелка), открытый артериальный проток. AO — аорта, DAo — нисходящая аорта, LA — левое предсердие, LPA — левая лёгочная артерия, LV — левый желудочек, PA — атрезия лёгочной артерии, PDA — открытый артериальный проток, RA — правое предсердие, RPA — правая лёгочная артерия, RV — правый желудочек, SVC — верхняя полая вена, VCAC — вентрикулокоронарное сообщение.",
   "group": "Другие ВПС",
-  "cards": [],
-  "status": "approved",
+  "cards": [
+    "chd:paivs"
+  ],
+  "status": "draft",
   "source": {
    "kind": "article",
    "authors": "Liu L, Wang H, Cui C, et al.",
@@ -1905,9 +1907,7 @@ FC.IMAGES = [
    "url": "https://doi.org/10.1097/md.0000000000017492",
    "license": "CC BY",
    "licenseUrl": ""
-  },
-  "reviewedBy": "Жумагулов Н.М.",
-  "reviewedAt": "2026-11-12"
+  }
  },
  {
   "id": "pmc6824646-f5",
@@ -1916,8 +1916,10 @@ FC.IMAGES = [
   "caption": "The prenatal and postnatal echocardiography of type III pulmonary atresia with intact ventricular septum. (A) The prenatal echocardiography at 25 weeks’ gestation, four-chamber view shows the absence of right ventricular trabecular portion, intact ventricular septum. (B) Color Doppler shows venticulo-coronary artery communication (narrow). (C) The postnatal echocardiography of the same fetus, four-chamber view shows the absence of right ventricular trabecular portion, venticulo-coronary artery communication (narrow). (D) Parasternal short axis shows pulmonary atresia (arrow), patent ductus arteriosus. DAo = descending aorta, LA = left atrium, LV = left ventricle, PA = pulmonary atresia, PDA = patent ductus arteriosus, RA = right atrium, RV = right ventricle, VCAC = ventriculo-coronary artery communication.",
   "captionRu": "Пренатальная и постнатальная эхокардиография при атрезии лёгочной артерии с интактной МЖП, тип III. (A) Пренатально в 25 недель, четырёхкамерный срез: трабекулярного отдела ПЖ нет, МЖП интактна. (B) Цветовой допплер: вентрикулокоронарное сообщение (сужение). (C) Постнатальная эхокардиография того же ребёнка, четырёхкамерный срез: трабекулярного отдела ПЖ нет, вентрикулокоронарное сообщение (сужение). (D) Парастернальная короткая ось: атрезия лёгочной артерии (стрелка), открытый артериальный проток. DAo — нисходящая аорта, LA — левое предсердие, LV — левый желудочек, PA — атрезия лёгочной артерии, PDA — открытый артериальный проток, RA — правое предсердие, RV — правый желудочек, VCAC — вентрикулокоронарное сообщение.",
   "group": "Другие ВПС",
-  "cards": [],
-  "status": "approved",
+  "cards": [
+    "chd:paivs"
+  ],
+  "status": "draft",
   "source": {
    "kind": "article",
    "authors": "Liu L, Wang H, Cui C, et al.",
@@ -1929,9 +1931,7 @@ FC.IMAGES = [
    "url": "https://doi.org/10.1097/md.0000000000017492",
    "license": "CC BY",
    "licenseUrl": ""
-  },
-  "reviewedBy": "Жумагулов Н.М.",
-  "reviewedAt": "2026-11-12"
+  }
  },
  {
   "id": "pmc8087597-f1",
@@ -1940,8 +1940,10 @@ FC.IMAGES = [
   "caption": "a Four-chamber view in a fetus with isolated ccTGA (24 + 2 weeks): levocardia, the aorta descendens (Ao) is located to the left, pulmonary veins drain into the left atrium (LA), connected to the left-sided anatomic right ventricle (RV), where the moderator band (asterisk) is found and the septal leaflet of the tricuspid valve (TV) inserts lower to the interventricular septum than the anterior leaflet of the mitral valve (MV); the right atrium (RA) is connected to the right-sided anatomic left ventricle (LV), that forms the apex of the heart. b Diastolic inflow in left (LV) and right (RV) ventricle. c From the right-sided left ventricle (LV) arises the pulmonary trunk (TP), the blood flow separates into the pulmonary arteries (PA) and the ductus arteriosus",
   "captionRu": "a Четырёхкамерный срез у плода с изолированной корригированной ТМА (24+2 недели): леворасположенное сердце, нисходящая аорта (Ao) слева, лёгочные вены впадают в левое предсердие (LA), соединённое с левосторонним анатомически правым желудочком (RV) — в нём есть модераторный пучок (звёздочка), а септальная створка трикуспидального клапана (TV) прикрепляется к межжелудочковой перегородке ниже (ближе к верхушке), чем передняя створка митрального клапана (MV); правое предсердие (RA) соединено с правосторонним анатомически левым желудочком (LV), который формирует верхушку сердца. b Диастолический приток в левый (LV) и правый (RV) желудочки. c От правостороннего левого желудочка (LV) отходит ствол лёгочной артерии (TP); кровоток разделяется на лёгочные артерии (PA) и артериальный проток.",
   "group": "Другие ВПС",
-  "cards": [],
-  "status": "approved",
+  "cards": [
+    "chd:cctga"
+  ],
+  "status": "draft",
   "source": {
    "kind": "article",
    "authors": "Krummholz A, Gottschalk I, Geipel A, et al.",
@@ -1953,9 +1955,7 @@ FC.IMAGES = [
    "url": "https://doi.org/10.1007/s00404-020-05886-8",
    "license": "CC BY",
    "licenseUrl": ""
-  },
-  "reviewedBy": "Жумагулов Н.М.",
-  "reviewedAt": "2026-11-12"
+  }
  },
  {
   "id": "pmc8303209-f3",
@@ -2348,8 +2348,10 @@ FC.IMAGES = [
   "caption": "Bifurcation of the ascending aorta and a complete vascular ring of the DAA on fetal echocardiography. a Left ventricular outflow tract view: The distal ascending aorta bifurcation is confirmed as the right arch and left arch. b Three-vessel tracheal view: A bifurcation of the ascending aorta into the right aortic arch and left aortic arch to form a complete O-shaped ring encircling the trachea, together with a number 9 configuration connecting with the left-sided ductus arteriosus. Both aortic arches demonstrate antegrade blood flow (AO or AAO: ascending aorta; R: right aortic arch; L: left aortic arch; PA: pulmonary artery; DA: ductus arteriosus; T: trachea)",
   "captionRu": "Бифуркация восходящей аорты и полное сосудистое кольцо при двойной дуге аорты на фетальной эхокардиографии. a — Срез выходного тракта левого желудочка: дистальная часть восходящей аорты раздваивается на правую и левую дуги. b — Срез трёх сосудов и трахеи: восходящая аорта раздваивается на правую и левую дуги, образуя полное O-образное кольцо вокруг трахеи, вместе с конфигурацией в виде цифры 9 при соединении с левосторонним артериальным протоком. В обеих дугах — антеградный кровоток. AO или AAO — восходящая аорта; R — правая дуга аорты; L — левая дуга аорты; PA — лёгочная артерия; DA — артериальный проток; T — трахея.",
   "group": "Аномалии дуги аорты и вен",
-  "cards": [],
-  "status": "approved",
+  "cards": [
+    "chd:raa"
+  ],
+  "status": "draft",
   "source": {
    "kind": "article",
    "authors": "Guo Q, Kong Y, Zeng S, et al.",
@@ -2361,9 +2363,7 @@ FC.IMAGES = [
    "url": "https://doi.org/10.1186/s12884-020-03300-4",
    "license": "CC BY",
    "licenseUrl": ""
-  },
-  "reviewedBy": "Жумагулов Н.М.",
-  "reviewedAt": "2026-11-12"
+  }
  },
  {
   "id": "pmc7552480-f3",
@@ -2373,9 +2373,10 @@ FC.IMAGES = [
   "captionRu": "Двойная дуга аорты с атрезией дистальной части левой дуги на фетальной эхокардиографии. a — Нестандартный срез трёх сосудов и трахеи в серой шкале: эхосигнал сосуда в дистальном отделе левой дуги прерывается и замещается фиброзным тяжом (наконечник стрелки). b — Тот же нестандартный срез при цветовом допплере: перерыв цветового сигнала в дистальном отделе левой дуги (наконечник стрелки) и неполное сосудистое кольцо. L-ARCH — левая дуга аорты; DAO — нисходящая аорта; T — трахея.",
   "group": "Аномалии дуги аорты и вен",
   "cards": [
-   "view:3vt"
+   "view:3vt",
+   "chd:raa"
   ],
-  "status": "approved",
+  "status": "draft",
   "source": {
    "kind": "article",
    "authors": "Guo Q, Kong Y, Zeng S, et al.",
@@ -2387,9 +2388,7 @@ FC.IMAGES = [
    "url": "https://doi.org/10.1186/s12884-020-03300-4",
    "license": "CC BY",
    "licenseUrl": ""
-  },
-  "reviewedBy": "Жумагулов Н.М.",
-  "reviewedAt": "2026-11-12"
+  }
  },
  {
   "id": "pmc7552480-f4",
@@ -2398,8 +2397,10 @@ FC.IMAGES = [
   "caption": "Branching pattern of DAA on fetal echocardiography. a Sagittal view of the right aortic arch: The dominant right arch gives rise to the RCCA and RSA. b Sagittal view of the left aortic arch: The small left aortic arch gives rise to the LCCA and LSA. c The coronal view of the aortic arch shows the symmetric appearance of the common carotid artery and subclavian artery originating from the ipsilateral aortic arch simultaneously(R-ARCH: right aortic arch; L-ARCH: left aortic arch; RCCA: right common carotid artery; RSA: right subclavian artery; LCCA: left common carotid artery; LSA: left subclavian artery)",
   "captionRu": "Варианты ветвления при двойной дуге аорты на фетальной эхокардиографии. a — Сагиттальный срез правой дуги: доминирующая правая дуга даёт правую общую сонную (RCCA) и правую подключичную (RSA) артерии. b — Сагиттальный срез левой дуги: небольшая левая дуга даёт левую общую сонную (LCCA) и левую подключичную (LSA) артерии. c — Корональный срез дуги аорты: симметричное отхождение общей сонной и подключичной артерий от дуги своей стороны. R-ARCH — правая дуга аорты; L-ARCH — левая дуга аорты; RCCA — правая общая сонная артерия; RSA — правая подключичная артерия; LCCA — левая общая сонная артерия; LSA — левая подключичная артерия.",
   "group": "Аномалии дуги аорты и вен",
-  "cards": [],
-  "status": "approved",
+  "cards": [
+    "chd:raa"
+  ],
+  "status": "draft",
   "source": {
    "kind": "article",
    "authors": "Guo Q, Kong Y, Zeng S, et al.",
@@ -2411,9 +2412,7 @@ FC.IMAGES = [
    "url": "https://doi.org/10.1186/s12884-020-03300-4",
    "license": "CC BY",
    "licenseUrl": ""
-  },
-  "reviewedBy": "Жумагулов Н.М.",
-  "reviewedAt": "2026-11-12"
+  }
  },
  {
   "id": "pmc7552480-f5",
@@ -2422,8 +2421,10 @@ FC.IMAGES = [
   "caption": "Branching pattern variant of DAA on fetal echocardiography. a Sagittal view of the left aortic arch: One branch can be viewed from the left aortic arch (H: heart, 1: left common carotid artery). Sagittal view of the right aortic arch: Three branches can be viewed from the right aortic arch (H: heart, 1: right common carotid artery, 2: right subclavian artery, 3: left subclavian artery, L-ARCH: left aortic arch; R-ARCH: right aortic arch; DAO: descending aorta)",
   "captionRu": "Вариант ветвления при двойной дуге аорты на фетальной эхокардиографии. a — Сагиттальный срез левой дуги: от неё отходит одна ветвь (H — сердце, 1 — левая общая сонная артерия). Сагиттальный срез правой дуги: от неё отходят три ветви (H — сердце, 1 — правая общая сонная артерия, 2 — правая подключичная артерия, 3 — левая подключичная артерия). L-ARCH — левая дуга аорты; R-ARCH — правая дуга аорты; DAO — нисходящая аорта.",
   "group": "Аномалии дуги аорты и вен",
-  "cards": [],
-  "status": "approved",
+  "cards": [
+    "chd:raa"
+  ],
+  "status": "draft",
   "source": {
    "kind": "article",
    "authors": "Guo Q, Kong Y, Zeng S, et al.",
@@ -2435,9 +2436,7 @@ FC.IMAGES = [
    "url": "https://doi.org/10.1186/s12884-020-03300-4",
    "license": "CC BY",
    "licenseUrl": ""
-  },
-  "reviewedBy": "Жумагулов Н.М.",
-  "reviewedAt": "2026-11-12"
+  }
  },
  {
   "id": "pmc7552480-f6",
@@ -2446,8 +2445,10 @@ FC.IMAGES = [
   "caption": "Three-dimensional color-rendered image with spatiotemporal image correlation of DAA: The left aortic arch and the dominant right aortic arch develop a complete vascular loop, join the left ductus arteriosus, and converge into the descending aorta together. Symmetrical initial parts of the two branches can probably be observed on each arch. (R-ARCH: right aortic arch; L-ARCH: left aortic arch; RCCA: right common carotid artery; RSA: right subclavian artery; LCCA: left common carotid artery; LSA: left subclavian artery; DA: ductus arteriosus; DAO: descending aorta)",
   "captionRu": "Трёхмерная цветовая реконструкция STIC при двойной дуге аорты: левая и доминирующая правая дуги образуют полное сосудистое кольцо, соединяются с левым артериальным протоком и вместе переходят в нисходящую аорту. На каждой дуге, вероятно, видны симметричные начальные отделы двух ветвей. R-ARCH — правая дуга аорты; L-ARCH — левая дуга аорты; RCCA — правая общая сонная артерия; RSA — правая подключичная артерия; LCCA — левая общая сонная артерия; LSA — левая подключичная артерия; DA — артериальный проток; DAO — нисходящая аорта.",
   "group": "Аномалии дуги аорты и вен",
-  "cards": [],
-  "status": "approved",
+  "cards": [
+    "chd:raa"
+  ],
+  "status": "draft",
   "source": {
    "kind": "article",
    "authors": "Guo Q, Kong Y, Zeng S, et al.",
@@ -2459,9 +2460,7 @@ FC.IMAGES = [
    "url": "https://doi.org/10.1186/s12884-020-03300-4",
    "license": "CC BY",
    "licenseUrl": ""
-  },
-  "reviewedBy": "Жумагулов Н.М.",
-  "reviewedAt": "2026-11-12"
+  }
  },
  {
   "id": "commons-embryofetal-heart-rates",
@@ -2550,8 +2549,10 @@ FC.IMAGES = [
   "caption": "Ultrasonograms of two-dimensional foetal echocardiograpy. Atrial (A) and ventricular (V) contractions.",
   "captionRu": "Двумерная фетальная эхокардиография: сокращения предсердий (A) и желудочков (V).",
   "group": "Нарушения ритма",
-  "cards": [],
-  "status": "approved",
+  "cards": [
+    "chd:avb"
+  ],
+  "status": "draft",
   "source": {
    "kind": "article",
    "authors": "Di Mauro A, Caroli Casavola V, Favia Guarnieri G, et al.",
@@ -2563,9 +2564,7 @@ FC.IMAGES = [
    "url": "https://doi.org/10.1186/1471-2393-13-220",
    "license": "CC BY",
    "licenseUrl": ""
-  },
-  "reviewedBy": "Жумагулов Н.М.",
-  "reviewedAt": "2026-11-12"
+  }
  },
  {
   "id": "pmc8934222-f2",
@@ -2574,8 +2573,10 @@ FC.IMAGES = [
   "caption": "Transabdominal ultrasound of fetus prior to and after fetal intramuscular injection of digoxin. Fetal heart rate is 194 bpm after 6 days of treatment with oral digoxin (a). After the procedure, fetal heart rate is 152 bpm (b).",
   "captionRu": "Трансабдоминальное УЗИ плода до и после внутримышечного введения дигоксина плоду. ЧСС плода 194 уд/мин после 6 дней приёма дигоксина матерью внутрь (a). После процедуры ЧСС плода 152 уд/мин (b).",
   "group": "Нарушения ритма",
-  "cards": [],
-  "status": "approved",
+  "cards": [
+    "chd:svt"
+  ],
+  "status": "draft",
   "source": {
    "kind": "article",
    "authors": "Munoz JL, Lewis AL, Song J, et al.",
@@ -2587,9 +2588,7 @@ FC.IMAGES = [
    "url": "https://doi.org/10.1155/2022/5148250",
    "license": "CC BY",
    "licenseUrl": ""
-  },
-  "reviewedBy": "Жумагулов Н.М.",
-  "reviewedAt": "2026-11-12"
+  }
  },
  {
   "id": "pmc9003959-f2",
@@ -2622,8 +2621,10 @@ FC.IMAGES = [
   "caption": "(A) M-mode shows a ventricular rate of (v) 245 bpm and an atrial rate of (a) 490 bpm; (B) Doppler waveforms of the renal vein (a-rate: 245 bpm) and renal artery (v-rate: 505 bpm); (C): Atrial septal aneurysm (*): wide excursion of the foramen ovale flap; (D): Color flow mapping in the septal aneurysm shows turbulent reversed flow returning back to the right atrium (FFo: flap of foramen ovale; LA: left atrium; RA: right atrium).",
   "captionRu": "(A) М-режим: частота желудочков (v) 245 уд/мин, частота предсердий (a) 490 уд/мин. (B) Допплеровские кривые почечной вены (частота a — 245 уд/мин) и почечной артерии (частота v — 505 уд/мин). (C) Аневризма межпредсердной перегородки (*): широкая экскурсия клапана овального окна. (D) Цветовое картирование в аневризме: турбулентный обратный поток в правое предсердие. FFo — клапан овального окна; LA — левое предсердие; RA — правое предсердие.",
   "group": "Нарушения ритма",
-  "cards": [],
-  "status": "approved",
+  "cards": [
+    "chd:flutter"
+  ],
+  "status": "draft",
   "source": {
    "kind": "article",
    "authors": "Tongprasert F, Luewan S, Srisupundit K, et al.",
@@ -2635,9 +2636,7 @@ FC.IMAGES = [
    "url": "https://doi.org/10.3390/diagnostics12071722",
    "license": "CC BY",
    "licenseUrl": ""
-  },
-  "reviewedBy": "Жумагулов Н.М.",
-  "reviewedAt": "2026-11-12"
+  }
  },
  {
   "id": "pmc9319402-f2",
@@ -2646,8 +2645,11 @@ FC.IMAGES = [
   "caption": "(A) Umbilical artery waveforms show premature atrial contraction/bigeminy (a): (B) M-mode shows atrial flutter; atrial rate (a): ventricular rate (v) 2:1).",
   "captionRu": "(A) Кривые пупочной артерии: предсердные экстрасистолы по типу бигеминии (a). (B) М-режим: трепетание предсердий; соотношение частоты предсердий (a) и желудочков (v) 2:1.",
   "group": "Нарушения ритма",
-  "cards": [],
-  "status": "approved",
+  "cards": [
+    "chd:flutter",
+    "chd:ectopy"
+  ],
+  "status": "draft",
   "source": {
    "kind": "article",
    "authors": "Tongprasert F, Luewan S, Srisupundit K, et al.",
@@ -2659,9 +2661,7 @@ FC.IMAGES = [
    "url": "https://doi.org/10.3390/diagnostics12071722",
    "license": "CC BY",
    "licenseUrl": ""
-  },
-  "reviewedBy": "Жумагулов Н.М.",
-  "reviewedAt": "2026-11-12"
+  }
  },
  {
   "id": "pmc9319402-f3",
@@ -2670,8 +2670,11 @@ FC.IMAGES = [
   "caption": "(A) M-mode shows supraventricular tachycardia; atrial rate (a): ventricular rate (v) (A): ascites; LA: left atrium; RA: right atrium); (B) cardiac Doppler waveforms at left inflow and outflow shows atrial flutter; atrial rate (a): ventricular rate (v) 2:1 (440:226).",
   "captionRu": "(A) М-режим: наджелудочковая тахикардия; соотношение частоты предсердий (a) и желудочков (v); (A) — асцит; LA — левое предсердие; RA — правое предсердие. (B) Допплеровские кривые притока и выброса левых отделов: трепетание предсердий, соотношение частоты предсердий (a) и желудочков (v) 2:1 (440:226).",
   "group": "Нарушения ритма",
-  "cards": [],
-  "status": "approved",
+  "cards": [
+    "chd:svt",
+    "chd:flutter"
+  ],
+  "status": "draft",
   "source": {
    "kind": "article",
    "authors": "Tongprasert F, Luewan S, Srisupundit K, et al.",
@@ -2683,9 +2686,7 @@ FC.IMAGES = [
    "url": "https://doi.org/10.3390/diagnostics12071722",
    "license": "CC BY",
    "licenseUrl": ""
-  },
-  "reviewedBy": "Жумагулов Н.М.",
-  "reviewedAt": "2026-11-12"
+  }
  },
  {
   "id": "pmc10059978-f1",
@@ -2694,8 +2695,10 @@ FC.IMAGES = [
   "caption": "Echocardiographic four-chamber view at 25 + 1 GW showing a large rhabdomyoma covering nearly the entire right side of the cardiac structures. TM: tumor, IVS: interventricular septum; RA: right atrium; RV: right ventricle; LV: left ventricle (tumor circumference in green).",
   "captionRu": "Эхокардиография, четырёхкамерный срез в 25+1 недели: крупная рабдомиома, занимающая почти всю правую половину сердца. TM — опухоль; IVS — межжелудочковая перегородка; RA — правое предсердие; RV — правый желудочек; LV — левый желудочек (контур опухоли — зелёным).",
   "group": "Опухоли, кардиомиопатии, сужение протока",
-  "cards": [],
-  "status": "approved",
+  "cards": [
+    "chd:rhabdo"
+  ],
+  "status": "draft",
   "source": {
    "kind": "article",
    "authors": "Will JC, Siedentopf N, Schmid O, et al.",
@@ -2707,9 +2710,7 @@ FC.IMAGES = [
    "url": "https://doi.org/10.3390/pediatric15010020",
    "license": "CC BY",
    "licenseUrl": ""
-  },
-  "reviewedBy": "Жумагулов Н.М.",
-  "reviewedAt": "2026-11-12"
+  }
  },
  {
   "id": "pmc12010453-f1",
