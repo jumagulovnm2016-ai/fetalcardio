@@ -1559,6 +1559,54 @@ FC.IMAGES = [
   }
  },
  {
+  "id": "pmc8875090-f3",
+  "file": "img/pmc8875090-f3.jpg",
+  "label": "Medicina 2022, рис. 3",
+  "caption": "Abnormal 3VT in a case of tetralogy of Fallot: there is a large aorta, and the pulmonary artery cannot be identified. Ao, aorta; RSVC, right superior vena cava; Tr, trachea (images from personal collection).",
+  "captionRu": "Изменённый срез трёх сосудов и трахеи (3VT) при ТФ: широкая аорта, лёгочная артерия не определяется. Ao — аорта; RSVC — правая верхняя полая вена; Tr — трахея (снимки из личного архива авторов). По тексту статьи, в этом случае ТФ сочеталась с атрезией лёгочной артерии, поэтому вместо «V» виден только широкий сосуд — аорта.",
+  "group": "Другие ВПС",
+  "cards": [
+   "chd:tof"
+  ],
+  "status": "draft",
+  "source": {
+   "kind": "article",
+   "authors": "Gireadă R, Socolov D, Mihălceanu E, et al.",
+   "title": "The Additional Role of the 3-Vessels and Trachea View in Screening for Congenital Heart Disease.",
+   "journal": "Medicina (Kaunas)",
+   "year": 2022,
+   "figure": "Figure 3",
+   "pmcid": "PMC8875090",
+   "url": "https://doi.org/10.3390/medicina58020262",
+   "license": "CC BY",
+   "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  }
+ },
+ {
+  "id": "pmc10706830-f18",
+  "file": "img/pmc10706830-f18.jpg",
+  "label": "Diagnostics 2023, рис. 18",
+  "caption": "Fetal Intelligent Navigation Echocardiography (FINE), also known as “5D Heart”, in a case of tetralogy of Fallot. Note the small pulmonary artery in the three vessels and trachea view and the overriding of the aorta in the left ventricle outflow tract view (red arrows). A or Ao, aorta; P, pulmonary artery; LV, left ventricle; LA, left atrium; LV, left ventricle; RV, right ventricle; VSD, ventricular septal defect; DA, ductus arteriosus; SVC or S, superior vena cava; IVC, inferior vena cava; Trans. Ao, transverse aorta; Desc. Aorta, descending aorta; RVOT, right ventricle outflow tract.",
+  "captionRu": "FINE («5D Heart») при ТФ: автоматическая реконструкция девяти стандартных срезов эхокардиографии плода (ЦДК). Обратите внимание на узкую лёгочную артерию в срезе трёх сосудов и трахеи и на аорту «верхом» в срезе выходного тракта левого желудочка (красные стрелки). A или Ao — аорта; P — лёгочная артерия; LV — левый желудочек; LA — левое предсердие; RV — правый желудочек; VSD — дефект межжелудочковой перегородки; DA — артериальный проток; SVC или S — верхняя полая вена; IVC — нижняя полая вена; Trans. Ao — поперечная часть дуги аорты; Desc. Aorta — нисходящая аорта; RVOT — выходной тракт правого желудочка.",
+  "group": "Другие ВПС",
+  "cards": [
+   "chd:tof"
+  ],
+  "status": "draft",
+  "source": {
+   "kind": "article",
+   "authors": "Magioli Bravo-Valenzuela NJ, Malho AS, Nieblas CO, et al.",
+   "title": "Evolution of Fetal Cardiac Imaging over the Last 20 Years.",
+   "journal": "Diagnostics (Basel)",
+   "year": 2023,
+   "figure": "Figure 18",
+   "pmcid": "PMC10706830",
+   "url": "https://doi.org/10.3390/diagnostics13233509",
+   "license": "CC BY",
+   "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  }
+ },
+ {
   "id": "pmc10706830-f19",
   "file": "img/pmc10706830-f19.jpg",
   "label": "Diagnostics 2023, рис. 19",
