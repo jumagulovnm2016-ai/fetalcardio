@@ -1607,6 +1607,150 @@ FC.IMAGES = [
   }
  },
  {
+  "id": "pmc7909126-f1",
+  "file": "img/pmc7909126-f1.jpg",
+  "label": "Medicine 2021, рис. 1",
+  "caption": "2D image. (A) IVC and descending AO on the right side. The stomach was near the midline; (B) Intracardiac anomalies included a single atrium, single ventricle and common atrioventricular valve; (C) Double outlet right ventricle; (D) Three vessel and trachea view showing the aortic arch and the ductus arteriosus were located on the right side of the trachea and a persistent left superior vena cava; (E) The aortic arch and ductus arteriosus on the right side of the trachea, aortic arch dysplasia; (F) The left innominate artery originated as the most proximal branch of the aortic arch, followed by the RCCA and RSA, and the LIA, branched LCCA and LSA. (DAO = descending aorta, IVC = inferior vena cava, LB = left principal bronchus, LCCA = left common carotid artery, LIA = left innominate artery, LSA = left subclavian artery, LSVC = left superior vena cava, PA = pulmonary artery, RAA = right aortic arch, RB = right principal bronchus, RCCA = right common carotid artery, RDA = right ductus arteriosus, RSA = right subclavian artery, RV = right ventricle, SA = single atrium, SV = single ventricle, SVC = superior vena cava, T = trachea, TB = trachea bronchus).",
+  "captionRu": "Правый изомеризм (изомерия правого предсердия), двухмерный режим. (A) НПВ и нисходящая аорта расположены справа, желудок — около средней линии. (B) Внутрисердечные аномалии: единое предсердие, единый желудочек и общий атриовентрикулярный клапан. (C) Двойное отхождение магистральных сосудов от правого желудочка. (D) Срез трёх сосудов и трахеи (3VT): дуга аорты и артериальный проток справа от трахеи, персистирующая левая верхняя полая вена. (E) Дуга аорты и артериальный проток справа от трахеи, дисплазия дуги аорты. (F) Первой (самой проксимальной) ветвью дуги аорты отходит левая безымянная артерия, затем правая общая сонная и правая подключичная артерии; от левой безымянной артерии отходят левая общая сонная и левая подключичная артерии. DAO — нисходящая аорта; IVC — нижняя полая вена; LB — левый главный бронх; LCCA — левая общая сонная артерия; LIA — левая безымянная артерия; LSA — левая подключичная артерия; LSVC — левая верхняя полая вена; PA — лёгочная артерия; RAA — правая дуга аорты; RB — правый главный бронх; RCCA — правая общая сонная артерия; RDA — правый артериальный проток; RSA — правая подключичная артерия; RV — правый желудочек; SA — единое предсердие; SV — единый желудочек; SVC — верхняя полая вена; T — трахея; TB — трахеальный бронх.",
+  "group": "Другие ВПС",
+  "cards": [
+   "chd:heterotaxy"
+  ],
+  "status": "draft",
+  "source": {
+   "kind": "article",
+   "authors": "Yang L, Zhou L, Chen L.",
+   "title": "Right atrial isomerism diagnosed by STIC-HD live flow and autopsy: A case report.",
+   "journal": "Medicine (Baltimore)",
+   "year": 2021,
+   "pmcid": "PMC7909126",
+   "url": "https://doi.org/10.1097/MD.0000000000024912",
+   "license": "CC BY",
+   "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "figure": "Figure 1"
+  }
+ },
+ {
+  "id": "pmc7909126-f2",
+  "file": "img/pmc7909126-f2.jpg",
+  "label": "Medicine 2021, рис. 2",
+  "caption": "STIC-HD live flow (A) The PV drained into the CPVC, and the CPVC connected to the superior vena cava, indicating supra-cardiac TAPVC; (B) IVC and descending AO on the right side; the ductus venosus ran from the umbilical vein to the IVC, the hepatic vein drained into the IVC. (CPV = common pulmonary vein, DAO = descending aorta, DV = ductus venosus, HV = hepatic vein, IVC = inferior vena cava, MRA = morphological right atrium, PV = pulmonary vein).",
+  "captionRu": "Тот же плод с правым изомеризмом, STIC-HDlive flow. (A) Лёгочные вены впадают в общий коллектор лёгочных вен (CPVC), который соединяется с верхней полой веной, — супракардиальный тотальный аномальный дренаж лёгочных вен. (B) НПВ и нисходящая аорта справа; венозный проток идёт от пупочной вены к НПВ, печёночная вена впадает в НПВ. CPV — общая лёгочная вена; DAO — нисходящая аорта; DV — венозный проток; HV — печёночная вена; IVC — нижняя полая вена; MRA — морфологически правое предсердие; PV — лёгочная вена.",
+  "group": "Другие ВПС",
+  "cards": [
+   "chd:heterotaxy"
+  ],
+  "status": "draft",
+  "source": {
+   "kind": "article",
+   "authors": "Yang L, Zhou L, Chen L.",
+   "title": "Right atrial isomerism diagnosed by STIC-HD live flow and autopsy: A case report.",
+   "journal": "Medicine (Baltimore)",
+   "year": 2021,
+   "pmcid": "PMC7909126",
+   "url": "https://doi.org/10.1097/MD.0000000000024912",
+   "license": "CC BY",
+   "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "figure": "Figure 2"
+  }
+ },
+ {
+  "id": "pmc13376255-f2",
+  "file": "img/pmc13376255-f2.jpg",
+  "label": "Front Med 2026, рис. 2",
+  "caption": "CoA prenatal ultrasound and postnatal imaging. (A) The pulmonary artery is larger than the aorta, and the superior vena cava are double. (B) The aortic arch is tortuous, rigid, and narrow. (C) Preoperative ultrasound showed narrowing of the descending aorta. (D) Preoperative CTA showed narrowing of the descending aorta. (E) Postoperative ultrasound showed residual obstruction in the descending aorta. (F) Postoperative follow-up CT three-dimensional reconstruction of residual obstruction in the descending aorta.",
+  "captionRu": "Коарктация аорты: пренатальное УЗИ и постнатальная визуализация. (A) Лёгочная артерия шире аорты, верхних полых вен две. (B) Дуга аорты извитая, ригидная и узкая. (C) Предоперационное УЗИ: сужение нисходящей аорты. (D) Предоперационная КТ-ангиография: сужение нисходящей аорты. (E) Послеоперационное УЗИ: остаточная обструкция нисходящей аорты. (F) Контрольная КТ после операции, трёхмерная реконструкция: остаточная обструкция нисходящей аорты. Пренатальные снимки — панели A и B, панели C–F получены после рождения. [Примечание к черновику: значок лупы сайта PMC в правом верхнем углу снимка (панель C) закрашен, изображение снимка не менялось.]",
+  "group": "Другие ВПС",
+  "cards": [
+   "chd:coa"
+  ],
+  "status": "draft",
+  "source": {
+   "kind": "article",
+   "authors": "Li H, Chen J, Ling W, et al.",
+   "title": "Utility of prenatal ultrasound in diagnosis and prognosis of aortic arch obstruction: a 10-year single-center retrospective study.",
+   "journal": "Front Med (Lausanne)",
+   "year": 2026,
+   "pmcid": "PMC13376255",
+   "url": "https://doi.org/10.3389/fmed.2026.1736882",
+   "license": "CC BY",
+   "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "figure": "Figure 2"
+  }
+ },
+ {
+  "id": "pmc13376255-f3",
+  "file": "img/pmc13376255-f3.jpg",
+  "label": "Front Med 2026, рис. 3",
+  "caption": "IAA Type A Prenatal Ultrasound and Postnatal Imaging. (A) The left and right heart proportions are basically symmetrical. (B) The pulmonary artery is significantly larger than the aorta, and the internal diameter of the aorta is slightly smaller than that of the superior vena cava. (C) The aortic arch gives off the left subclavian artery and then breaks continuity with the descending aorta. (D) Postpartum echocardiogram, arrow indicates interruption location. (E) Postpartum CTA imaging, with arrows indicating the location of the interruption. (F) Postpartum CTA three-dimensional reconstruction.",
+  "captionRu": "Перерыв дуги аорты, тип A: пренатальное УЗИ и постнатальная визуализация. (A) Правые и левые отделы сердца практически симметричны. (B) Лёгочная артерия значительно шире аорты, внутренний диаметр аорты немного меньше диаметра верхней полой вены. (C) Дуга аорты отдаёт левую подключичную артерию, после чего теряет непрерывность с нисходящей аортой. (D) Эхокардиография после рождения, стрелка — место перерыва. (E) КТ-ангиография после рождения, стрелки — место перерыва. (F) Трёхмерная реконструкция КТ-ангиографии после рождения. Пренатальные снимки — панели A–C. [Примечание к черновику: значок лупы сайта PMC в правом верхнем углу снимка (панель C) закрашен, изображение снимка не менялось.]",
+  "group": "Другие ВПС",
+  "cards": [
+   "chd:iaa"
+  ],
+  "status": "draft",
+  "source": {
+   "kind": "article",
+   "authors": "Li H, Chen J, Ling W, et al.",
+   "title": "Utility of prenatal ultrasound in diagnosis and prognosis of aortic arch obstruction: a 10-year single-center retrospective study.",
+   "journal": "Front Med (Lausanne)",
+   "year": 2026,
+   "pmcid": "PMC13376255",
+   "url": "https://doi.org/10.3389/fmed.2026.1736882",
+   "license": "CC BY",
+   "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "figure": "Figure 3"
+  }
+ },
+ {
+  "id": "pmc13376255-f4",
+  "file": "img/pmc13376255-f4.jpg",
+  "label": "Front Med 2026, рис. 4 (A–C)",
+  "caption": "IAA Type B prenatal ultrasound and postpartum local pathological anatomy. (A) The pulmonary artery is significantly enlarged, and the diameter of the aorta is smaller than that of the pulmonary artery. (B) The ascending aorta is discontinuous with the descending aorta after it has given rise to two branches. (C) The left subclavian artery is connected to the descending aorta. (D–F) Following induced abortion, local pathological findings revealed malformation of the ascending aorta. After the ascending aorta gives rise to the right common carotid artery and the left common carotid artery, it loses continuity with the descending aorta. The right subclavian artery connects to the pulmonary artery, and double superior vena cavae are visible.",
+  "captionRu": "Перерыв дуги аорты, тип B: пренатальное УЗИ. (A) Лёгочная артерия значительно расширена, диаметр аорты меньше диаметра лёгочной артерии. (B) Восходящая аорта после отхождения двух ветвей теряет непрерывность с нисходящей аортой. (C) Левая подключичная артерия соединяется с нисходящей аортой. (D–F, в приложении не показаны) После прерывания беременности при патологоанатомическом исследовании выявлен порок развития восходящей аорты: после отхождения правой и левой общих сонных артерий она теряет непрерывность с нисходящей аортой; правая подключичная артерия соединяется с лёгочной артерией, видны две верхние полые вены. [Примечание к черновику: в приложение взят только верхний ряд рисунка (A–C, УЗИ); фотографии вскрытия D–F отрезаны. Значок лупы сайта PMC в правом верхнем углу (панель C) закрашен, изображение снимка не менялось.]",
+  "group": "Другие ВПС",
+  "cards": [
+   "chd:iaa"
+  ],
+  "status": "draft",
+  "source": {
+   "kind": "article",
+   "authors": "Li H, Chen J, Ling W, et al.",
+   "title": "Utility of prenatal ultrasound in diagnosis and prognosis of aortic arch obstruction: a 10-year single-center retrospective study.",
+   "journal": "Front Med (Lausanne)",
+   "year": 2026,
+   "pmcid": "PMC13376255",
+   "url": "https://doi.org/10.3389/fmed.2026.1736882",
+   "license": "CC BY",
+   "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "figure": "Figure 4"
+  }
+ },
+ {
+  "id": "pmc13376255-f5",
+  "file": "img/pmc13376255-f5.jpg",
+  "label": "Front Med 2026, рис. 5",
+  "caption": "IAA Type C Prenatal Ultrasound. (A) The left and right heart proportions are basically symmetrical. (B,C) The pulmonary artery is significantly larger than the aorta, and the internal diameter of the aorta is slightly smaller than that of the superior vena cava. (D,E) The aortic arch continues only as the innominate artery. (F) The left common carotid artery and left subclavian artery connect to the descending aorta via the arterial duct.",
+  "captionRu": "Перерыв дуги аорты, тип C: пренатальное УЗИ. (A) Правые и левые отделы сердца практически симметричны. (B, C) Лёгочная артерия значительно шире аорты, внутренний диаметр аорты немного меньше диаметра верхней полой вены. (D, E) Дуга аорты продолжается только безымянной артерией. (F) Левая общая сонная и левая подключичная артерии соединяются с нисходящей аортой через артериальный проток. [Примечание к черновику: значок лупы сайта PMC в правом верхнем углу снимка (панель C) закрашен, изображение снимка не менялось.]",
+  "group": "Другие ВПС",
+  "cards": [
+   "chd:iaa"
+  ],
+  "status": "draft",
+  "source": {
+   "kind": "article",
+   "authors": "Li H, Chen J, Ling W, et al.",
+   "title": "Utility of prenatal ultrasound in diagnosis and prognosis of aortic arch obstruction: a 10-year single-center retrospective study.",
+   "journal": "Front Med (Lausanne)",
+   "year": 2026,
+   "pmcid": "PMC13376255",
+   "url": "https://doi.org/10.3389/fmed.2026.1736882",
+   "license": "CC BY",
+   "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "figure": "Figure 5"
+  }
+ },
+ {
   "id": "pmc10706830-f19",
   "file": "img/pmc10706830-f19.jpg",
   "label": "Diagnostics 2023, рис. 19",
