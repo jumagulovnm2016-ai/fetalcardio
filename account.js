@@ -69,6 +69,25 @@ if (!globalThis.supabase || !globalThis.supabase.createClient) {
 }
 const sb = api.client;
 
+/* ---------- напоминания (supabase/push.sql): адрес доставки этого устройства ---------- */
+// приложение открыто нажатием на уведомление: ./?push=<номер>#/quiz
+const PUSH_ID = (new URLSearchParams(location.search).get("push") || "").match(/^\d{1,15}$/);
+if (PUSH_ID) { try { history.replaceState(null, "", location.pathname + location.hash); } catch (e) {} }
+async function pushSub() { try { const r = await navigator.serviceWorker.getRegistration(); return r ? await r.pushManager.getSubscription() : null; } catch (e) { return null; } }
+async function pushOff(tell) {
+  const s = await pushSub(); if (!s) return;
+  if (tell) { try { await sb.rpc("push_unsubscribe", { p_endpoint: s.endpoint }); } catch (e) {} }
+  try { await s.unsubscribe(); } catch (e) {}
+}
+// отметка «был в приложении» — не чаще раза в 5 минут
+function pushVisit() {
+  if (!api.profile || !navigator.onLine) return;
+  if (PUSH_ID) sb.rpc("push_opened", { p_id: +PUSH_ID[0] }).then(() => {}, () => {});
+  if (api.profile.role !== "student" || (!PUSH_ID && Date.now() - LS.get("fc-visit", 0) < 5 * 60 * 1000)) return;
+  LS.set("fc-visit", Date.now());
+  sb.rpc("push_visit").then(() => {}, () => {});
+}
+
 function clearLocal() { LS.del(K.profile); }
 
 async function loadProfile() {
@@ -80,6 +99,7 @@ async function loadProfile() {
       const { error: ue } = await sb.auth.getUser();
       if (ue && (ue.status === 400 || ue.status === 401 || ue.status === 403 || /session|not found|missing|JWT/i.test(ue.message || ""))) {
         try { await sb.auth.signOut({ scope: "local" }); } catch (x) {}
+        pushOff(false);
         LS.set(K.kicked, Date.now()); clearLocal(); api.profile = null; return null;
       }
     } catch (e) { /* нет связи — проверим в следующий раз */ }
@@ -106,7 +126,9 @@ async function afterLogin() {
   LS.del(K.kicked);
   await loadProfile();
   // один аккаунт курсанта — одно устройство: прежние сеансы завершаются
-  if (api.profile && api.profile.role !== "teacher") { try { await sb.rpc("keep_only_this_session"); } catch (e) {} }
+  if (api.profile && api.profile.role !== "teacher") { try { await sb.rpc("keep_only_this_session"); } catch (e) {}
+    pushSub().then(s => sb.rpc("push_only_this", { p_endpoint: s ? s.endpoint : null })).then(() => {}, () => {}); }
+  pushVisit();
   emit();
 }
 
@@ -148,6 +170,8 @@ api.signUp = async (fullName, email, password) => {
 };
 
 api.signOut = async () => {
+  await pushOff(true);                    // на общем телефоне чужие напоминания не нужны
+  LS.del("fc-visit");
   try { await sb.auth.signOut(); } catch (e) {}
   clearLocal(); api.profile = null; emit();
 };
@@ -176,6 +200,9 @@ api.saveProgress = async row => {
 
 if (sb) {
   api.ready = loadProfile().catch(() => null);
+  api.ready.then(pushVisit);
+  // установленное приложение часто не закрывают, а сворачивают — считать и возврат к нему
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") pushVisit(); });
   sb.auth.onAuthStateChange(ev => {
     if (ev === "SIGNED_OUT") { api.profile = null; emit(); }
     if (ev === "PASSWORD_RECOVERY" && !api.recovery) { api.recovery = true; setTimeout(emit, 0); }

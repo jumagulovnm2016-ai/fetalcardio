@@ -92,6 +92,8 @@
     <p id="p-teacher" hidden>Вы — преподаватель. <a href="teacher.html"><b>Кабинет преподавателя →</b></a></p>
     <div class="row"><button class="btn ghost" id="out-btn" type="button">Выйти</button></div>
   </section>
+
+  <section class="card" id="push" data-view="settings" hidden></section>
 </main>
 
 <script src="vendor/supabase-js-2.119.0.umd.js"></script>
@@ -166,5 +168,6 @@ A.onChange(p => { if (!goNext(p)) render(p); });
 A.ready.then(p => { if (!goNext(p)) render(p); });
 })();
 </script>
+<script src="push.js"></script>
 </body>
 </html>

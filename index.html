@@ -49,6 +49,7 @@
   <a href="#/quiz" data-nav="quiz"><svg viewBox="0 0 24 24"><rect x="4" y="3.5" width="16" height="17" rx="3"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg><span>Тест</span></a>
 </nav>
 
+<section class="card" id="push" data-view="card" hidden style="max-width:828px;margin:18px auto 0;width:calc(100% - 32px)"></section>
 <main id="app" tabindex="-1"></main>
 
 <script src="data/meta.js"></script>
@@ -70,6 +71,7 @@
 <script src="sweep.js"></script>
 <script src="tools.js"></script>
 <script src="app.js"></script>
+<script src="push.js"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
