@@ -86,7 +86,10 @@ svg{flex-shrink:0}
   color:var(--text);font-weight:600;font-size:14px;line-height:1.1;white-space:nowrap;text-decoration:none;transition:transform .15s, background .2s}
 .acct-btn:hover{background:var(--accent-soft)}
 .acct-btn:active{transform:scale(.96)}
-@media (max-width:560px){.acct-btn{white-space:normal;text-align:center;font-size:12px;padding:0 8px;max-width:76px}}
+.acct-btn svg{display:none;width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* на телефоне место в шапке отдано поиску: кабинет — значком, установка — на странице кабинета */
+@media (max-width:560px){.acct-btn{width:42px;padding:0;justify-content:center}.acct-btn svg{display:block}.acct-btn span{display:none}
+  body:not(.page) .topbar .install-btn{display:none}}
 
 /* ---------- Навигация ---------- */
 .nav{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:30;display:flex;justify-content:space-around;
@@ -128,6 +131,7 @@ a.card:active{transform:scale(.99)}
 .tile{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;font-family:var(--head);font-weight:800;font-size:.78rem;
   background:var(--accent-soft);color:var(--accent-ink);flex-shrink:0;letter-spacing:-.02em}
 .tile.red{background:color-mix(in srgb, var(--accent-2) 14%, transparent);color:var(--accent-2)}
+.tile .ab{font-style:normal;line-height:1.1;text-align:center;letter-spacing:-.03em}
 .tile svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 
 /* ---------- Главная ---------- */
@@ -204,7 +208,7 @@ table.vt td:first-child{width:90px;font:700 .82rem var(--head);color:var(--accen
 .btn.ghost{background:var(--surface);color:var(--text);border:1px solid var(--line);box-shadow:none}
 .btn.done{background:var(--ok-soft);color:var(--ok);box-shadow:none}
 
-.toc{display:flex;gap:6px;overflow-x:auto;margin:10px -16px 4px;padding:2px 16px 6px;scrollbar-width:none;position:sticky;top:66px;z-index:5}
+.toc{display:flex;gap:6px;overflow-x:auto;margin:10px -16px 4px;padding:8px 16px;scrollbar-width:none;position:sticky;top:60px;z-index:5;background:var(--bg)}
 .toc::-webkit-scrollbar{display:none}
 .toc a{white-space:nowrap;font-size:.82rem;font-weight:500;padding:6px 12px;border-radius:999px;background:var(--glass);color:var(--text);
   border:1px solid var(--line);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
@@ -272,8 +276,14 @@ mark{background:color-mix(in srgb, var(--warn) 28%, transparent);color:inherit;p
 /* ---------- эхограммы ---------- */
 .imgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:10px 0 6px}
 .imgs-i{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-sm);overflow:hidden;color:var(--text);text-decoration:none;box-shadow:var(--shadow)}
-.imgs-i img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#000}
-.imgs-i span{font-size:.74rem;line-height:1.3;padding:6px 8px;color:var(--muted)}
+.imgs-i img{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;background:#000}
+.imgs-i span{font-size:.84rem;font-weight:500;line-height:1.3;padding:8px 10px;color:var(--text)}
+.imgs-i em{display:inline-block;margin-left:6px;font-style:normal;font-size:.74rem;font-weight:600;color:var(--warn)}
+.more summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--accent-ink)}
+.more summary::after,.pview summary::after{content:"";width:8px;height:8px;margin:-4px 0 0 9px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}.more[open] summary::after,.pview [open] summary::after{transform:rotate(225deg);margin-top:4px}
+.imgf{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:10px;margin:14px 0}
+.imgf label{font-size:.875rem;font-weight:600;color:var(--muted)}
+.imgf select{display:block;width:100%;min-height:46px;margin-top:4px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--text);font:500 16px var(--body)}
 .imgs-i:hover{border-color:var(--accent)}
 figure.imgfig{margin:12px 0;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:10px;box-shadow:var(--shadow)}
 figure.imgfig img{display:block;max-width:100%;max-height:70vh;height:auto;margin:0 auto;background:#000;border-radius:6px}
@@ -383,7 +393,9 @@ figure.quiz-img img{max-width:100%;max-height:52vh;border-radius:10px;object-fit
 label.tl{display:grid;gap:4px;font-size:.85rem;color:var(--muted);min-width:0}
 label.tl input,label.tl select{width:100%;min-width:0;box-sizing:border-box;font:500 1rem var(--body);padding:9px 11px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--text)}
 .tout{margin:8px 0}
-.pview .chips{margin:8px 0}
+.pview .chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:10px 0;padding:0;overflow:visible}
+.pview .chip{min-height:46px;padding:4px;border-radius:12px;font-size:.9rem}
+.pview summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
 .pnote{width:100%;box-sizing:border-box;font:500 .95rem var(--body);padding:9px 11px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--text);margin-top:8px}
 textarea.pout{width:100%;font:500 .92rem/1.5 var(--body);padding:12px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--text);box-sizing:border-box}
 /* кинопетли */

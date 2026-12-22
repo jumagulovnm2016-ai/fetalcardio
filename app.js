@@ -86,14 +86,26 @@
     : s.kind === "article"
     ? `${esc(s.authors)} ${esc(s.title)}${/[.?!]$/.test(s.title) ? "" : "."} <i>${esc(s.journal)}</i> ${s.year}, ${esc(s.figure)}. Лицензия ${esc(s.license)}.`
     : `${esc(s.authors)}. ${esc(s.title)}. Wikimedia Commons. ${s.licenseUrl ? `Лицензия <a href="${esc(s.licenseUrl)}" target="_blank" rel="noopener">${esc(s.license)}</a>` : esc(s.license === "Public domain" ? "Общественное достояние" : s.license)}.`;
+  const imTitle = im => im.title || im.label;
   const thumbs = list => `<div class="imgs">${list.map(im => `<a class="imgs-i" href="#/img/${im.id}">
-      <img src="${esc(im.file)}" alt="${esc(im.label)}" loading="lazy" decoding="async"><span>${esc(im.label)}</span></a>`).join("")}</div>`;
+      <img src="${esc(im.file)}" alt="${esc(imTitle(im))}" loading="lazy" decoding="async"><span>${esc(imTitle(im))}${im.status === "approved" ? "" : '<em>черновик</em>'}</span></a>`).join("")}</div>`;
+  /* первые n снимков сразу, остальные — под раскрывающейся строкой */
+  const thumbsMore = (list, n) => list.length <= n + 1 ? thumbs(list)
+    : `${thumbs(list.slice(0, n))}<details class="more"><summary>Ещё ${list.length - n}</summary>${thumbs(list.slice(n))}</details>`;
+  /* Состояние проверки по снимкам, а не «всё или ничего» */
+  const imgStatus = list => {
+    const d = list.filter(im => im.status !== "approved").length, t = list.some(im => im.titleStatus === "draft");
+    return `${d === 0 ? "Привязка снимков и перевод подписей проверены автором." : d === list.length ? "Привязка снимков и перевод подписей ещё не проверены автором."
+      : `Проверено автором: ${list.length - d} из ${list.length}; непроверенные отмечены «черновик».`}${t ? " Краткие названия под снимками ждут проверки автора." : ""}`;
+  };
   const imgBlock = card => {
-    const list = IMAGES.filter(im => im.cards.includes(card));
+    // сначала проверенные снимки и те, где в названии указан срез
+    const rank = im => (im.status === "approved" ? 2 : 0) + (/4CV|LVOT|RVOT|3VV|3VT/.test(imTitle(im)) ? 1 : 0);
+    const list = IMAGES.filter(im => im.cards.includes(card)).sort((a, b) => rank(b) - rank(a));
     if (!list.length) return "";
     return `<h2 id="s-img">Эхограммы из открытых источников</h2>
-      <p class="small muted">${list.every(im => im.status === "approved") ? statusBadge("approved") + " Привязка снимков и перевод подписей проверены автором." : statusBadge("draft") + " Привязка снимков к карточке и перевод подписей авторов не проверены экспертом."} Нажмите на снимок — откроется подпись, источник и лицензия.</p>
-      ${thumbs(list)}`;
+      <p class="small muted">${imgStatus(list)} Нажмите на снимок, чтобы открыть подпись, источник и лицензию.</p>
+      ${thumbsMore(list, 4)}`;
   };
 
   /* ---------- кинопетли автора (data/videos.js) ---------- */
@@ -109,6 +121,12 @@
 
   const doneMark = key => isDone(key) ? '<span class="done-mark">✓</span>' : I.chev;
 
+  /* Сокращение в значке целиком: длинные слова — мельче, несколько слов — в столбик */
+  const abbrTile = a => {
+    const w = String(a).split(/[ \/-]+/), n = Math.max(...w.map(x => x.length));
+    if (n > 7) return `<i class="ab" style="font-size:.66rem">${esc(String(a).slice(0, 5))}.</i>`;
+    return `<i class="ab" style="font-size:${n <= 3 ? .78 : n === 4 ? .7 : n === 5 ? .62 : n === 6 ? .54 : .48}rem">${w.map(esc).join("<br>")}</i>`;
+  };
   const item = (href, tile, title, sub, key, tileCls = "") => `<a class="card list-item" href="${href}">
     <span class="tile ${tileCls}">${tile}</span>
     <span class="li-body"><b>${esc(title)}</b><br><span class="small muted">${sub}</span></span>${doneMark(key)}</a>`;
@@ -231,26 +249,33 @@
   }
 
   /* ---------- библиотека эхограмм ---------- */
+  let imgF = { v: "", c: "" };                              // фильтр библиотеки: срез и порок
+  const inView = (im, v) => im.cards.includes("view:" + v.id) || imTitle(im).split(/[ ,:]+/).includes(v.abbr);
   function imagesList() {
+    const v = byId(VIEWS, imgF.v), on = !!(imgF.v || imgF.c);
+    const list = IMAGES.filter(im => (!v || inView(im, v)) && (!imgF.c || (imgF.c === "norm" ? /^Норма/.test(imTitle(im)) : im.cards.includes("chd:" + imgF.c))));
+    const opt = (val, t, cur) => `<option value="${val}"${val === cur ? " selected" : ""}>${esc(t)}</option>`;
     return `<h1>Библиотека эхограмм</h1>
-      <p class="subtitle">${IMAGES.length} изображений из статей открытого доступа (CC BY) и Wikimedia Commons. Подписи переведены на русский, оригинал автора — под переводом. У каждого снимка указаны источник и лицензия.</p>
-      ${IMAGES.every(im => im.status === "approved")
-        ? `<div class="note info">${statusBadge("approved")} Привязка снимков к карточкам и переводы подписей проверены автором. Снимки не подтверждают текст карточек: источники утверждений — в разделах «Источники».</div>`
-        : `<div class="note">${statusBadge("draft")} <b>Черновик.</b> Распределение по разделам и привязка к карточкам не проверены экспертом. Снимки не подтверждают текст карточек: источники утверждений — в разделах «Источники».</div>`}
-      <nav class="toc">${IMAGE_GROUPS.map((g, i) => IMAGES.some(im => im.group === g) ? `<a href="javascript:void(0)" data-jump="g${i}">${esc(g)}</a>` : "").join("")}</nav>
-      ${IMAGE_GROUPS.map((g, i) => { const list = IMAGES.filter(im => im.group === g); return list.length ? `<h2 id="s-g${i}">${esc(g)} <span class="small muted">· ${list.length}</span></h2>${thumbs(list)}` : ""; }).join("")}
+      <p class="subtitle">${IMAGES.length} изображений из статей открытого доступа (CC BY) и Wikimedia Commons, с источником и лицензией. ${imgStatus(IMAGES)} Снимки не подтверждают текст карточек: источники утверждений — в разделах «Источники».</p>
+      <div class="imgf">
+        <label>Порок<select data-imgf="c">${opt("", "Все", imgF.c)}${opt("norm", "Норма", imgF.c)}${CHD.filter(c => IMAGES.some(im => im.cards.includes("chd:" + c.id))).map(c => opt(c.id, c.name, imgF.c)).join("")}</select></label>
+        <label>Срез<select data-imgf="v">${opt("", "Все", imgF.v)}${VIEWS.filter(x => IMAGES.some(im => inView(im, x))).map(x => opt(x.id, x.abbr, imgF.v)).join("")}</select></label>
+      </div>
+      ${on ? `<p class="row between" role="status"><span>Найдено: <b>${list.length}</b></span><button class="btn ghost" type="button" data-imgreset="1">Сбросить</button></p>
+        ${list.length ? thumbs(list) : '<p class="muted">Таких снимков пока нет. Измените порок или срез.</p>'}`
+      : IMAGE_GROUPS.map((g, i) => { const l = IMAGES.filter(im => im.group === g); return l.length ? `<h2 id="s-g${i}">${esc(g)} <span class="small muted">· ${l.length}</span></h2>${thumbsMore(l, 4)}` : ""; }).join("")}
       ${foot()}`;
   }
-
   function imagePage(id) {
     const im = byId(IMAGES, id); if (!im) return notFound();
     const list = IMAGES.filter(x => x.group === im.group), i = list.indexOf(im), prev = list[i - 1], next = list[i + 1];
     const links = im.cards.map(c => { const [k, cid] = c.split(":"); const x = byId(k === "chd" ? CHD : VIEWS, cid);
       return x ? `<a class="badge view" href="#/${k}/${cid}">${esc(k === "chd" ? x.abbr : "Срез " + x.abbr)}</a>` : ""; }).join(" ");
     return `<div class="crumb"><a href="#/images">Эхограммы</a> / ${esc(im.group)}</div>
-      <h1>${esc(im.label)}</h1>
-      <div>${statusBadge(im.status)}</div>
-      <figure class="imgfig"><a href="${esc(im.file)}" target="_blank" rel="noopener"><img src="${esc(im.file)}" alt="${esc(im.label)}"></a>
+      <h1>${esc(imTitle(im))}</h1>
+      ${im.title ? `<p class="subtitle">${esc(im.label)}</p>` : ""}
+      <div>${statusBadge(im.status)}${im.titleStatus === "draft" ? '<span class="badge draft">краткое название — черновик</span>' : ""}</div>
+      <figure class="imgfig"><a href="${esc(im.file)}" target="_blank" rel="noopener"><img src="${esc(im.file)}" alt="${esc(imTitle(im))}"></a>
         <figcaption>${im.captionRu ? `<p class="cap-ru">${esc(im.captionRu)}</p>` : ""}
           ${im.caption ? `<details class="cap-en"${im.captionRu ? "" : " open"}><summary>Оригинальная подпись автора</summary><p lang="${im.source.kind === "commons" && /semanas/.test(im.id) ? "es" : "en"}">${esc(im.caption)}</p></details>` : ""}
           ${im.group === IMAGE_GROUPS[IMAGE_GROUPS.length - 1] ? '<p class="small muted">Автор не указал, какой срез на снимке. Требует экспертной разметки.</p>' : ""}
@@ -260,8 +285,8 @@
       ${im.source.license.startsWith("CC BY-SA") ? '<p class="small muted">CC BY-SA: изменённую версию (стрелки, подписи, кадрирование) распространяйте под той же лицензией.</p>' : ""}
       ${links ? `<h2>Привязан к карточкам</h2><p>${links}</p>` : ""}
       <div class="pager">
-        ${prev ? `<a class="card" href="#/img/${prev.id}"><small>← Назад</small><b>${esc(prev.label)}</b></a>` : ""}
-        ${next ? `<a class="card next" href="#/img/${next.id}"><small>Далее →</small><b>${esc(next.label)}</b></a>` : ""}</div>${foot()}`;
+        ${prev ? `<a class="card" href="#/img/${prev.id}"><small>← Назад</small><b>${esc(imTitle(prev))}</b></a>` : ""}
+        ${next ? `<a class="card next" href="#/img/${next.id}"><small>Далее →</small><b>${esc(imTitle(next))}</b></a>` : ""}</div>${foot()}`;
   }
 
   /* ---------- анатомический атлас ---------- */
@@ -271,7 +296,7 @@
       ${[["Норма", ATLAS.filter(t => !t.chd && !t.lesion).sort((x, y) => VIEWS.findIndex(v => v.id === x.view) - VIEWS.findIndex(v => v.id === y.view))], ["Пороки", ATLAS.filter(t => t.chd || t.lesion)]].map(([h, list]) => list.length ? `<h2>${h}</h2>${list.map(atlasItem).join("")}` : "").join("")}${foot()}`;
   }
   function atlasItem(t) {
-    return item(`#/atlas/${t.id}`, esc(t.abbr.slice(0, 5)), t.title, `${t.structures.length} структур · ${t.status === "approved" ? "проверено" : "черновик"}`, "t_" + t.id, t.chd || t.lesion ? "red" : "");
+    return item(`#/atlas/${t.id}`, abbrTile(t.abbr), t.title, `${t.structures.length} структур · ${t.status === "approved" ? "проверено" : "черновик"}`, "t_" + t.id, t.chd || t.lesion ? "red" : "");
   }
 
   /* Эхограммы под схемой атласа: снимки из data/images.js, выбранные для этой схемы (поле images). */
@@ -455,7 +480,7 @@
     return `<h1>${chdFilter === "rhythm" ? "Нарушения ритма" : "Атлас пороков"}</h1>
       <div class="chips">${[["all", "Все"], ...Object.entries(CATS)].map(([k, t]) =>
         `<button class="chip ${chdFilter === k ? "on" : ""}" data-filter="${k}">${esc(t)}</button>`).join("")}</div>
-      ${list.map(c => item(`#/chd/${c.id}`, esc(c.abbr.slice(0, 5)), c.name,
+      ${list.map(c => item(`#/chd/${c.id}`, abbrTile(c.abbr), c.name,
         `${esc(c.en)}<br><span class="badge" style="margin-top:6px">${esc(c.level)}</span>${c.normal4cv ? '<span class="badge view">4CV часто норма</span>' : ""}`,
         "c_" + c.id, "red")).join("")}
       ${list.length ? "" : '<p class="muted">Нет пороков в этой группе.</p>'}${foot()}`;
@@ -464,9 +489,8 @@
   function chdPage(id) {
     const c = byId(CHD, id); if (!c) return notFound();
     const algos = ALGOS.filter(a => a.ddx.some(d => d.id === id));
-    const sec = [["def", "Суть"], ["keys", "Критерии"], ["views", "Срезы"], ["ddx", "Дифдиагноз"], ["assoc", "Сочетания"], ["pit", "Ловушки"], ["prog", "Прогноз"],
-      ...(ATLAS.some(t => t.chd === id) ? [["atlas", "Схемы"]] : []),
-      ...(IMAGES.some(im => im.cards.includes("chd:" + id)) ? [["img", "Эхограммы"]] : []), ["refs", "Источники"]];
+    const sec = [["def", "Суть"], ...(IMAGES.some(im => im.cards.includes("chd:" + id)) ? [["img", "Эхограммы"]] : []), ["keys", "Критерии"], ["views", "Срезы"], ["ddx", "Дифдиагноз"], ["assoc", "Сочетания"], ["pit", "Ловушки"], ["prog", "Прогноз"],
+      ...(ATLAS.some(t => t.chd === id) ? [["atlas", "Схемы"]] : []), ["refs", "Источники"]];
     const schemes = ATLAS.filter(t => t.chd === id);
     return `<div class="crumb"><a href="#/chd">Пороки</a> / ${esc(CATS[c.cat])}</div>
       <h1>${esc(c.name)}</h1>
@@ -476,6 +500,7 @@
       ${c.normal4cv ? `<div class="note"><b>Четырёхкамерный срез часто нормальный.</b> Порок выявляется в выходных трактах и 3VV/3VT.</div>` : ""}
       ${H3S.filter(h => h.chd === id).map(h => item(`#/heart3d/${h.id}`, "3D", "3D-модель порока", `Объёмная модель из МРТ-атласа, плоскости 4CV и 3VT · ${h.status === "approved" ? "проверено" : "черновик"}`, "h3m_" + h.id, "red")).join("")}
       <h2 id="s-def">Суть</h2><p>${esc(c.def)}</p><p class="small muted">${esc(c.freq)}</p>
+      ${imgBlock("chd:" + id)}
       <h2 id="s-keys">Ключевые критерии</h2><ul class="check">${c.keys.map(k => `<li>${esc(k)}</li>`).join("")}</ul>
       <h2 id="s-views">По срезам</h2><table class="vt">${Object.entries(c.views).map(([k, t]) => `<tr><td>${esc(k)}</td><td>${esc(t)}</td></tr>`).join("")}</table>
       <h2 id="s-ddx">Дифференциальная диагностика</h2>${ddxList(c.ddx)}
@@ -485,7 +510,6 @@
       <div class="note info"><b>Тактика:</b> ${esc(c.refer)}</div>
       ${schemes.length ? `<h2 id="s-atlas">Анатомические схемы</h2>${schemes.map(atlasItem).join("")}` : ""}
       ${vidBlock("chd:" + id)}
-      ${imgBlock("chd:" + id)}
       ${refsBlock(c.references)}
       ${algos.length ? `<h2>Где встречается в алгоритмах</h2>${algos.map(a => item(`#/algo/${a.id}`, esc(byId(VIEWS, a.view).abbr), a.title, esc(a.finding), "a_" + a.id)).join("")}` : ""}
       <div class="row" style="margin-top:18px">${doneBtn("c_" + id)}</div>${foot()}`;
@@ -607,8 +631,8 @@
     };
     const kind = { view: ["срез", ""], algo: ["находка", ""], chd: ["порок", "red"], atlas: ["атлас", ""] };
     const rows = res.map(r => {
-      const tile = r.type === "chd" ? esc(byId(CHD, r.id).abbr.slice(0, 5)) : r.type === "view" ? esc(byId(VIEWS, r.id).abbr)
-        : r.type === "atlas" ? esc(byId(ATLAS, r.id).abbr) : I.algos;
+      const tile = r.type === "chd" ? abbrTile(byId(CHD, r.id).abbr) : r.type === "view" ? esc(byId(VIEWS, r.id).abbr)
+        : r.type === "atlas" ? abbrTile(byId(ATLAS, r.id).abbr) : I.algos;
       const sub = r.snippet ? `<span class="badge view">${esc(r.snippet.label)}</span> ${hl(r.snippet)}` : kind[r.type][0];
       return item(r.href, tile, r.title, sub, ({ view: "v_", algo: "a_", chd: "c_", atlas: "t_" })[r.type] + r.id, kind[r.type][1]);
     });
@@ -656,6 +680,11 @@
     if (p === "heart3d" && id && byId(H3S, id)) mountHeart3d(byId(H3S, id), new URLSearchParams(qs || "").get("plane"));
   }
 
+  $app.addEventListener("change", e => {
+    const k = e.target.dataset && e.target.dataset.imgf; if (!k) return;
+    imgF[k] = e.target.value; render();
+    const el = document.querySelector(`[data-imgf="${k}"]`); if (el) el.focus();
+  });
   $app.addEventListener("click", e => {
     const sw = e.target.closest("a[data-h3model]");
     if (sw) {
@@ -697,6 +726,7 @@
       const fig = document.getElementById("atlasFig"), on = fig.classList.toggle("zoom");
       t.textContent = on ? "Целиком" : "Увеличить"; t.setAttribute("aria-pressed", on);
     }
+    else if (t.dataset.imgreset) { imgF = { v: "", c: "" }; render(); window.scrollTo(0, 0); }
     else if (t.dataset.filter) { chdFilter = t.dataset.filter; render(); }
     else if (t.dataset.jump) {
       const el = document.getElementById("s-" + t.dataset.jump);

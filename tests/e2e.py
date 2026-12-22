@@ -66,6 +66,14 @@ with sync_playwright() as p:
     for r in ["chd/tga", "chd/tapvr", "view/4cv"]:
         pg.goto(BASE + "#/" + r); pg.wait_for_timeout(150)
         check(pg.locator("#s-img").count() == 1 and pg.locator(".imgs img").count() > 0, f"#{r}: нет блока эхограмм")
+    # фильтр библиотеки: порок и срез
+    pg.goto(BASE + "#/images"); pg.wait_for_timeout(150); pg.select_option('[data-imgf="c"]', "tof"); pg.wait_for_timeout(100)
+    n_f = pg.evaluate("FC.IMAGES.filter(i => i.cards.includes('chd:tof')).length")
+    check(pg.locator(".imgs img").count() == n_f, "библиотека: фильтр по пороку")
+    pg.select_option('[data-imgf="v"]', "lvot"); pg.wait_for_timeout(100)
+    check(0 < pg.locator(".imgs img").count() < n_f, "библиотека: фильтр по пороку и срезу")
+    pg.click("[data-imgreset]"); pg.wait_for_timeout(100)
+    check(pg.locator(".imgs img").count() == total, "библиотека: сброс фильтра")
     pg.goto(BASE + "#/chd/tga"); pg.wait_for_timeout(150); pg.click(".imgs-i >> nth=0"); pg.wait_for_timeout(200)
     check(pg.url.split("#/")[1].startswith("img/") and "Лицензия" in pg.inner_text("main"), "открытие снимка: нет страницы с лицензией")
     if OUT:
