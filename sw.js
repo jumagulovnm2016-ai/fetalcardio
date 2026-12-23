@@ -2,7 +2,7 @@
    Важно: на домене *.github.io кэши общие для всех приложений автора,
    поэтому удаляются ТОЛЬКО кэши с префиксом "fetalcardio-". */
 const PREFIX = "fetalcardio-";
-const VERSION = "v69";
+const VERSION = "v70";
 const APP_CACHE = `${PREFIX}app-${VERSION}`;
 const FONT_CACHE = `${PREFIX}fonts-v1`;
 /* 3D-модели пороков (models/heart-coa|raa|daa.glb) не входят в предзагрузку: сеть, затем кэш приложения.
@@ -20,8 +20,8 @@ const FILES = [
   "atlas/coa-3vt.svg", "atlas/coa-arch.svg", "atlas/hlhs-4cv.svg", "atlas/hlhs-3vt.svg", "atlas/avsd-4cv.svg", "atlas/ebstein-4cv.svg", "atlas/tapvr-4cv.svg",
   "atlas/tof-lvot.svg", "atlas/tof-3vv.svg", "atlas/cat-lvot.svg", "atlas/tga-lvot.svg", "atlas/tga-3vv.svg", "atlas/dorv-lvot.svg",
   "atlas/ps-rvot.svg", "atlas/as-lvot.svg", "atlas/rai-situs.svg", "atlas/lai-situs.svg", "atlas/rab-3vt.svg", "atlas/cctga-4cv.svg",
-  "install.js", "account.js", "vendor/supabase-js-2.119.0.umd.js", "account.html", "teacher.html", "pages.css",
-  "manifest.json", "icons/icon-192-v2.png", "icons/icon-512-v2.png", "icons/icon-maskable-512-v2.png", "icons/apple-touch-icon-v2.png", "icons/favicon-64-v2.png"
+  "install.js", "account.js", "vendor/supabase-js-2.119.0.umd.js", "account.html", "guest.html", "teacher.html", "pages.css",
+  "manifest.json", "icons/icon-192-v2.png", "icons/icon-512-v2.png", "icons/icon-maskable-512-v2.png", "icons/apple-touch-icon-v2.png", "icons/favicon-64-v2.png", "icons/mbank-qr.png"
 ];
 const FONT_HOSTS = ["fonts.googleapis.com", "fonts.gstatic.com"];
 

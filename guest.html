@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Гостевой вход · FetalCardio</title>
+<meta name="theme-color" content="#f5f7fb">
+<script>
+(function(){ var t = 'auto'; try { t = JSON.parse(localStorage.getItem('fc_theme')) || 'auto'; } catch(e){}
+  if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); })();
+</script>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/favicon-64-v2.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon-v2.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="FetalCardio">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script src="install.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="pages.css">
+<style>
+.go{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.sum{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin:0 0 12px}.sum b{font:800 1.9rem/1.15 var(--head)}.sum span{color:var(--muted)}
+.year{background:var(--accent-soft);border-radius:12px;padding:14px;margin:0 0 16px}.year .sum{margin:0 0 4px}.year p{margin:0}
+.pay ol{margin:0 0 14px;padding-left:22px;display:grid;gap:16px}.pay li::marker{font-weight:700;color:var(--accent)}
+.num{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:8px 0}.num strong{font-size:1.35rem;white-space:nowrap}
+.qr{display:flex;flex-wrap:wrap;align-items:center;gap:14px}.qr img{border-radius:12px;border:1px solid var(--line);background:#fff}.qr div{flex:1 1 200px}
+.has{margin:0;padding:0;list-style:none}.has li{padding:10px 0;border-top:1px solid var(--line)}.has li:first-child{border-top:0}
+#oplata{scroll-margin-top:80px}
+</style>
+</head>
+<body class="page">
+<header class="topbar">
+  <a href="./" class="brand" aria-label="На главную"><img src="icons/icon-192-v2.png" alt="" width="32" height="32"><span>Fetal<b>Cardio</b></span></a>
+  <span style="flex:1"></span>
+  <button type="button" class="install-btn" data-install aria-label="Установить приложение"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0-4-4m4 4 4-4"/><path d="M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/></svg><span>Установить</span></button>
+</header>
+<main class="wrap" style="max-width:760px">
+  <h1>Гостевой вход</h1>
+  <p class="subtitle">Регистрация не нужна. Гостю открыта одна полная 3D-модель: нормальное сердце плода. Остальные разделы открываются после оплаты.</p>
+  <div class="go"><a class="btn" href="#oplata">Стоимость и способ оплаты</a><a class="btn ghost" href="account.html">У меня есть логин</a></div>
+
+  <h2>Открыто для гостя: 3D-сердце плода</h2>
+  <p class="small muted" id="h3-about"></p>
+  <section class="h3" id="h3">
+    <div class="h3-bar">
+      <div class="chips" role="group" aria-label="Срез" id="planes"></div>
+      <label class="h3-range small" hidden data-h3rangebox>Уровень среза <input type="range" min="-25" max="35" step="0.5" value="0" data-h3range aria-label="Уровень плоскости среза"></label>
+    </div>
+    <div class="h3-stage" data-h3-canvas>
+      <div class="h3-labels" data-h3-labels></div>
+      <div class="atlas-loading" data-h3-status><button class="btn" type="button" id="h3-open">Открыть 3D-модель (~2 МБ)</button></div>
+      <div class="h3-views" role="group" aria-label="Вид" hidden id="h3-views">
+        <button class="btn ghost" type="button" data-h3view="front">Спереди</button><button class="btn ghost" type="button" data-h3view="left">Слева</button><button class="btn ghost" type="button" data-h3view="right">Справа</button><button class="btn ghost" type="button" data-h3view="back">Сзади</button><button class="btn ghost" type="button" data-h3view="top">Сверху</button>
+        <button class="btn ghost" type="button" data-h3labels="1" aria-pressed="true">Номера</button>
+      </div>
+    </div>
+    <div class="h3-anim" hidden id="h3-anim">
+      <button class="btn" type="button" data-h3anim aria-pressed="false">▶ Сердцебиение и кровоток</button>
+      <button class="btn ghost" type="button" data-h3tempo="slow" hidden>Темп: замедленно ×4</button>
+      <span class="small" data-h3animnote hidden>Фаза: <b data-h3phase>—</b></span>
+      <p class="small muted" data-h3animnote hidden><span class="dot blue"></span> кровь из ВПВ: ПП → ПЖ → лёгочный ствол → проток → нисходящая аорта ·
+            <span class="dot red"></span> кровь из НПВ: ПП → овальное окно → ЛП → ЛЖ → аорта ·
+            <span class="dot pink"></span> лёгочные вены → ЛП.
+            Цикл плода при ЧСС 140/мин: изоволюмическое сокращение ≈ 33 мс, изгнание ≈ 167 мс, изоволюмическое расслабление ≈ 43 мс (средние Mod-MPI), затем двухфазное наполнение с преобладанием систолы предсердий (E/A &lt; 1); ПЖ выбрасывает ≈ 1,4 объёма ЛЖ. Размах сокращения увеличен для наглядности, деление диастолы на E и A, пути и скорости потоков — схема; срез ниже неподвижен.</p>
+    </div>
+    <div class="h3-info small" data-h3-info><span class="muted">Нажмите на структуру или номер — появится название.</span></div>
+    <figure class="h3-slice" data-h3-slicebox hidden>
+      <canvas data-h3-slice></canvas>
+      <figcaption class="small"><span data-h3-slicecap></span> Сечение модели плоскостью: верх — кпереди, левая сторона плода — справа, как в схемах срезов.</figcaption>
+    </figure>
+  </section>
+  <p class="small muted" id="h3-credit"></p>
+  <details><summary><b>Структуры модели</b></summary><ul class="h3-groups" id="legend"></ul></details>
+
+  <h2 id="oplata">Полный доступ: оплата</h2>
+  <section class="card pay">
+    <div class="sum"><b>1000 сом</b><span>за 30 дней доступа ко всем разделам</span></div>
+    <div class="sum"><b>2700 сом</b><span>за 3 месяца при оплате сразу, скидка 300 сом</span></div>
+    <div class="year"><div class="sum"><b>10 000 сом</b><span>за 1 год при оплате сразу</span></div><p><b>Скидка 2000 сом:</b> 12 месяцев по 1000 сом стоили бы <s>12 000 сом</s>.</p></div>
+    <ol>
+      <li><b>Переведите через MBank 1000 сом (30 дней), 2700 сом (3 месяца) или 10 000 сом (1 год)</b> по QR-коду или номеру телефона. Получатель: Нургалы Ж. Сумму введите сами.
+        <div class="num"><strong id="mb">777 228 228</strong><button class="btn ghost sm" type="button" id="cp">Скопировать номер</button></div>
+        <div class="qr"><img src="icons/mbank-qr.png" width="220" height="220" alt="QR-код MBank для оплаты: Нургалы Ж, +996 777 228 228"><div><a class="btn" href="https://pay.payqr.kg/qr/#00020101021132440012c2c.mbank.kg01020210129967772282281302125204999953034175910Nurgaly%20Zh6304cb2c" target="_blank" rel="noopener">Оплатить с этого телефона</a><p class="small muted" style="margin:10px 0 0">С компьютера: отсканируйте код в приложении банка. С телефона: нажмите кнопку или переведите по номеру.</p></div></div></li>
+      <li><b>Отправьте чек и своё ФИО в WhatsApp</b> на номер <span style="white-space:nowrap">+996 777 228 228</span>. Напишите, что оплата за FetalCardio.
+        <div class="go"><a class="btn" href="https://wa.me/996777228228?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5%21%20%D0%9E%D1%82%D0%BF%D1%80%D0%B0%D0%B2%D0%BB%D1%8F%D1%8E%20%D1%87%D0%B5%D0%BA%20%D0%BE%D0%B1%20%D0%BE%D0%BF%D0%BB%D0%B0%D1%82%D0%B5%20%D0%B4%D0%BE%D1%81%D1%82%D1%83%D0%BF%D0%B0%20%D0%BA%20FetalCardio.%20%D0%9C%D0%BE%D1%91%20%D0%A4%D0%98%D0%9E%3A%20" target="_blank" rel="noopener">Написать в WhatsApp</a></div></li>
+      <li><b>Получите логин и код</b> в ответном сообщении и <a href="account.html">войдите в FetalCardio</a>.<br><span class="small muted">Преподаватель проверяет оплату вручную, поэтому доступ открывается не мгновенно.</span></li>
+    </ol>
+    <p><b>Один аккаунт — одно устройство.</b> <span class="muted">При входе на другом телефоне или компьютере на прежнем выполняется выход.</span></p>
+    <p><b>Отдельный доступ.</b> <span class="muted">FetalCardio и Академия УЗИ — разные приложения, оплата и логин у каждого свои.</span></p>
+    <p style="margin-bottom:0"><b>Оплата не возвращается,</b> <span class="muted">кроме случаев, предусмотренных законодательством Кыргызской Республики. Перед оплатой посмотрите бесплатную 3D-модель выше и список разделов ниже.</span></p>
+  </section>
+
+  <h2>Что входит в доступ</h2>
+  <ul class="card has">
+    <li><b>Стандартные срезы сердца плода</b> со схемами: Situs, 4CV, LVOT, RVOT, 3VV, 3VT</li>
+    <li><b>Sweep-тренажёр:</b> движение плоскости от живота до 3VT</li>
+    <li><b>3D-модели аномалий дуги аорты:</b> коарктация, правая дуга, двойная дуга</li>
+    <li><b>Карточки пороков сердца и нарушений ритма</b> с источниками</li>
+    <li><b>Алгоритмы «от находки к диагнозу»</b></li>
+    <li><b>Анатомический атлас и библиотека эхограмм</b> из открытых источников</li>
+    <li><b>Тесты</b> с интервальным повторением и <b>протокол скрининга</b></li>
+  </ul>
+  <p class="small muted">Часть карточек и эхограмм ещё проверяется автором и помечена как черновик. FetalCardio — учебный ресурс, не медицинское изделие.</p>
+  <p class="small muted">Жумагулов Н.М. · АДЦ «Сономедплюс», г. Ош</p>
+</main>
+<script src="data/heart3d.js"></script>
+<script>
+(() => {
+"use strict";
+const $ = id => document.getElementById(id), root = $("h3"), q = s => root.querySelector(s);
+const H = (FC.HEART3D || []).find(m => m.id === "normal");
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+let v = null, opening = null, plane = null;
+$("h3-about").textContent = H.cohort + " " + H.orientation;
+$("h3-credit").textContent = H.credit;
+$("planes").innerHTML = '<button class="chip on" type="button" data-h3plane="">Без среза</button>' + H.planes.map(p => `<button class="chip" type="button" data-h3plane="${esc(p.id)}" title="${esc(p.name)}">${esc(p.abbr)}</button>`).join("");
+$("legend").innerHTML = H.groups.map(g => `<li class="h3-group"><label><input type="checkbox" data-h3group="${esc(g.id)}" checked> <b>${esc(g.name)}</b></label><ol class="legend">${H.structures.filter(s => s.group === g.id).map(s => `<li><button type="button" data-h3pick="${esc(s.key)}"><span class="n" style="background:${esc(s.color)}">${s.n}</span><span><b>${esc(s.name)}</b> (${esc(s.abbr)})</span></button></li>`).join("")}</ol></li>`).join("");
+// модель загружается по нажатию, чтобы не тратить трафик гостя; срез, выбранный раньше, применяется после загрузки
+const open = () => opening || (opening = new Promise(ok => {
+  q("[data-h3-status]").textContent = "Загрузка 3D-модели…";
+  root.addEventListener("h3ready", () => { $("h3-views").hidden = $("h3-anim").hidden = false; ok(); }, { once: true });
+  import("./heart3d.js").then(m => { v = m.mount(root, H); }).catch(() => { q("[data-h3-status]").textContent = "Не удалось загрузить 3D-просмотрщик. Обновите страницу."; });
+}));
+const setPlane = id => {
+  plane = H.planes.find(p => p.id === id) || null;
+  root.querySelectorAll("[data-h3plane]").forEach(b => b.classList.toggle("on", b.dataset.h3plane === (plane ? plane.id : "")));
+  q("[data-h3rangebox]").hidden = !plane; if (plane) q("[data-h3range]").value = plane.y;
+  q("[data-h3-slicecap]").textContent = plane ? `${plane.abbr} — ${plane.name}.` : "";
+  open().then(() => v.setPlane(plane ? plane.y : null, true));
+};
+$("h3-open").onclick = open;
+document.addEventListener("click", e => {
+  const t = e.target.closest("button"); if (!t) return; const d = t.dataset;
+  if (d.h3plane !== undefined) setPlane(d.h3plane);
+  else if (d.h3pick) open().then(() => v.select(d.h3pick));
+  else if (d.h3view) v.view(d.h3view);
+  else if (d.h3labels) { const on = t.getAttribute("aria-pressed") !== "true"; t.setAttribute("aria-pressed", on); v.setLabels(on); v.drawSlice(); }
+  else if (d.h3anim !== undefined) { const on = t.getAttribute("aria-pressed") !== "true";
+    v.setAnimation(on).then(ok => { if (!ok) return; t.setAttribute("aria-pressed", on); t.textContent = on ? "■ Остановить" : "▶ Сердцебиение и кровоток";
+      root.querySelectorAll("[data-h3tempo], [data-h3animnote]").forEach(x => { x.hidden = !on; }); }); }
+  else if (d.h3tempo) { const real = d.h3tempo === "slow"; d.h3tempo = real ? "real" : "slow"; t.textContent = real ? "Темп: реальный (140/мин)" : "Темп: замедленно ×4"; v.setAnimation(true, real ? "real" : "slow"); }
+});
+q("[data-h3range]").oninput = e => { root.querySelectorAll("[data-h3plane]").forEach(b => b.classList.remove("on"));
+  q("[data-h3-slicecap]").textContent = `Уровень ${(+e.target.value).toFixed(1)} мм.`; if (v) v.setPlane(+e.target.value, false); };
+$("legend").onchange = e => { const g = e.target.dataset.h3group; if (g) open().then(() => v.setGroup(g, e.target.checked)); };
+$("cp").onclick = e => { const b = e.target, done = t => { b.textContent = t; setTimeout(() => { b.textContent = "Скопировать номер"; }, 2500); };
+  const pick = () => { const r = document.createRange(); r.selectNodeContents($("mb")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); done("Номер выделен"); };
+  if (navigator.clipboard) navigator.clipboard.writeText("777228228").then(() => done("Скопировано"), pick); else pick(); };
+if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+})();
+</script>
+</body>
+</html>

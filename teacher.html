@@ -210,15 +210,21 @@ function showStudent(id) {
     <p class="muted small" style="margin:0">${p.login ? "Логин: <b>" + esc(p.login) + "</b>" : "Почта: <b>" + esc(m.email || "—") + "</b>"} · аккаунт с ${dt(p.created_at)} · последний вход: ${dtt(m.last_sign_in_at)}</p>
     <div class="toolbar"><label class="small muted">Группа:</label><select id="d-g">${gOptions(p.group_id)}</select><button class="btn ghost sm" id="d-gs" type="button">Сохранить</button></div>
     <div class="toolbar"><span class="small muted">Доступ:</span><b class="small">${p.access_until ? (n < 0 ? "истёк " + dlong(p.access_until) : "до " + dlong(p.access_until) + (n === 0 ? " (последний день)" : ` (осталось ${n} дн.)`)) : "без срока"}</b>
-      <button class="btn ghost sm" id="d-a30" type="button">+30 дней</button><button class="btn ghost sm" id="d-adate" type="button">Указать дату</button><button class="btn ghost sm" id="d-anone" type="button">Без срока</button></div>
+      <button class="btn ghost sm" id="d-a30" type="button">+30 дней</button><button class="btn ghost sm" id="d-a3m" type="button">+3 мес</button><button class="btn ghost sm" id="d-a1y" type="button">+1 год</button><button class="btn ghost sm" id="d-adate" type="button">Указать дату</button><button class="btn ghost sm" id="d-anone" type="button">Без срока</button></div>
     <div class="toolbar"><button class="btn ghost sm" id="d-ren" type="button">Изменить ФИО</button><button class="btn ghost sm" id="d-code" type="button">Новый код</button>
       <button class="btn ghost sm" id="d-block" type="button">${p.status === "blocked" ? "Включить" : "Отключить"}</button><button class="btn danger sm" id="d-del" type="button">Удалить</button></div>
     ${progBlock(D.prog[p.id])}
     <div id="d-out"></div>`);
   const out = $("d-out"), fail = e => { out.innerHTML = `<p class="err">${esc(e.message || e)}</p>`; };
   const accDo = until => setAccess(p, until).then(() => { renderAll(true); showStudent(id); }, fail);
-  // +30 дней — от сегодня, а если срок ещё не истёк — от его конца
-  $("d-a30").onclick = () => { const base = p.access_until && Date.parse(p.access_until) > Date.now() ? Date.parse(p.access_until) : Date.now(); accDo(endOfDay(base + 30 * day).toISOString()); };
+  // +30 дней, +3 мес и +1 год — от сегодняшнего дня, а если срок ещё не истёк — от его конца
+  const accBase = () => p.access_until && Date.parse(p.access_until) > Date.now() ? Date.parse(p.access_until) : Date.now();
+  $("d-a30").onclick = () => accDo(endOfDay(accBase() + 30 * day).toISOString());
+  // календарные месяцы; если такого числа нет (30 ноября + 3 мес), берётся последний день месяца
+  const accMonths = (n, label) => { const x = new Date(accBase()), d = x.getDate(); x.setMonth(x.getMonth() + n); if (x.getDate() !== d) x.setDate(0);
+    const until = endOfDay(x).toISOString(); if (confirm(`Открыть доступ на ${label}, до ${dt(until)}?`)) accDo(until); };
+  $("d-a3m").onclick = () => accMonths(3, "3 месяца");
+  $("d-a1y").onclick = () => accMonths(12, "1 год");
   $("d-adate").onclick = () => { const t = prompt("Доступ до (день.месяц.год), например 08.12.2026:", p.access_until ? dt(p.access_until).replace(/\.(\d\d)$/, ".20$1") : ""); if (t == null) return;
     const v = parseDate(t); if (!v) return alert("Не понял дату. Пример: 08.12.2026"); accDo(v); };
   $("d-anone").onclick = () => accDo(null);
